@@ -1,0 +1,16 @@
+{
+  "Name": "Virtual Stream Controller",
+  "Description": "Virtuelle Ajazz AKP03 / AKP05 / AKP153 Controller (Browser-UI) für OpenDeck",
+  "Author": "VirtualOpenDeck",
+  "Version": "0.1.0",
+  "Icon": "icon",
+  "Category": "Hardware",
+  "CodePath": "plugin.js",
+  "OS": [
+    { "Platform": "linux" },
+    { "Platform": "mac" },
+    { "Platform": "windows" }
+  ],
+  "Actions": [],
+  "DeviceNamespace": "vd"
+}

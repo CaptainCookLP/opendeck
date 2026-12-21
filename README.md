@@ -1,0 +1,33 @@
+# VirtualOpenDeck
+
+OpenDeck-Geräteplugin, das **virtuelle Stream-Controller** bereitstellt. Die Geräte erscheinen in OpenDeck wie echte Hardware; bedient werden sie in einer Weboberfläche im Browser (Tasten, Drehregler, Display-Bilder, Helligkeit).
+
+| Modelle | Tasten | Drehregler | Layout in OpenDeck |
+|---|---|---|---|
+| Ajazz AKP03 / AKP03E / AKP03R | 6 LCD + 3 Hardware-Tasten | 3 | 3 Zeilen × 3 Spalten |
+| Ajazz AKP05 / AKP05E / AKP05E Pro | 10 LCD | 4 | 2 × 5 |
+| Ajazz AKP153 / AKP153E / AKP153R | 18 LCD | – | 3 × 6 |
+
+Die Layouts entsprechen den echten OpenDeck-Plugins (`opendeck-akp03`, `opendeck-akp05`, `opendeck-akp153`). Anpassen: `dev.virtualopendeck.sdPlugin/lib/models.js`.
+
+## Installation
+
+Ordner `dev.virtualopendeck.sdPlugin` in das OpenDeck-Plugin-Verzeichnis kopieren (Linux: `~/.config/opendeck/plugins/`, Windows: `%appdata%\opendeck\plugins\`, macOS: `~/Library/Application Support/opendeck/plugins/`) und OpenDeck neu starten. Voraussetzung: Node.js ≥ 20. Keine npm-Abhängigkeiten.
+
+Beim ersten Start öffnet das Plugin die Oberfläche selbst, sonst: <http://127.0.0.1:8765/> (bei belegtem Port der nächste freie, oder `VIRTUAL_DECK_PORT`). Dort Modell wählen → „Gerät hinzufügen“. Geräte bleiben über Neustarts erhalten (`devices.json` im Plugin-Ordner).
+
+## Bedienung
+
+- Taste: Klick (gedrückt halten = langer Druck)
+- Drehregler: Mausrad oder ◀ ▶, Klick auf den Knopf = Drücken
+- Bilder/Titel, die OpenDeck setzt, werden live angezeigt; Helligkeit dimmt die Anzeige
+
+## Entwicklung
+
+```bash
+npm install
+npm test        # E2E-Test mit Mock-OpenDeck
+npm run dev     # nur die UI, ohne OpenDeck
+```
+
+Die Oberfläche lauscht nur auf `127.0.0.1`. Hinweis zum Protokoll: Geräte-IDs beginnen mit dem Namespace `vd` (Manifest `DeviceNamespace`).

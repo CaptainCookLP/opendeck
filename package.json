@@ -1,0 +1,7 @@
+{
+  "name": "virtualopendeck",
+  "private": true,
+  "description": "Virtuelle Ajazz-Controller als OpenDeck-Plugin",
+  "scripts": { "test": "node test/e2e.js", "dev": "node dev.virtualopendeck.sdPlugin/plugin.js --standalone" },
+  "devDependencies": { "ws": "^8.18.0" }
+}
