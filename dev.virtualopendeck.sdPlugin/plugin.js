@@ -9,7 +9,7 @@ const { MODELS } = require('./lib/models');
 const { WsClient } = require('./lib/ws-client');
 
 const NAMESPACE = 'vd'; // muss DeviceNamespace im Manifest entsprechen
-const CONFIG = path.join(__dirname, 'devices.json');
+const CONFIG = process.env.VIRTUAL_DECK_CONFIG || path.join(__dirname, 'devices.json');
 const UI_DIR = path.join(__dirname, 'ui');
 
 // ---- Argumente (OpenDeck: -port N -pluginUUID X -registerEvent Y -info Z) ----

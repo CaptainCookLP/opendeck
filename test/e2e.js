@@ -3,6 +3,9 @@
 const { WebSocketServer } = require('ws');
 const { spawn } = require('child_process');
 const path = require('path');
+const os = require('os');
+const fs = require('fs');
+const CONFIG = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'vod-')), 'devices.json');
 const assert = require('assert');
 
 const WS_PORT = 28921, UI_PORT = 28931;
@@ -13,7 +16,7 @@ wss.on('connection', (s) => { sock = s; s.on('message', (m) => inbox.push(JSON.p
 
 const plugin = spawn('node', [path.join(__dirname, '../dev.virtualopendeck.sdPlugin/plugin.js'),
   '-port', WS_PORT, '-pluginUUID', 'dev.virtualopendeck', '-registerEvent', 'registerPlugin', '-info', '{}'],
-  { env: { ...process.env, VIRTUAL_DECK_PORT: UI_PORT }, stdio: 'inherit' });
+  { env: { ...process.env, VIRTUAL_DECK_PORT: UI_PORT, VIRTUAL_DECK_CONFIG: CONFIG }, stdio: 'inherit' });
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const api = (p, b) => fetch(`http://127.0.0.1:${UI_PORT}${p}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) });
