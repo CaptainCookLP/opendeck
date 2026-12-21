@@ -25,9 +25,11 @@ Beim ersten Start öffnet das Plugin die Oberfläche selbst, sonst: <http://127.
 
 ## Release
 
-Actions → **Release** → *Run workflow* → Version eingeben (z. B. `0.2.0`). Der Workflow setzt die Version in `manifest.json` und `package.json`, committet, taggt `v0.2.0`, baut `dev.virtualopendeck-0.2.0.zip` und veröffentlicht das GitHub-Release mit generierten Notizen. Alternativ einen Tag `vX.Y.Z` pushen (Version muss zu den Dateien passen). Ist `main` geschützt, muss der Bot dort pushen dürfen. Die CI (`ci.yml`) testet bei jedem Push/PR auf Node 20 und 22.
+Das Plugin liegt im Monorepo [CaptainCookLP/opendeck](https://github.com/CaptainCookLP/opendeck) im Ordner `virtualopendeck/`. Downloads: [Releases mit Tag `virtualopendeck-vX.Y.Z`](https://github.com/CaptainCookLP/opendeck/releases?q=virtualopendeck).
 
-Lokal: `scripts/package.sh` erzeugt das ZIP in `dist/`.
+Actions → **VirtualOpenDeck Release** → *Run workflow* auf `main` → Version eingeben (z. B. `0.2.0`). Der Workflow setzt die Version in `manifest.json` und `package.json`, committet, taggt `virtualopendeck-v0.2.0`, baut `dev.virtualopendeck-0.2.0.zip` und veröffentlicht das GitHub-Release mit generierten Notizen. Alternativ einen Tag `virtualopendeck-vX.Y.Z` pushen (Version muss zu den Dateien passen). Ist `main` geschützt, muss der Bot dort pushen dürfen. Die CI (`virtualopendeck-ci.yml`) testet bei jedem Push/PR mit Änderungen in `virtualopendeck/` auf Node 20 und 22.
+
+Lokal (im Ordner `virtualopendeck/`): `scripts/package.sh` erzeugt das ZIP in `dist/`.
 
 ## Entwicklung
 

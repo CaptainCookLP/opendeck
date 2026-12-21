@@ -16,7 +16,7 @@ Entwickelt für den STREONOR Stream Controller S10 (Pro), funktioniert mit jedem
 Wie OpenDeck selbst: Englisch, Deutsch, Koreanisch, Portugiesisch (Brasilien), Schwedisch, Ukrainisch (Fallback: Englisch). Das Display und der Property Inspector folgen der Sprache, die OpenDeck meldet. Zusätzlich liegen Sprachdateien (`de.json` usw.) für Name und Tooltip im Plugin-Ordner.
 
 ## Installation (Windows)
-1. `SteamVolume-vX.Y.Z.zip` aus den [Releases](../../releases) herunterladen (Test-Builds: Actions → Artefakte).
+1. `SteamVolume-vX.Y.Z.zip` aus den [Releases](https://github.com/CaptainCookLP/opendeck/releases?q=steamvolume) herunterladen (Tags `steamvolume-vX.Y.Z`) (Test-Builds: Actions → Artefakte).
 2. OpenDeck → Plugins → *Aus Datei installieren* (alternativ den Ordner `com.captaincooklp.steamvolume.sdPlugin` in den OpenDeck-Plugin-Ordner kopieren).
 3. Die Aktion **Spiel-Lautstärke** auf einen Drehregler legen.
 
@@ -33,11 +33,12 @@ Ordner `com.captaincooklp.steamvolume.sdPlugin` + `steamvolume.exe` ergibt das P
 - Nicht enthalten: die geplante zweite Aktion „App-Lautstärke“ (Master/fokussierte App/feste App).
 
 ## CI & Releases
-- **CI** (`.github/workflows/ci.yml`): Plugin-Struktur prüfen, `cargo fmt`/`clippy`, Unit- und Protokolltests (Linux + Windows; die Protokolltests starten das Plugin gegen einen Fake-OpenDeck-Server), danach Windows-Build als Artefakt.
-- **Release** (`.github/workflows/release.yml`), zwei Wege:
-  1. Actions → *Release* → *Run workflow* mit Version (z. B. `0.2.0`, optional als Vorabversion): Der Workflow setzt die Version in `Cargo.toml` und `manifest.json`, testet, baut, committet, setzt den Tag `v0.2.0` und veröffentlicht `SteamVolume-v0.2.0.zip` samt SHA-256 als GitHub-Release.
-  2. Tag selbst pushen (`git tag v0.2.0 && git push origin v0.2.0`): Dann muss die Version in den Dateien schon stimmen (`python3 scripts/set_version.py 0.2.0`).
-- Lokal prüfen: `python3 scripts/validate_plugin.py && cargo test`.
+Das Plugin liegt im Monorepo [CaptainCookLP/opendeck](https://github.com/CaptainCookLP/opendeck) im Ordner `steamvolume/`. Die Workflows liegen im Wurzelordner unter `.github/workflows/`.
+- **CI** (`steamvolume-ci.yml`, läuft bei Änderungen in `steamvolume/` auf `main`/`main-dev`): Plugin-Struktur prüfen, `cargo fmt`/`clippy`, Unit- und Protokolltests (Linux + Windows; die Protokolltests starten das Plugin gegen einen Fake-OpenDeck-Server), danach Windows-Build als Artefakt.
+- **Release** (`steamvolume-release.yml`), zwei Wege:
+  1. Actions → *SteamVolume Release* → *Run workflow* auf `main` mit Version (z. B. `0.2.0`, optional als Vorabversion): Der Workflow setzt die Version in `Cargo.toml` und `manifest.json`, testet, baut, committet, setzt den Tag `steamvolume-v0.2.0` und veröffentlicht `SteamVolume-v0.2.0.zip` samt SHA-256 als GitHub-Release.
+  2. Tag selbst pushen (`git tag steamvolume-v0.2.0 && git push origin steamvolume-v0.2.0`): Dann muss die Version in den Dateien schon stimmen (`python3 scripts/set_version.py 0.2.0`).
+- Lokal prüfen (im Ordner `steamvolume/`): `python3 scripts/validate_plugin.py && cargo test`.
 
 ## Veröffentlichung im OpenAction-Katalog
 Vorbereitet nach [OpenActionAPI/plugins](https://github.com/OpenActionAPI/plugins#submitting-a-plugin):
