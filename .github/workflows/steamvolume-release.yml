@@ -88,14 +88,19 @@ jobs:
 
       - name: Commit und Tag (nur manueller Start)
         if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if git rev-parse -q --verify "refs/tags/steamvolume-v${{ steps.v.outputs.version }}" >/dev/null; then echo "Tag steamvolume-v${{ steps.v.outputs.version }} gibt es schon"; exit 1; fi
-          # Version kann schon stimmen (z. B. erstes Release), dann ohne Versions-Commit nur taggen
+          tag="steamvolume-v${{ steps.v.outputs.version }}"
+          # Version kann schon stimmen (z. B. erstes Release), dann ohne Versions-Commit
           git diff --quiet || git commit -am "SteamVolume: Release v${{ steps.v.outputs.version }}"
-          git tag "steamvolume-v${{ steps.v.outputs.version }}"
-          git push origin HEAD "steamvolume-v${{ steps.v.outputs.version }}"
+          if gh release view "$tag" >/dev/null 2>&1; then echo "Release $tag gibt es schon"; exit 1; fi
+          # Ein Tag ohne Release stammt aus einem abgebrochenen Lauf und wird auf den aktuellen Stand verschoben
+          git tag -f "$tag"
+          git push origin HEAD
+          git push -f origin "refs/tags/$tag"
 
       - uses: actions/download-artifact@v4
         with:
@@ -106,8 +111,8 @@ jobs:
         run: |
           tag="v${{ steps.v.outputs.version }}"
           mkdir -p dist
-          cp target/release/steamvolume.exe com.captaincooklp.steamvolume.sdPlugin/
-          cp linux-bin/steamvolume com.captaincooklp.steamvolume.sdPlugin/
+          # Git-Bash-cp hält "steamvolume" für "steamvolume.exe" (File exists), daher PowerShell
+          powershell -NoProfile -Command "Copy-Item target/release/steamvolume.exe com.captaincooklp.steamvolume.sdPlugin/; Copy-Item linux-bin/steamvolume com.captaincooklp.steamvolume.sdPlugin/"
           powershell -NoProfile -Command "Compress-Archive -Path com.captaincooklp.steamvolume.sdPlugin -DestinationPath dist/SteamVolume-$tag.zip"
           (cd dist && sha256sum "SteamVolume-$tag.zip" > "SteamVolume-$tag.zip.sha256")
 
