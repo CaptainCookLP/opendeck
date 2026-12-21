@@ -3,9 +3,12 @@
 
 mod audio;
 mod game;
+mod i18n;
+mod icon;
 mod steam;
 
 use game::{Detector, Game};
+use i18n::{Lang, Text};
 use serde_json::{json, Value};
 use std::collections::HashMap;
 use std::net::TcpStream;
@@ -19,6 +22,7 @@ struct Cfg {
     steam_path: String,
     step: u32, // Prozentpunkte pro Raster
     press_mute: bool,
+    show_icon: bool,
 }
 
 impl Cfg {
@@ -30,6 +34,7 @@ impl Cfg {
                 .map(|s| s.clamp(1, 25) as u32)
                 .unwrap_or(5),
             press_mute: v["press"].as_str().unwrap_or("mute") == "mute",
+            show_icon: v["showIcon"].as_bool().unwrap_or(true),
         }
     }
 }
@@ -40,6 +45,9 @@ struct App {
     det: Detector,
     game: Option<Game>,
     last_shown: HashMap<String, String>,
+    lang: Lang,
+    icons: HashMap<u32, Option<String>>, // AppID -> Data-URI (einmal geladen)
+    last_icon: HashMap<String, u32>,     // context -> zuletzt gesendete AppID (0 = keins)
 }
 
 impl App {
@@ -63,26 +71,54 @@ impl App {
 
     fn feedback(&mut self, ctx: &str) {
         let (title, value, pct) = match &self.game {
-            None => ("Kein Spiel".to_string(), "--".to_string(), 0),
+            None => (self.lang.t(Text::NoGame).to_string(), "--".to_string(), 0),
             Some(g) => {
                 let t: String = g.name.chars().take(18).collect();
                 match audio::get(&g.pids) {
-                    Some(v) if v.muted => (t, "Stumm".into(), 0),
+                    Some(v) if v.muted => (t, self.lang.t(Text::Muted).into(), 0),
                     Some(v) => {
                         let p = (v.level * 100.0).round() as u32;
                         (t, format!("{p}%"), p)
                     }
-                    None => (t, "kein Ton".into(), 0),
+                    None => (t, self.lang.t(Text::NoAudio).into(), 0),
                 }
             }
         };
-        let key = format!("{title}|{value}|{pct}");
+        let show_icon = self.actions.get(ctx).is_none_or(|c| c.show_icon);
+        let app_id = match (&self.game, show_icon) {
+            (Some(g), true) => g.app_id,
+            _ => 0,
+        };
+        let key = format!("{title}|{value}|{pct}|{app_id}");
         if self.last_shown.get(ctx) == Some(&key) {
             return;
         }
         self.last_shown.insert(ctx.to_string(), key);
-        self.send(json!({"event":"setFeedback","context":ctx,
-            "payload":{"title":title,"value":value,"indicator":{"value":pct}}}));
+        let mut payload = json!({"title":title,"value":value,"indicator":{"value":pct}});
+        // Icon nur senden, wenn sich das Spiel geaendert hat ("" loescht es).
+        if self.last_icon.get(ctx) != Some(&app_id) {
+            self.last_icon.insert(ctx.to_string(), app_id);
+            let uri = if app_id == 0 {
+                None
+            } else {
+                self.icon_for(app_id)
+            };
+            payload["icon"] = json!(uri.unwrap_or_default());
+        }
+        self.send(json!({"event":"setFeedback","context":ctx,"payload":payload}));
+    }
+
+    fn icon_for(&mut self, app_id: u32) -> Option<String> {
+        if let Some(c) = self.icons.get(&app_id) {
+            return c.clone();
+        }
+        let loaded = self
+            .det
+            .steam_dir
+            .as_deref()
+            .and_then(|d| icon::load(d, app_id));
+        self.icons.insert(app_id, loaded.clone());
+        loaded
     }
 
     fn feedback_all(&mut self) {
@@ -140,6 +176,7 @@ impl App {
                 self.apply_steam_dir();
                 self.refresh_game();
                 self.last_shown.remove(&ctx);
+                self.last_icon.remove(&ctx);
                 self.feedback(&ctx);
             }
             "willDisappear" => {
@@ -153,33 +190,30 @@ impl App {
             }
             "dialDown" => self.press(&ctx),
             "sendToPlugin" if v["payload"]["cmd"] == "check" => {
-                let path = v["payload"]["steamPath"].as_str().unwrap_or("");
-                let status = match game::resolve_steam_dir(path) {
+                let input = v["payload"]["steamPath"].as_str().unwrap_or("");
+                let resolved = game::resolve_steam_dir(input);
+                let (ok, path, status) = match &resolved {
                     Some(p) => {
                         let log = p.join("logs").join("gameprocess_log.txt").is_file();
-                        format!(
-                            "OK: {}{}",
-                            p.display(),
-                            if log {
-                                ""
-                            } else {
-                                " (kein gameprocess_log.txt, nutze Registry)"
-                            }
+                        (
+                            true,
+                            p.display().to_string(),
+                            if log { "ok" } else { "nolog" },
                         )
                     }
-                    None => "Kein gueltiger Steam-Ordner (steamapps oder logs fehlt)".to_string(),
+                    None => (false, String::new(), "invalid"),
                 };
-                let src = self
-                    .game
-                    .as_ref()
-                    .map(|g| match g.source {
-                        game::Source::Log => format!("Spiel: {} (Quelle: Log)", g.name),
-                        game::Source::Registry => format!("Spiel: {} (Quelle: Registry)", g.name),
-                    })
-                    .unwrap_or_else(|| "Kein Spiel erkannt".into());
+                // Anzeige im Property Inspector uebersetzt anhand dieser Codes.
+                let game = self.game.as_ref().map(|g| {
+                    json!({"name": g.name, "source": match g.source {
+                        game::Source::Log => "log",
+                        game::Source::Registry => "registry",
+                    }})
+                });
                 self.send(
                     json!({"event":"sendToPropertyInspector","action":v["action"],"context":ctx,
-                    "payload":{"status":status,"game":src}}),
+                    "payload":{"ok":ok,"path":path,"auto":input.trim().is_empty(),
+                               "status":status,"game":game}}),
                 );
             }
             _ => {}
@@ -214,12 +248,16 @@ fn main() {
     }
     let _ = ws.send(Message::text(json!({"event":reg,"uuid":uuid}).to_string()));
 
+    let lang = Lang::from_info(&arg(&args, "-info").unwrap_or_default());
     let mut app = App {
         ws,
+        lang,
         actions: HashMap::new(),
         det: Detector::new(),
         game: None,
         last_shown: HashMap::new(),
+        icons: HashMap::new(),
+        last_icon: HashMap::new(),
     };
     let mut last_tick = Instant::now();
     loop {

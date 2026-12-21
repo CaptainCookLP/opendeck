@@ -28,6 +28,16 @@ for a in m.get("Actions", []):
     for s in a.get("States", []):
         need(s["Image"], "State-Image")
 
+for lf in ("en", "de", "ko", "pt_BR", "sv", "uk"):
+    f = plugin / f"{lf}.json"
+    try:
+        loc = json.loads(f.read_text(encoding="utf-8"))
+        for u in uuids:
+            if not loc.get(u, {}).get("Name"):
+                errors.append(f"{lf}.json: Name für {u} fehlt")
+    except Exception as e:
+        errors.append(f"{lf}.json: {e}")
+
 cargo = re.search(r'^version\s*=\s*"([^"]+)"', (root / "Cargo.toml").read_text(), re.M).group(1)
 if m["Version"] != cargo + ".0":
     errors.append(f"Version: manifest {m['Version']} != Cargo {cargo}.0")
