@@ -34,7 +34,9 @@ Ordner `com.captaincooklp.steamvolume.sdPlugin` + `steamvolume.exe` ergibt das P
 
 ## CI & Releases
 - **CI** (`.github/workflows/ci.yml`): Plugin-Struktur prüfen, `cargo fmt`/`clippy`, Unit- und Protokolltests (Linux + Windows; die Protokolltests starten das Plugin gegen einen Fake-OpenDeck-Server), danach Windows-Build als Artefakt.
-- **Release** (`.github/workflows/release.yml`): Version in `Cargo.toml` **und** `manifest.json` erhöhen (`0.2.0` / `0.2.0.0`), dann `git tag v0.2.0 && git push origin v0.2.0`. Der Workflow baut, testet und hängt `SteamVolume-v0.2.0.zip` samt SHA-256 an ein GitHub-Release.
+- **Release** (`.github/workflows/release.yml`), zwei Wege:
+  1. Actions → *Release* → *Run workflow* mit Version (z. B. `0.2.0`, optional als Vorabversion): Der Workflow setzt die Version in `Cargo.toml` und `manifest.json`, testet, baut, committet, setzt den Tag `v0.2.0` und veröffentlicht `SteamVolume-v0.2.0.zip` samt SHA-256 als GitHub-Release.
+  2. Tag selbst pushen (`git tag v0.2.0 && git push origin v0.2.0`): Dann muss die Version in den Dateien schon stimmen (`python3 scripts/set_version.py 0.2.0`).
 - Lokal prüfen: `python3 scripts/validate_plugin.py && cargo test`.
 
 ## Veröffentlichung im OpenAction-Katalog
