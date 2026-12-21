@@ -113,6 +113,8 @@ function setBrightness(screen, b) { screen.style.opacity = 0.3 + 0.7 * (b / 100)
 // ---- Live-Updates ----
 const es = new EventSource('/api/events');
 es.addEventListener('state', (e) => { st = JSON.parse(e.data); render(); });
+// Port wurde über die Einstellungs-Taste geändert: auf die neue Adresse wechseln
+es.addEventListener('moved', (e) => { es.close(); location.href = JSON.parse(e.data).url; });
 es.addEventListener('image', (e) => {
   const m = JSON.parse(e.data); const dev = st.devices.find((x) => x.id === m.device); if (!dev) return;
   const root = d_root(m.device);

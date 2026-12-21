@@ -10,13 +10,21 @@ const { WsClient } = require('./lib/ws-client');
 
 const NAMESPACE = 'vd'; // muss DeviceNamespace im Manifest entsprechen
 const CONFIG = process.env.VIRTUAL_DECK_CONFIG || path.join(__dirname, 'devices.json');
+const SETTINGS = path.join(path.dirname(CONFIG), 'settings.json'); // { port }
+const SETTINGS_ACTION = 'dev.virtualopendeck.settings';             // Taste „Einstellungen“
 const UI_DIR = path.join(__dirname, 'ui');
 
 // ---- Argumente (OpenDeck: -port N -pluginUUID X -registerEvent Y -info Z) ----
 const argv = process.argv.slice(2);
 const arg = (n) => { const i = argv.indexOf('-' + n); return i >= 0 ? argv[i + 1] : undefined; };
 const standalone = argv.includes('--standalone');
-let uiPort = Number(process.env.VIRTUAL_DECK_PORT || arg('uiPort') || 8765);
+const validPort = (p) => Number.isInteger(p) && p >= 1024 && p <= 65535;
+function loadSettings() {
+  try { return JSON.parse(fs.readFileSync(SETTINGS, 'utf8')) || {}; } catch { return {}; }
+}
+const settings = loadSettings();
+// Reihenfolge: über die Einstellungs-Taste gespeicherter Port > VIRTUAL_DECK_PORT > -uiPort > 8765
+let uiPort = validPort(settings.port) ? settings.port : Number(process.env.VIRTUAL_DECK_PORT || arg('uiPort') || 8765);
 
 // ---- Zustand ----
 /** id -> { id, model, images: {pos: dataUrl}, brightness } */
@@ -35,6 +43,11 @@ function saveConfig() {
   try {
     fs.writeFileSync(CONFIG, JSON.stringify([...devices.values()].map((d) => ({ id: d.id, model: d.model })), null, 2));
   } catch (e) { console.error('Konfiguration nicht speicherbar:', e.message); }
+}
+
+function saveSettings() {
+  try { fs.writeFileSync(SETTINGS, JSON.stringify(settings, null, 2)); }
+  catch (e) { console.error('Einstellungen nicht speicherbar:', e.message); }
 }
 
 function describe(d) {
@@ -95,6 +108,36 @@ function onOpenDeckMessage(text) {
       d.brightness = e.brightness;
       broadcast('brightness', { device: d.id, brightness: d.brightness });
       break;
+    default:
+      if (e.action === SETTINGS_ACTION) onSettingsAction(e);
+  }
+}
+
+// ---- Taste „Einstellungen“ (Aktion im OpenDeck-Aktionsmenü) ----
+/** context -> true; alle sichtbaren Einstellungs-Tasten */
+const settingsKeys = new Set();
+const uiUrl = () => `http://127.0.0.1:${uiPort}/`;
+const piState = (extra = {}) => ({ type: 'state', port: uiPort, saved: validPort(settings.port) ? settings.port : null, url: uiUrl(), ...extra });
+function toPI(context, payload) { send({ event: 'sendToPropertyInspector', action: SETTINGS_ACTION, context, payload }); }
+function updateSettingsKeys() {
+  for (const context of settingsKeys) send({ event: 'setTitle', context, payload: { title: `Port\n${uiPort}`, target: 0 } });
+}
+function onSettingsAction(e) {
+  switch (e.event) {
+    case 'willAppear': settingsKeys.add(e.context); updateSettingsKeys(); break;
+    case 'willDisappear': settingsKeys.delete(e.context); break;
+    case 'keyUp': send({ event: 'openUrl', payload: { url: uiUrl() } }); break; // Taste öffnet die Oberfläche
+    case 'propertyInspectorDidAppear': toPI(e.context, piState()); break;
+    case 'sendToPlugin': {
+      const p = e.payload || {};
+      if (p.type === 'getState') toPI(e.context, piState());
+      else if (p.type === 'setPort') {
+        changePort(Number(p.port)).then(
+          () => toPI(e.context, piState({ ok: true })),
+          (err) => toPI(e.context, piState({ ok: false, error: err.message })));
+      }
+      break;
+    }
   }
 }
 
@@ -152,7 +195,7 @@ function readJson(req) {
 }
 const json = (res, code, obj) => { res.writeHead(code, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(obj)); };
 
-const server = http.createServer(async (req, res) => {
+async function handleRequest(req, res) {
   // Nur lokale Zugriffe zulassen (DNS-Rebinding-Schutz)
   if (!/^(127\.0\.0\.1|localhost)(:\d+)?$/.test(req.headers.host || '')) { res.writeHead(403); return res.end(); }
   const url = new URL(req.url, 'http://x');
@@ -185,16 +228,48 @@ const server = http.createServer(async (req, res) => {
     }
   }
   res.writeHead(404); res.end();
-});
+}
 
-function listen(port, tries = 0) {
-  server.once('error', (e) => {
-    if (e.code === 'EADDRINUSE' && tries < 10) listen(port + 1, tries + 1);
-    else { console.error(e); process.exit(1); }
+let server = null;
+/** Startet einen HTTP-Server auf genau diesem Port (127.0.0.1). */
+function bind(port) {
+  return new Promise((resolve, reject) => {
+    const s = http.createServer(handleRequest);
+    s.once('error', reject);
+    s.listen(port, '127.0.0.1', () => { s.removeListener('error', reject); resolve(s); });
   });
-  server.listen(port, "127.0.0.1", () => { uiPort = port; console.log(`Virtual Stream Controller UI: http://127.0.0.1:${port}/`); });
+}
+async function listen(port) {
+  for (let tries = 0; ; tries++) {
+    try { server = await bind(port); break; } catch (e) {
+      if (e.code === 'EADDRINUSE' && tries < 10) { port++; continue; }
+      console.error(e); process.exit(1);
+    }
+  }
+  uiPort = port;
+  console.log(`Virtual Stream Controller UI: ${uiUrl()}`);
+}
+
+/** Wechselt die Weboberfläche auf einen neuen Port und speichert ihn. */
+async function changePort(port) {
+  if (!validPort(port)) throw new Error('Port muss zwischen 1024 und 65535 liegen');
+  if (port !== uiPort) {
+    let next;
+    try { next = await bind(port); } catch (e) {
+      throw new Error(e.code === 'EADDRINUSE' ? `Port ${port} ist bereits belegt` : e.message);
+    }
+    const old = server;
+    server = next; uiPort = port;
+    // offene Browser-Tabs auf die neue Adresse umleiten, dann alten Server schließen
+    broadcast('moved', { url: uiUrl() });
+    for (const c of clients) c.end();
+    clients.clear();
+    old.close(); old.closeAllConnections?.();
+    console.log(`Virtual Stream Controller UI: ${uiUrl()}`);
+  }
+  settings.port = port; saveSettings();
+  updateSettingsKeys();
 }
 
 loadConfig();
-listen(uiPort);
-if (!standalone) connectOpenDeck();
+listen(uiPort).then(() => { if (!standalone) connectOpenDeck(); });

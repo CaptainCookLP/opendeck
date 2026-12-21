@@ -8,7 +8,7 @@ const fs = require('fs');
 const CONFIG = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'vod-')), 'devices.json');
 const assert = require('assert');
 
-const WS_PORT = 28921, UI_PORT = 28931;
+const WS_PORT = 28921, UI_PORT = 28931, UI_PORT2 = 28941, UI_PORT2_BUSY = 28951;
 const wss = new WebSocketServer({ port: WS_PORT, host: '127.0.0.1' });
 const inbox = [];
 let sock;
@@ -66,6 +66,44 @@ const waitFor = async (f) => { for (let i = 0; i < 50; i++) { const r = f(); if 
     inbox.length = 0;
     await api('/api/devices/remove', { id: a05 });
     await waitFor(() => inbox.find((m) => m.event === 'deregisterDevice' && m.payload === a05));
+
+    // Einstellungs-Taste: Titel zeigt den Port, Property Inspector ändert ihn
+    const ACTION = 'dev.virtualopendeck.settings', ctx = 'ctx-settings';
+    const ev = (event, payload) => sock.send(JSON.stringify({ event, action: ACTION, context: ctx, device: 'x', payload }));
+    const toPI = () => waitFor(() => { const i = inbox.findIndex((m) => m.event === 'sendToPropertyInspector'); return i >= 0 && inbox.splice(i, 1)[0]; });
+    inbox.length = 0;
+    ev('willAppear', { settings: {} });
+    const title = await waitFor(() => inbox.find((m) => m.event === 'setTitle' && m.context === ctx));
+    assert.equal(title.payload.title, `Port\n${UI_PORT}`);
+    ev('sendToPlugin', { type: 'getState' });
+    assert.equal((await toPI()).payload.port, UI_PORT);
+
+    ev('sendToPlugin', { type: 'setPort', port: 80 });
+    assert.equal((await toPI()).payload.ok, false); // ungültig
+
+    const blocker = require('net').createServer().listen(UI_PORT2_BUSY, '127.0.0.1');
+    await sleep(100);
+    ev('sendToPlugin', { type: 'setPort', port: UI_PORT2_BUSY });
+    const busy = (await toPI()).payload;
+    assert.equal(busy.ok, false); assert.match(busy.error, /belegt/); assert.equal(busy.port, UI_PORT);
+    blocker.close();
+
+    const es = await fetch(`http://127.0.0.1:${UI_PORT}/api/events`); // offener Browser-Tab
+    const reader = es.body.getReader();
+    inbox.length = 0;
+    ev('sendToPlugin', { type: 'setPort', port: UI_PORT2 });
+    const moved = (await toPI()).payload;
+    assert.equal(moved.ok, true); assert.equal(moved.port, UI_PORT2); assert.equal(moved.saved, UI_PORT2);
+    let sse = ''; for (let r; !(r = await reader.read()).done;) sse += Buffer.from(r.value).toString();
+    assert.match(sse, new RegExp(`event: moved\ndata: \\{"url":"http://127.0.0.1:${UI_PORT2}/"\\}`));
+    assert.equal(inbox.find((m) => m.event === 'setTitle').payload.title, `Port\n${UI_PORT2}`);
+    assert.equal((await fetch(`http://127.0.0.1:${UI_PORT2}/api/state`)).status, 200);
+    await assert.rejects(fetch(`http://127.0.0.1:${UI_PORT}/api/state`)); // alter Port geschlossen
+    assert.equal(JSON.parse(fs.readFileSync(path.join(path.dirname(CONFIG), 'settings.json'), 'utf8')).port, UI_PORT2);
+
+    inbox.length = 0;
+    ev('keyUp', {});
+    assert.equal((await waitFor(() => inbox.find((m) => m.event === 'openUrl'))).payload.url, `http://127.0.0.1:${UI_PORT2}/`);
     console.log('E2E OK');
     process.exitCode = 0;
   } catch (e) { console.error('E2E FEHLER', e); process.exitCode = 1; }
