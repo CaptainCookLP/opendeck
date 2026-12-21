@@ -54,7 +54,9 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -am "VirtualOpenDeck: Release v${{ steps.v.outputs.version }}"
+          if git rev-parse -q --verify "refs/tags/virtualopendeck-v${{ steps.v.outputs.version }}" >/dev/null; then echo "Tag virtualopendeck-v${{ steps.v.outputs.version }} gibt es schon"; exit 1; fi
+          # Version kann schon stimmen (z. B. erstes Release), dann ohne Versions-Commit nur taggen
+          git diff --quiet || git commit -am "VirtualOpenDeck: Release v${{ steps.v.outputs.version }}"
           git tag "virtualopendeck-v${{ steps.v.outputs.version }}"
           git push origin HEAD "virtualopendeck-v${{ steps.v.outputs.version }}"
       - name: ZIP bauen
