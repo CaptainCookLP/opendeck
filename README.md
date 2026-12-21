@@ -13,7 +13,7 @@ Entwickelt für den STREONOR Stream Controller S10 (Pro), funktioniert mit jedem
 - **Steam-Ordner:** automatisch (Registry/Standardpfade, inkl. weiterer Bibliotheken aus `libraryfolders.vdf`) oder im Property Inspector festlegbar.
 
 ## Installation (Windows)
-1. `SteamVolume.zip` aus den GitHub-Actions-Artefakten (oder Release) herunterladen.
+1. `SteamVolume-vX.Y.Z.zip` aus den [Releases](../../releases) herunterladen (Test-Builds: Actions → Artefakte).
 2. OpenDeck → Plugins → *Aus Datei installieren* (alternativ den Ordner `com.captaincooklp.steamvolume.sdPlugin` in den OpenDeck-Plugin-Ordner kopieren).
 3. Die Aktion **Spiel-Lautstärke** auf einen Drehregler legen.
 
@@ -28,3 +28,8 @@ Ordner `com.captaincooklp.steamvolume.sdPlugin` + `steamvolume.exe` ergibt das P
 - Alpha. Die Windows-Audio-Anbindung und das Zusammenspiel mit OpenDeck sind noch nicht auf echter Hardware getestet.
 - Das Log-Format von `gameprocess_log.txt` wird tolerant geparst („adding PID … as a tracked process“ / „no longer tracking PID …“); bei abweichendem Format bitte eine Beispielzeile als Issue melden.
 - Nicht enthalten: die geplante zweite Aktion „App-Lautstärke“ (Master/fokussierte App/feste App).
+
+## CI & Releases
+- **CI** (`.github/workflows/ci.yml`): Plugin-Struktur prüfen, `cargo fmt`/`clippy`, Unit- und Protokolltests (Linux + Windows; die Protokolltests starten das Plugin gegen einen Fake-OpenDeck-Server), danach Windows-Build als Artefakt.
+- **Release** (`.github/workflows/release.yml`): Version in `Cargo.toml` **und** `manifest.json` erhöhen (`0.2.0` / `0.2.0.0`), dann `git tag v0.2.0 && git push origin v0.2.0`. Der Workflow baut, testet und hängt `SteamVolume-v0.2.0.zip` samt SHA-256 an ein GitHub-Release.
+- Lokal prüfen: `python3 scripts/validate_plugin.py && cargo test`.

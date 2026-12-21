@@ -47,7 +47,10 @@ mod imp {
             let level = v.GetMasterVolume().unwrap_or(1.0);
             let muted = v.GetMute().map(|b| b.as_bool()).unwrap_or(false);
             best = Some(match best {
-                Some(b) => Vol { level: b.level.max(level), muted: b.muted && muted },
+                Some(b) => Vol {
+                    level: b.level.max(level),
+                    muted: b.muted && muted,
+                },
                 None => Vol { level, muted },
             });
         });

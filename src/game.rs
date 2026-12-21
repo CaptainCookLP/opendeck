@@ -29,7 +29,9 @@ pub struct Detector {
 #[cfg(windows)]
 fn registry_steam_path() -> Option<PathBuf> {
     use winreg::{enums::HKEY_CURRENT_USER, RegKey};
-    let k = RegKey::predef(HKEY_CURRENT_USER).open_subkey(r"Software\Valve\Steam").ok()?;
+    let k = RegKey::predef(HKEY_CURRENT_USER)
+        .open_subkey(r"Software\Valve\Steam")
+        .ok()?;
     let p: String = k.get_value("SteamPath").ok()?;
     Some(PathBuf::from(p.replace('/', "\\")))
 }
@@ -110,7 +112,8 @@ impl Detector {
             .filter(|p| self.sys.process(Pid::from_u32(*p)).is_none())
             .collect();
         for p in dead {
-            self.state.apply(steam::LogEvent::Removed { app_id: 0, pid: p });
+            self.state
+                .apply(steam::LogEvent::Removed { app_id: 0, pid: p });
         }
         if let Some(&last_pid) = self.state.order.last() {
             let app_id = self.state.pids[&last_pid];
@@ -125,7 +128,12 @@ impl Detector {
             let name = steam::app_info(&dir, app_id)
                 .map(|i| i.name)
                 .unwrap_or_else(|| format!("App {app_id}"));
-            return Some(Game { app_id, name, pids, source: Source::Log });
+            return Some(Game {
+                app_id,
+                name,
+                pids,
+                source: Source::Log,
+            });
         }
 
         // 2) Registry-Fallback
@@ -140,7 +148,12 @@ impl Detector {
                 .map(|(pid, _)| pid.as_u32())
                 .collect();
             if !pids.is_empty() {
-                return Some(Game { app_id, name: info.name, pids, source: Source::Registry });
+                return Some(Game {
+                    app_id,
+                    name: info.name,
+                    pids,
+                    source: Source::Registry,
+                });
             }
         }
         None

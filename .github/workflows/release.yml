@@ -1,0 +1,59 @@
+name: Release
+# Neues Release: Tag setzen, z. B.  git tag v0.1.0 && git push origin v0.1.0
+# Oder manuell über "Run workflow" (dann wird nur gebaut, nicht veröffentlicht).
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tag mit Version abgleichen
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}".TrimStart('v')
+          $cargo = (Select-String -Path Cargo.toml -Pattern '^version\s*=\s*"([^"]+)"').Matches[0].Groups[1].Value
+          if ($tag -ne $cargo) { throw "Tag v$tag passt nicht zu Cargo.toml ($cargo)" }
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - run: python scripts/validate_plugin.py
+
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --all-targets
+      - run: cargo build --release
+
+      - name: Plugin-Paket zusammenstellen
+        shell: pwsh
+        run: |
+          Copy-Item target/release/steamvolume.exe com.captaincooklp.steamvolume.sdPlugin/
+          $name = if ("${{ github.ref_name }}" -like 'v*') { "SteamVolume-${{ github.ref_name }}.zip" } else { "SteamVolume-dev.zip" }
+          Compress-Archive -Path com.captaincooklp.steamvolume.sdPlugin -DestinationPath $name
+          (Get-FileHash $name -Algorithm SHA256).Hash.ToLower() + "  " + $name | Out-File "$name.sha256" -Encoding ascii
+          "ASSET=$name" | Out-File -Append $env:GITHUB_ENV -Encoding utf8
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.ASSET }}
+          path: |
+            ${{ env.ASSET }}
+            ${{ env.ASSET }}.sha256
+
+      - name: GitHub-Release erstellen
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            ${{ env.ASSET }}
+            ${{ env.ASSET }}.sha256

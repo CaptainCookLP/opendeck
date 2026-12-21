@@ -1,4 +1,5 @@
 //! SteamVolume: OpenDeck-Plugin. Drehregler steuert die Lautstaerke des laufenden Steam-Spiels.
+#![cfg_attr(windows, windows_subsystem = "windows")]
 
 mod audio;
 mod game;
@@ -16,7 +17,7 @@ const ACTION_UUID: &str = "com.captaincooklp.steamvolume.gamevolume";
 #[derive(Clone)]
 struct Cfg {
     steam_path: String,
-    step: u32,       // Prozentpunkte pro Raster
+    step: u32, // Prozentpunkte pro Raster
     press_mute: bool,
 }
 
@@ -24,7 +25,10 @@ impl Cfg {
     fn from(v: &Value) -> Self {
         Cfg {
             steam_path: v["steamPath"].as_str().unwrap_or("").to_string(),
-            step: v["step"].as_u64().map(|s| s.clamp(1, 25) as u32).unwrap_or(5),
+            step: v["step"]
+                .as_u64()
+                .map(|s| s.clamp(1, 25) as u32)
+                .unwrap_or(5),
             press_mute: v["press"].as_str().unwrap_or("mute") == "mute",
         }
     }
@@ -44,7 +48,12 @@ impl App {
     }
 
     fn apply_steam_dir(&mut self) {
-        let custom = self.actions.values().map(|c| c.steam_path.clone()).find(|p| !p.trim().is_empty()).unwrap_or_default();
+        let custom = self
+            .actions
+            .values()
+            .map(|c| c.steam_path.clone())
+            .find(|p| !p.trim().is_empty())
+            .unwrap_or_default();
         self.det.set_steam_dir(game::resolve_steam_dir(&custom));
     }
 
@@ -84,13 +93,19 @@ impl App {
     }
 
     fn rotate(&mut self, ctx: &str, ticks: i64) {
-        let Some(cfg) = self.actions.get(ctx).cloned() else { return };
+        let Some(cfg) = self.actions.get(ctx).cloned() else {
+            return;
+        };
         self.refresh_game();
         if let Some(g) = &self.game {
             if let Some(v) = audio::get(&g.pids) {
                 let new = (v.level + ticks as f32 * cfg.step as f32 / 100.0).clamp(0.0, 1.0);
                 // Beim Drehen ein Stummschalten aufheben, wenn lauter gedreht wird.
-                let unmute = if v.muted && ticks > 0 { Some(false) } else { None };
+                let unmute = if v.muted && ticks > 0 {
+                    Some(false)
+                } else {
+                    None
+                };
                 audio::set(&g.pids, Some(new), unmute);
             }
         }
@@ -98,7 +113,9 @@ impl App {
     }
 
     fn press(&mut self, ctx: &str) {
-        let Some(cfg) = self.actions.get(ctx).cloned() else { return };
+        let Some(cfg) = self.actions.get(ctx).cloned() else {
+            return;
+        };
         if !cfg.press_mute {
             return;
         }
@@ -112,7 +129,9 @@ impl App {
     }
 
     fn handle(&mut self, msg: &str) {
-        let Ok(v) = serde_json::from_str::<Value>(msg) else { return };
+        let Ok(v) = serde_json::from_str::<Value>(msg) else {
+            return;
+        };
         let ctx = v["context"].as_str().unwrap_or("").to_string();
         let settings = &v["payload"]["settings"];
         match v["event"].as_str().unwrap_or("") {
@@ -138,16 +157,30 @@ impl App {
                 let status = match game::resolve_steam_dir(path) {
                     Some(p) => {
                         let log = p.join("logs").join("gameprocess_log.txt").is_file();
-                        format!("OK: {}{}", p.display(), if log { "" } else { " (kein gameprocess_log.txt, nutze Registry)" })
+                        format!(
+                            "OK: {}{}",
+                            p.display(),
+                            if log {
+                                ""
+                            } else {
+                                " (kein gameprocess_log.txt, nutze Registry)"
+                            }
+                        )
                     }
                     None => "Kein gueltiger Steam-Ordner (steamapps oder logs fehlt)".to_string(),
                 };
-                let src = self.game.as_ref().map(|g| match g.source {
-                    game::Source::Log => format!("Spiel: {} (Quelle: Log)", g.name),
-                    game::Source::Registry => format!("Spiel: {} (Quelle: Registry)", g.name),
-                }).unwrap_or_else(|| "Kein Spiel erkannt".into());
-                self.send(json!({"event":"sendToPropertyInspector","action":v["action"],"context":ctx,
-                    "payload":{"status":status,"game":src}}));
+                let src = self
+                    .game
+                    .as_ref()
+                    .map(|g| match g.source {
+                        game::Source::Log => format!("Spiel: {} (Quelle: Log)", g.name),
+                        game::Source::Registry => format!("Spiel: {} (Quelle: Registry)", g.name),
+                    })
+                    .unwrap_or_else(|| "Kein Spiel erkannt".into());
+                self.send(
+                    json!({"event":"sendToPropertyInspector","action":v["action"],"context":ctx,
+                    "payload":{"status":status,"game":src}}),
+                );
             }
             _ => {}
         }
@@ -155,25 +188,39 @@ impl App {
 }
 
 fn arg(args: &[String], name: &str) -> Option<String> {
-    args.iter().position(|a| a == name).and_then(|i| args.get(i + 1)).cloned()
+    args.iter()
+        .position(|a| a == name)
+        .and_then(|i| args.get(i + 1))
+        .cloned()
 }
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
-    let (Some(port), Some(uuid), Some(reg)) =
-        (arg(&args, "-port"), arg(&args, "-pluginUUID"), arg(&args, "-registerEvent"))
-    else {
-        eprintln!("Aufruf durch OpenDeck: steamvolume -port N -pluginUUID U -registerEvent E -info J");
+    let (Some(port), Some(uuid), Some(reg)) = (
+        arg(&args, "-port"),
+        arg(&args, "-pluginUUID"),
+        arg(&args, "-registerEvent"),
+    ) else {
+        eprintln!(
+            "Aufruf durch OpenDeck: steamvolume -port N -pluginUUID U -registerEvent E -info J"
+        );
         std::process::exit(1);
     };
 
-    let (mut ws, _) = tungstenite::connect(format!("ws://127.0.0.1:{port}")).expect("WebSocket-Verbindung fehlgeschlagen");
+    let (mut ws, _) = tungstenite::connect(format!("ws://127.0.0.1:{port}"))
+        .expect("WebSocket-Verbindung fehlgeschlagen");
     if let MaybeTlsStream::Plain(s) = ws.get_mut() {
         let _ = s.set_read_timeout(Some(Duration::from_millis(250)));
     }
     let _ = ws.send(Message::text(json!({"event":reg,"uuid":uuid}).to_string()));
 
-    let mut app = App { ws, actions: HashMap::new(), det: Detector::new(), game: None, last_shown: HashMap::new() };
+    let mut app = App {
+        ws,
+        actions: HashMap::new(),
+        det: Detector::new(),
+        game: None,
+        last_shown: HashMap::new(),
+    };
     let mut last_tick = Instant::now();
     loop {
         match app.ws.read() {
@@ -181,7 +228,10 @@ fn main() {
             Ok(Message::Close(_)) => break,
             Ok(_) => {}
             Err(tungstenite::Error::Io(e))
-                if matches!(e.kind(), std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut) => {}
+                if matches!(
+                    e.kind(),
+                    std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut
+                ) => {}
             Err(_) => break,
         }
         if last_tick.elapsed() >= Duration::from_secs(1) {
