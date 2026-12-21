@@ -1,0 +1,67 @@
+name: VirtualOpenDeck Release
+# Läuft im gemeinsamen opendeck-Repo: Tags heißen virtualopendeck-vX.Y.Z.
+# Zwei Wege:
+#  1. Actions -> VirtualOpenDeck Release -> "Run workflow" (Branch virtualopendeck) mit Version (z. B. 0.2.0): hebt die Version an,
+#     committet, setzt den Tag virtualopendeck-vX.Y.Z, baut das ZIP und veröffentlicht das GitHub-Release.
+#  2. Manuell einen Tag pushen (git tag virtualopendeck-v0.2.0 && git push origin virtualopendeck-v0.2.0): baut und veröffentlicht.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Neue Version (X.Y.Z)
+        required: true
+      prerelease:
+        description: Als Vorabversion markieren
+        type: boolean
+        default: false
+  push:
+    tags: ['virtualopendeck-v*.*.*']
+permissions:
+  contents: write
+concurrency: release-virtualopendeck
+jobs:
+  release:
+    if: startsWith(github.ref_name, 'virtualopendeck') || startsWith(github.base_ref, 'virtualopendeck')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Version bestimmen
+        id: v
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then v="${{ inputs.version }}"; else v="${GITHUB_REF_NAME}"; fi
+          v="${v#virtualopendeck-}"; v="${v#v}"
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+      - name: Version setzen (nur manueller Start)
+        if: github.event_name == 'workflow_dispatch'
+        run: node scripts/set-version.js "${{ steps.v.outputs.version }}"
+      - run: npm ci
+      - run: node scripts/validate.js
+      - run: npm test
+      - name: Tag-Version prüfen
+        if: github.event_name == 'push'
+        run: test "$(node -p "require('./package.json').version")" = "${{ steps.v.outputs.version }}" || { echo "Tag passt nicht zur Version in package.json/manifest.json"; exit 1; }
+      - name: Commit und Tag (nur manueller Start)
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Release v${{ steps.v.outputs.version }}"
+          git tag "virtualopendeck-v${{ steps.v.outputs.version }}"
+          git push origin HEAD "virtualopendeck-v${{ steps.v.outputs.version }}"
+      - name: ZIP bauen
+        run: scripts/package.sh
+      - name: Release veröffentlichen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="virtualopendeck-v${{ steps.v.outputs.version }}"
+          pre=""; if [ "${{ inputs.prerelease }}" = "true" ]; then pre="--prerelease"; fi
+          prev=$(git tag -l 'virtualopendeck-v*' --sort=-v:refname | grep -vx "$tag" | head -1 || true)
+          notes=""; if [ -n "$prev" ]; then notes="--notes-start-tag $prev"; fi
+          gh release create "$tag" dist/*.zip --title "VirtualOpenDeck v${{ steps.v.outputs.version }}" --generate-notes $pre $notes
