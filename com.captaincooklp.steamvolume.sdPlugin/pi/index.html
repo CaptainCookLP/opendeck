@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>SteamVolume</title>
+<style>
+  body { font: 13px sans-serif; background: #2d2d2d; color: #d8d8d8; margin: 0; padding: 12px; }
+  label { display: block; margin: 10px 0 4px; }
+  input, select, button { width: 100%; box-sizing: border-box; padding: 6px; background: #3d3d3d; color: #eee; border: 1px solid #555; border-radius: 4px; }
+  button { margin-top: 6px; cursor: pointer; }
+  .hint { color: #999; font-size: 12px; margin-top: 4px; }
+  #status, #game { margin-top: 8px; word-break: break-word; }
+</style>
+</head>
+<body>
+  <label for="steamPath">Steam-Ordner (leer = automatisch)</label>
+  <input id="steamPath" placeholder="z. B. D:\Games\Steam">
+  <button id="check">Prüfen</button>
+  <div id="status" class="hint"></div>
+  <div id="game" class="hint"></div>
+
+  <label for="step">Schrittweite pro Raster</label>
+  <select id="step">
+    <option value="1">1 %</option><option value="2">2 %</option>
+    <option value="5" selected>5 %</option><option value="10">10 %</option>
+  </select>
+
+  <label for="press">Drücken</label>
+  <select id="press">
+    <option value="mute" selected>Stumm an/aus</option>
+    <option value="none">Nichts</option>
+  </select>
+
+<script>
+let ws, uuid, ctx, action, settings = {};
+const $ = id => document.getElementById(id);
+
+function connectElgatoStreamDeckSocket(port, inUUID, registerEvent, info, actionInfo) {
+  uuid = inUUID;
+  const ai = JSON.parse(actionInfo);
+  ctx = inUUID; action = ai.action;
+  settings = ai.payload.settings || {};
+  $('steamPath').value = settings.steamPath || '';
+  $('step').value = settings.step || 5;
+  $('press').value = settings.press || 'mute';
+  ws = new WebSocket('ws://127.0.0.1:' + port);
+  ws.onopen = () => { ws.send(JSON.stringify({ event: registerEvent, uuid })); check(); };
+  ws.onmessage = e => {
+    const m = JSON.parse(e.data);
+    if (m.event === 'sendToPropertyInspector') {
+      $('status').textContent = m.payload.status || '';
+      $('game').textContent = m.payload.game || '';
+    }
+  };
+}
+
+function save() {
+  settings = { steamPath: $('steamPath').value.trim(), step: +$('step').value, press: $('press').value };
+  ws.send(JSON.stringify({ event: 'setSettings', context: uuid, payload: settings }));
+}
+function check() {
+  ws.send(JSON.stringify({ event: 'sendToPlugin', action, context: uuid,
+    payload: { cmd: 'check', steamPath: $('steamPath').value.trim() } }));
+}
+['steamPath', 'step', 'press'].forEach(id => $(id).addEventListener('change', () => { save(); check(); }));
+$('check').addEventListener('click', check);
+</script>
+</body>
+</html>

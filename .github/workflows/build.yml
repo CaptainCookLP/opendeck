@@ -1,0 +1,21 @@
+name: Build
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --release
+      - run: cargo build --release
+      - name: Plugin-Ordner zusammenstellen
+        shell: pwsh
+        run: |
+          Copy-Item target/release/steamvolume.exe com.captaincooklp.steamvolume.sdPlugin/
+          Compress-Archive -Path com.captaincooklp.steamvolume.sdPlugin -DestinationPath SteamVolume.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SteamVolume
+          path: SteamVolume.zip

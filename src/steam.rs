@@ -1,0 +1,183 @@
+//! Steam-Dateien lesen: Installationsordner, Bibliotheken, appmanifest, gameprocess_log.
+//! Alles hier ist plattformunabhaengig und per Unit-Test abgedeckt.
+
+use regex::Regex;
+use std::collections::HashMap;
+use std::path::{Path, PathBuf};
+
+/// Ein Ereignis aus `logs/gameprocess_log.txt`.
+#[derive(Debug, PartialEq, Eq, Clone, Copy)]
+pub enum LogEvent {
+    Added { app_id: u32, pid: u32 },
+    Removed { app_id: u32, pid: u32 },
+}
+
+/// Parst eine Logzeile. Toleriert mehrere Formulierungen, z. B.
+/// `AppID 730 adding PID 1234 as a tracked process "..."` und
+/// `AppID 730 no longer tracking PID 1234, exit code 0`.
+pub fn parse_log_line(line: &str) -> Option<LogEvent> {
+    let re = Regex::new(r"(?i)AppID\s+(\d+).*?PID\s+(\d+)").ok()?;
+    let c = re.captures(line)?;
+    let app_id: u32 = c[1].parse().ok()?;
+    let pid: u32 = c[2].parse().ok()?;
+    let l = line.to_ascii_lowercase();
+    if l.contains("no longer tracking") || l.contains("removed") || l.contains("exited") {
+        Some(LogEvent::Removed { app_id, pid })
+    } else if l.contains("adding") || l.contains("added") || l.contains("tracked process") {
+        Some(LogEvent::Added { app_id, pid })
+    } else {
+        None
+    }
+}
+
+/// Standard-Steam-Ordner (ohne Registry).
+pub fn default_steam_dirs() -> Vec<PathBuf> {
+    let mut v = vec![
+        PathBuf::from(r"C:\Program Files (x86)\Steam"),
+        PathBuf::from(r"C:\Program Files\Steam"),
+    ];
+    if let Some(home) = std::env::var_os("HOME") {
+        let h = PathBuf::from(home);
+        v.push(h.join(".steam/steam"));
+        v.push(h.join(".local/share/Steam"));
+    }
+    v
+}
+
+/// Gueltig, wenn der Ordner `steamapps` oder `logs` enthaelt.
+pub fn is_steam_dir(p: &Path) -> bool {
+    p.join("steamapps").is_dir() || p.join("logs").is_dir()
+}
+
+/// Liest alle Bibliotheksordner (`steamapps`-Eltern) aus libraryfolders.vdf.
+pub fn library_folders(steam_dir: &Path) -> Vec<PathBuf> {
+    let mut out = vec![steam_dir.to_path_buf()];
+    let f = steam_dir.join("steamapps").join("libraryfolders.vdf");
+    if let Ok(txt) = std::fs::read_to_string(f) {
+        let re = Regex::new(r#""path"\s+"([^"]+)""#).unwrap();
+        for c in re.captures_iter(&txt) {
+            let p = PathBuf::from(c[1].replace(r"\\", r"\"));
+            if !out.contains(&p) {
+                out.push(p);
+            }
+        }
+    }
+    out
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AppInfo {
+    pub name: String,
+    pub install_dir: PathBuf,
+}
+
+fn vdf_value(txt: &str, key: &str) -> Option<String> {
+    let re = Regex::new(&format!(r#"(?i)"{}"\s+"([^"]*)""#, regex::escape(key))).ok()?;
+    re.captures(txt).map(|c| c[1].replace(r"\\", r"\"))
+}
+
+/// Liest `appmanifest_<id>.acf` in allen Bibliotheken.
+pub fn app_info(steam_dir: &Path, app_id: u32) -> Option<AppInfo> {
+    for lib in library_folders(steam_dir) {
+        let apps = lib.join("steamapps");
+        let acf = apps.join(format!("appmanifest_{app_id}.acf"));
+        if let Ok(txt) = std::fs::read_to_string(&acf) {
+            let name = vdf_value(&txt, "name")?;
+            let dir = vdf_value(&txt, "installdir")?;
+            return Some(AppInfo { name, install_dir: apps.join("common").join(dir) });
+        }
+    }
+    None
+}
+
+/// Zustand, der aus dem Log aufgebaut wird: PID -> AppID, Reihenfolge der Starts.
+#[derive(Default, Debug)]
+pub struct LogState {
+    pub pids: HashMap<u32, u32>,
+    pub order: Vec<u32>, // PIDs in Startreihenfolge
+}
+
+impl LogState {
+    pub fn apply(&mut self, e: LogEvent) {
+        match e {
+            LogEvent::Added { app_id, pid } => {
+                self.pids.insert(pid, app_id);
+                self.order.retain(|p| *p != pid);
+                self.order.push(pid);
+            }
+            LogEvent::Removed { pid, .. } => {
+                self.pids.remove(&pid);
+                self.order.retain(|p| *p != pid);
+            }
+        }
+    }
+}
+
+/// Liest ab `pos` neue Zeilen. Wird die Datei kleiner, startet sie bei 0 (Rueckgabe `reset`).
+pub fn read_log_since(path: &Path, pos: u64) -> (Vec<LogEvent>, u64, bool) {
+    use std::io::{Read, Seek, SeekFrom};
+    let Ok(mut f) = std::fs::File::open(path) else { return (vec![], 0, pos != 0) };
+    let len = f.metadata().map(|m| m.len()).unwrap_or(0);
+    let (start, reset) = if len < pos { (0, true) } else { (pos, false) };
+    if f.seek(SeekFrom::Start(start)).is_err() {
+        return (vec![], pos, false);
+    }
+    let mut buf = Vec::new();
+    let _ = f.read_to_end(&mut buf);
+    // nur komplette Zeilen verarbeiten
+    let end = buf.iter().rposition(|b| *b == b'\n').map(|i| i + 1).unwrap_or(0);
+    let txt = String::from_utf8_lossy(&buf[..end]);
+    let ev = txt.lines().filter_map(parse_log_line).collect();
+    (ev, start + end as u64, reset)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parses_log_lines() {
+        let a = r#"[2026-12-20 13:57:45] AppID 5472080 adding PID 31312 as a tracked process "C:\g\game.exe -x""#;
+        let r = "[2026-12-20 14:29:51] AppID 5472080 no longer tracking PID 31312, exit code 0";
+        assert_eq!(parse_log_line(a), Some(LogEvent::Added { app_id: 5472080, pid: 31312 }));
+        assert_eq!(parse_log_line(r), Some(LogEvent::Removed { app_id: 5472080, pid: 31312 }));
+        assert_eq!(parse_log_line("irgendwas anderes"), None);
+    }
+
+    #[test]
+    fn state_tracks_order() {
+        let mut s = LogState::default();
+        s.apply(LogEvent::Added { app_id: 1, pid: 10 });
+        s.apply(LogEvent::Added { app_id: 2, pid: 20 });
+        s.apply(LogEvent::Removed { app_id: 2, pid: 20 });
+        assert_eq!(s.order, vec![10]);
+    }
+
+    #[test]
+    fn reads_acf_and_libraries() {
+        let d = std::env::temp_dir().join(format!("sv_test_{}", std::process::id()));
+        let apps = d.join("steamapps");
+        std::fs::create_dir_all(&apps).unwrap();
+        std::fs::write(apps.join("libraryfolders.vdf"),
+            format!("\"libraryfolders\"\n{{\n\"0\"\n{{\n\"path\"\t\t\"{}\"\n}}\n}}", d.to_string_lossy().replace('\\', r"\\"))).unwrap();
+        std::fs::write(apps.join("appmanifest_7.acf"),
+            "\"AppState\"\n{\n\"appid\"\t\"7\"\n\"name\"\t\"Test Game\"\n\"installdir\"\t\"TestGame\"\n}").unwrap();
+        let i = app_info(&d, 7).unwrap();
+        assert_eq!(i.name, "Test Game");
+        assert!(i.install_dir.ends_with("TestGame"));
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn log_incremental_and_reset() {
+        let f = std::env::temp_dir().join(format!("sv_log_{}.txt", std::process::id()));
+        std::fs::write(&f, "AppID 1 adding PID 5 as a tracked process\nAppID 1 no longer").unwrap();
+        let (ev, pos, _) = read_log_since(&f, 0);
+        assert_eq!(ev.len(), 1);
+        std::fs::write(&f, "AppID 2 adding PID 6 as a tracked process\n").unwrap();
+        let (ev2, _, reset) = read_log_since(&f, pos + 100);
+        assert!(reset);
+        assert_eq!(ev2, vec![LogEvent::Added { app_id: 2, pid: 6 }]);
+        let _ = std::fs::remove_file(&f);
+    }
+}
