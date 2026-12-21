@@ -1,0 +1,69 @@
+name: SteamVolume CI
+on:
+  push:
+    branches: [steamvolume, steamvolume-dev]
+  pull_request:
+    branches: [steamvolume, steamvolume-dev]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-steamvolume-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    if: startsWith(github.ref_name, 'steamvolume') || startsWith(github.base_ref, 'steamvolume')
+    name: Plugin-Struktur prüfen
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/validate_plugin.py
+
+  lint:
+    if: startsWith(github.ref_name, 'steamvolume') || startsWith(github.base_ref, 'steamvolume')
+    name: Format & Clippy (Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
+
+  test:
+    if: startsWith(github.ref_name, 'steamvolume') || startsWith(github.base_ref, 'steamvolume')
+    name: Tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Unit- und Protokolltests
+        run: cargo test --all-targets
+
+  build:
+    if: startsWith(github.ref_name, 'steamvolume') || startsWith(github.base_ref, 'steamvolume')
+    name: Plugin bauen (Windows)
+    needs: [validate, lint, test]
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --release
+      - name: Plugin-Paket zusammenstellen
+        shell: pwsh
+        run: |
+          Copy-Item target/release/steamvolume.exe com.captaincooklp.steamvolume.sdPlugin/
+          Compress-Archive -Path com.captaincooklp.steamvolume.sdPlugin -DestinationPath SteamVolume.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SteamVolume-${{ github.sha }}
+          path: SteamVolume.zip
+          retention-days: 14
