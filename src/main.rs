@@ -3,10 +3,12 @@
 
 mod audio;
 mod game;
+mod i18n;
 mod icon;
 mod steam;
 
 use game::{Detector, Game};
+use i18n::{Lang, Text};
 use serde_json::{json, Value};
 use std::collections::HashMap;
 use std::net::TcpStream;
@@ -43,6 +45,7 @@ struct App {
     det: Detector,
     game: Option<Game>,
     last_shown: HashMap<String, String>,
+    lang: Lang,
     icons: HashMap<u32, Option<String>>, // AppID -> Data-URI (einmal geladen)
     last_icon: HashMap<String, u32>,     // context -> zuletzt gesendete AppID (0 = keins)
 }
@@ -68,16 +71,16 @@ impl App {
 
     fn feedback(&mut self, ctx: &str) {
         let (title, value, pct) = match &self.game {
-            None => ("Kein Spiel".to_string(), "--".to_string(), 0),
+            None => (self.lang.t(Text::NoGame).to_string(), "--".to_string(), 0),
             Some(g) => {
                 let t: String = g.name.chars().take(18).collect();
                 match audio::get(&g.pids) {
-                    Some(v) if v.muted => (t, "Stumm".into(), 0),
+                    Some(v) if v.muted => (t, self.lang.t(Text::Muted).into(), 0),
                     Some(v) => {
                         let p = (v.level * 100.0).round() as u32;
                         (t, format!("{p}%"), p)
                     }
-                    None => (t, "kein Ton".into(), 0),
+                    None => (t, self.lang.t(Text::NoAudio).into(), 0),
                 }
             }
         };
@@ -187,33 +190,30 @@ impl App {
             }
             "dialDown" => self.press(&ctx),
             "sendToPlugin" if v["payload"]["cmd"] == "check" => {
-                let path = v["payload"]["steamPath"].as_str().unwrap_or("");
-                let status = match game::resolve_steam_dir(path) {
+                let input = v["payload"]["steamPath"].as_str().unwrap_or("");
+                let resolved = game::resolve_steam_dir(input);
+                let (ok, path, status) = match &resolved {
                     Some(p) => {
                         let log = p.join("logs").join("gameprocess_log.txt").is_file();
-                        format!(
-                            "OK: {}{}",
-                            p.display(),
-                            if log {
-                                ""
-                            } else {
-                                " (kein gameprocess_log.txt, nutze Registry)"
-                            }
+                        (
+                            true,
+                            p.display().to_string(),
+                            if log { "ok" } else { "nolog" },
                         )
                     }
-                    None => "Kein gueltiger Steam-Ordner (steamapps oder logs fehlt)".to_string(),
+                    None => (false, String::new(), "invalid"),
                 };
-                let src = self
-                    .game
-                    .as_ref()
-                    .map(|g| match g.source {
-                        game::Source::Log => format!("Spiel: {} (Quelle: Log)", g.name),
-                        game::Source::Registry => format!("Spiel: {} (Quelle: Registry)", g.name),
-                    })
-                    .unwrap_or_else(|| "Kein Spiel erkannt".into());
+                // Anzeige im Property Inspector uebersetzt anhand dieser Codes.
+                let game = self.game.as_ref().map(|g| {
+                    json!({"name": g.name, "source": match g.source {
+                        game::Source::Log => "log",
+                        game::Source::Registry => "registry",
+                    }})
+                });
                 self.send(
                     json!({"event":"sendToPropertyInspector","action":v["action"],"context":ctx,
-                    "payload":{"status":status,"game":src}}),
+                    "payload":{"ok":ok,"path":path,"auto":input.trim().is_empty(),
+                               "status":status,"game":game}}),
                 );
             }
             _ => {}
@@ -248,8 +248,10 @@ fn main() {
     }
     let _ = ws.send(Message::text(json!({"event":reg,"uuid":uuid}).to_string()));
 
+    let lang = Lang::from_info(&arg(&args, "-info").unwrap_or_default());
     let mut app = App {
         ws,
+        lang,
         actions: HashMap::new(),
         det: Detector::new(),
         game: None,

@@ -10,7 +10,10 @@ Entwickelt für den STREONOR Stream Controller S10 (Pro), funktioniert mit jedem
 - **Spielerkennung:**
   1. `<Steam>\logs\gameprocess_log.txt` (AppID, PID; Kindprozesse werden mitgenommen)
   2. Fallback: Registry `HKCU\Software\Valve\Steam\RunningAppID` + Prozesse im Installationsordner des Spiels
-- **Steam-Ordner:** automatisch (Registry/Standardpfade, inkl. weiterer Bibliotheken aus `libraryfolders.vdf`) oder im Property Inspector festlegbar.
+- **Steam-Ordner:** Der erkannte Standardordner (Registry/Standardpfade, inkl. weiterer Bibliotheken aus `libraryfolders.vdf`) wird automatisch ins Textfeld eingetragen, ein eigener Pfad ist möglich. Der Prüfen-Button zeigt ✓ (grün) oder ✗ (rot).
+
+## Sprachen
+Wie OpenDeck selbst: Englisch, Deutsch, Koreanisch, Portugiesisch (Brasilien), Schwedisch, Ukrainisch (Fallback: Englisch). Das Display und der Property Inspector folgen der Sprache, die OpenDeck meldet. Zusätzlich liegen Sprachdateien (`de.json` usw.) für Name und Tooltip im Plugin-Ordner.
 
 ## Installation (Windows)
 1. `SteamVolume-vX.Y.Z.zip` aus den [Releases](../../releases) herunterladen (Test-Builds: Actions → Artefakte).

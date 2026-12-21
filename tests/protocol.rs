@@ -18,6 +18,13 @@ impl Drop for Kill {
 }
 
 fn start(home: Option<&std::path::Path>) -> (tungstenite::WebSocket<std::net::TcpStream>, Kill) {
+    start_with(home, "{}")
+}
+
+fn start_with(
+    home: Option<&std::path::Path>,
+    info: &str,
+) -> (tungstenite::WebSocket<std::net::TcpStream>, Kill) {
     let l = TcpListener::bind("127.0.0.1:0").unwrap();
     let port = l.local_addr().unwrap().port();
     let mut cmd = Command::new(env!("CARGO_BIN_EXE_steamvolume"));
@@ -29,7 +36,7 @@ fn start(home: Option<&std::path::Path>) -> (tungstenite::WebSocket<std::net::Tc
         "-registerEvent",
         "registerPlugin",
         "-info",
-        "{}",
+        info,
     ])
     .stdout(Stdio::null())
     .stderr(Stdio::null());
@@ -72,7 +79,7 @@ fn registers_and_shows_no_game() {
     let fb = recv(&mut ws);
     assert_eq!(fb["event"], "setFeedback");
     assert_eq!(fb["context"], "CTX");
-    assert_eq!(fb["payload"]["title"], "Kein Spiel");
+    assert_eq!(fb["payload"]["title"], "No game");
 }
 
 #[test]
@@ -123,11 +130,11 @@ fn detects_game_from_log_with_custom_steam_dir() {
     loop {
         let m = recv(&mut ws);
         if m["event"] == "sendToPropertyInspector" {
-            assert!(m["payload"]["status"].as_str().unwrap().starts_with("OK"));
-            assert!(m["payload"]["game"]
-                .as_str()
-                .unwrap()
-                .contains("Quelle: Log"));
+            assert_eq!(m["payload"]["ok"], true);
+            assert_eq!(m["payload"]["status"], "ok");
+            assert_eq!(m["payload"]["auto"], false);
+            assert_eq!(m["payload"]["game"]["name"], "Test Game");
+            assert_eq!(m["payload"]["game"]["source"], "log");
             break;
         }
         assert!(t.elapsed() < Duration::from_secs(10));
@@ -149,10 +156,52 @@ fn invalid_steam_dir_is_reported() {
     loop {
         let m = recv(&mut ws);
         if m["event"] == "sendToPropertyInspector" {
-            assert!(m["payload"]["status"]
-                .as_str()
-                .unwrap()
-                .starts_with("Kein gueltiger"));
+            assert_eq!(m["payload"]["ok"], false);
+            assert_eq!(m["payload"]["status"], "invalid");
+            break;
+        }
+    }
+}
+
+#[test]
+fn display_follows_opendeck_language() {
+    let empty = std::env::temp_dir().join(format!("sv_home_lang_{}", std::process::id()));
+    std::fs::create_dir_all(&empty).unwrap();
+    for (info, title) in [
+        (r#"{"application":{"language":"de"}}"#, "Kein Spiel"),
+        (r#"{"application":{"language":"pt-BR"}}"#, "Sem jogo"),
+        (r#"{"application":{"language":"uk"}}"#, "Немає гри"),
+        (r#"{"application":{"language":"fr"}}"#, "No game"),
+    ] {
+        let (mut ws, _p) = start_with(Some(&empty), info);
+        let _ = recv(&mut ws);
+        will_appear(&mut ws, json!({}));
+        assert_eq!(recv(&mut ws)["payload"]["title"], title, "{info}");
+    }
+}
+
+#[test]
+fn default_steam_dir_is_detected_for_empty_path() {
+    // Standardbibliothek: $HOME/.steam/steam (Linux-Pfad; unter Windows Registry/Programme)
+    let home = std::env::temp_dir().join(format!("sv_home_auto_{}", std::process::id()));
+    let steam = home.join(".steam/steam");
+    std::fs::create_dir_all(steam.join("steamapps")).unwrap();
+    let (mut ws, _p) = start(Some(&home));
+    let _ = recv(&mut ws);
+    will_appear(&mut ws, json!({}));
+    ws.send(Message::text(
+        json!({"event":"sendToPlugin","action":ACTION,"context":"CTX",
+               "payload":{"cmd":"check","steamPath":""}})
+        .to_string(),
+    ))
+    .unwrap();
+    loop {
+        let m = recv(&mut ws);
+        if m["event"] == "sendToPropertyInspector" {
+            assert_eq!(m["payload"]["ok"], true);
+            assert_eq!(m["payload"]["auto"], true);
+            assert_eq!(m["payload"]["path"], steam.to_string_lossy().as_ref());
+            assert_eq!(m["payload"]["status"], "nolog");
             break;
         }
     }
