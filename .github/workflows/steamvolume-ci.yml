@@ -95,7 +95,7 @@ jobs:
         run: |
           Copy-Item target/release/steamvolume.exe com.captaincooklp.steamvolume.sdPlugin/
           Copy-Item linux-bin/steamvolume com.captaincooklp.steamvolume.sdPlugin/
-          Compress-Archive -Path com.captaincooklp.steamvolume.sdPlugin -DestinationPath SteamVolume.zip
+          python scripts/package_zip.py SteamVolume.zip
       - uses: actions/upload-artifact@v4
         with:
           name: SteamVolume-${{ github.sha }}
