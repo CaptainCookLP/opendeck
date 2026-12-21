@@ -1,0 +1,275 @@
+'use strict';
+// Virtual Stream Controller – OpenDeck-Geräteplugin.
+// Registriert virtuelle Ajazz-Controller bei OpenDeck und stellt sie über eine
+// lokale Weboberfläche (http://127.0.0.1:8765) dar und bedienbar.
+const fs = require('fs');
+const path = require('path');
+const http = require('http');
+const { MODELS } = require('./lib/models');
+const { WsClient } = require('./lib/ws-client');
+
+const NAMESPACE = 'vd'; // muss DeviceNamespace im Manifest entsprechen
+const CONFIG = process.env.VIRTUAL_DECK_CONFIG || path.join(__dirname, 'devices.json');
+const SETTINGS = path.join(path.dirname(CONFIG), 'settings.json'); // { port }
+const SETTINGS_ACTION = 'dev.virtualopendeck.settings';             // Taste „Einstellungen“
+const UI_DIR = path.join(__dirname, 'ui');
+
+// ---- Argumente (OpenDeck: -port N -pluginUUID X -registerEvent Y -info Z) ----
+const argv = process.argv.slice(2);
+const arg = (n) => { const i = argv.indexOf('-' + n); return i >= 0 ? argv[i + 1] : undefined; };
+const standalone = argv.includes('--standalone');
+const validPort = (p) => Number.isInteger(p) && p >= 1024 && p <= 65535;
+function loadSettings() {
+  try { return JSON.parse(fs.readFileSync(SETTINGS, 'utf8')) || {}; } catch { return {}; }
+}
+const settings = loadSettings();
+// Reihenfolge: über die Einstellungs-Taste gespeicherter Port > VIRTUAL_DECK_PORT > -uiPort > 8765
+let uiPort = validPort(settings.port) ? settings.port : Number(process.env.VIRTUAL_DECK_PORT || arg('uiPort') || 8765);
+
+// ---- Zustand ----
+/** id -> { id, model, images: {pos: dataUrl}, brightness } */
+const devices = new Map();
+let counter = 0;
+let ws = null;
+let connected = standalone;
+
+function loadConfig() {
+  try {
+    const list = JSON.parse(fs.readFileSync(CONFIG, 'utf8'));
+    for (const m of list) if (MODELS[m.model]) addDevice(m.model, m.id, false);
+  } catch { /* erster Start */ }
+}
+function saveConfig() {
+  try {
+    fs.writeFileSync(CONFIG, JSON.stringify([...devices.values()].map((d) => ({ id: d.id, model: d.model })), null, 2));
+  } catch (e) { console.error('Konfiguration nicht speicherbar:', e.message); }
+}
+
+function saveSettings() {
+  try { fs.writeFileSync(SETTINGS, JSON.stringify(settings, null, 2)); }
+  catch (e) { console.error('Einstellungen nicht speicherbar:', e.message); }
+}
+
+function describe(d) {
+  const m = MODELS[d.model];
+  return { id: d.id, model: d.model, name: m.name, family: m.family, rows: m.rows, cols: m.cols,
+    encoders: m.encoders, lcdKeys: m.lcdKeys, keyPx: m.keyPx, encoderDisplays: m.encoderDisplays,
+    images: d.images, encImages: d.encImages, brightness: d.brightness };
+}
+const state = () => ({ connected, models: Object.fromEntries(Object.entries(MODELS).map(([k, v]) => [k, v.name])),
+  devices: [...devices.values()].map(describe) });
+
+// ---- OpenDeck-Verbindung ----
+function send(obj) { if (ws) ws.send(JSON.stringify(obj)); }
+
+function addDevice(model, id, persist = true) {
+  if (!id) {
+    do { counter++; id = `${NAMESPACE}-${model}-${counter}`; } while (devices.has(id));
+  } else {
+    const n = Number(id.split('-').pop());
+    if (n > counter) counter = n;
+  }
+  const d = { id, model, images: {}, encImages: {}, brightness: 100 };
+  devices.set(id, d);
+  registerWithOpenDeck(d);
+  if (persist) saveConfig();
+  return d;
+}
+function removeDevice(id) {
+  if (!devices.delete(id)) return false;
+  send({ event: 'deregisterDevice', payload: id });
+  saveConfig();
+  return true;
+}
+function registerWithOpenDeck(d) {
+  if (!ws || !ws.open) return;
+  const m = MODELS[d.model];
+  send({ event: 'registerDevice', payload: { id: d.id, name: m.name, rows: m.rows, columns: m.cols,
+    encoders: m.encoders, touchpoints: 0, infobars: 0, type: m.type } });
+}
+
+function onOpenDeckMessage(text) {
+  let e; try { e = JSON.parse(text); } catch { return; }
+  const d = devices.get(e.device);
+  switch (e.event) {
+    case 'setImage': {
+      if (!d) return;
+      const enc = e.controller === 'Encoder';
+      const store = enc ? d.encImages : d.images;
+      if (e.position == null) { d.images = {}; d.encImages = {}; }   // ganzes Gerät leeren
+      else if (e.image) store[e.position] = e.image;
+      else delete store[e.position];
+      broadcast('image', { device: d.id, controller: e.position == null ? null : (enc ? 'Encoder' : 'Keypad'),
+        position: e.position ?? null, image: e.image ?? null });
+      break;
+    }
+    case 'setBrightness':
+      if (!d) return;
+      d.brightness = e.brightness;
+      broadcast('brightness', { device: d.id, brightness: d.brightness });
+      break;
+    default:
+      if (e.action === SETTINGS_ACTION) onSettingsAction(e);
+  }
+}
+
+// ---- Taste „Einstellungen“ (Aktion im OpenDeck-Aktionsmenü) ----
+/** context -> true; alle sichtbaren Einstellungs-Tasten */
+const settingsKeys = new Set();
+const uiUrl = () => `http://127.0.0.1:${uiPort}/`;
+const piState = (extra = {}) => ({ type: 'state', port: uiPort, saved: validPort(settings.port) ? settings.port : null, url: uiUrl(), ...extra });
+function toPI(context, payload) { send({ event: 'sendToPropertyInspector', action: SETTINGS_ACTION, context, payload }); }
+function updateSettingsKeys() {
+  for (const context of settingsKeys) send({ event: 'setTitle', context, payload: { title: `Port\n${uiPort}`, target: 0 } });
+}
+function onSettingsAction(e) {
+  switch (e.event) {
+    case 'willAppear': settingsKeys.add(e.context); updateSettingsKeys(); break;
+    case 'willDisappear': settingsKeys.delete(e.context); break;
+    case 'keyUp': send({ event: 'openUrl', payload: { url: uiUrl() } }); break; // Taste öffnet die Oberfläche
+    case 'propertyInspectorDidAppear': toPI(e.context, piState()); break;
+    case 'sendToPlugin': {
+      const p = e.payload || {};
+      if (p.type === 'getState') toPI(e.context, piState());
+      else if (p.type === 'setPort') {
+        changePort(Number(p.port)).then(
+          () => toPI(e.context, piState({ ok: true })),
+          (err) => toPI(e.context, piState({ ok: false, error: err.message })));
+      }
+      break;
+    }
+  }
+}
+
+function connectOpenDeck() {
+  const port = Number(arg('port'));
+  ws = new WsClient('127.0.0.1', port);
+  ws.on('open', () => {
+    send({ event: arg('registerEvent') || 'registerPlugin', uuid: arg('pluginUUID') });
+    connected = true;
+    for (const d of devices.values()) registerWithOpenDeck(d);
+    if (devices.size === 0) send({ event: 'openUrl', payload: { url: `http://127.0.0.1:${uiPort}/` } });
+    broadcast('state', state());
+  });
+  ws.on('message', onOpenDeckMessage);
+  ws.on('error', (e) => { console.error('OpenDeck-Verbindung:', e.message); });
+  ws.on('close', () => process.exit(0)); // OpenDeck startet das Plugin bei Bedarf neu
+}
+
+// ---- Eingaben aus dem Browser -> OpenDeck ----
+function handleInput(i) {
+  const d = devices.get(i.device);
+  const m = d && MODELS[d.model];
+  if (!m || !Number.isInteger(i.position)) return false;
+  const keys = m.rows * m.cols;
+  switch (i.type) {
+    case 'keyDown': case 'keyUp':
+      if (i.position < 0 || i.position >= keys) return false;
+      send({ event: i.type, payload: { device: d.id, position: i.position } });
+      return true;
+    case 'encoderDown': case 'encoderUp':
+      if (i.position < 0 || i.position >= m.encoders) return false;
+      send({ event: i.type, payload: { device: d.id, position: i.position } });
+      return true;
+    case 'encoderChange':
+      if (i.position < 0 || i.position >= m.encoders || !Number.isInteger(i.ticks) || !i.ticks) return false;
+      send({ event: 'encoderChange', payload: { device: d.id, position: i.position, ticks: i.ticks } });
+      return true;
+  }
+  return false;
+}
+
+// ---- HTTP / SSE ----
+const clients = new Set();
+function broadcast(type, data) {
+  const msg = `event: ${type}\ndata: ${JSON.stringify(data)}\n\n`;
+  for (const c of clients) c.write(msg);
+}
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' };
+
+function readJson(req) {
+  return new Promise((resolve) => {
+    let b = ''; req.on('data', (c) => { b += c; if (b.length > 1e6) req.destroy(); });
+    req.on('end', () => { try { resolve(JSON.parse(b || '{}')); } catch { resolve(null); } });
+  });
+}
+const json = (res, code, obj) => { res.writeHead(code, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(obj)); };
+
+async function handleRequest(req, res) {
+  // Nur lokale Zugriffe zulassen (DNS-Rebinding-Schutz)
+  if (!/^(127\.0\.0\.1|localhost)(:\d+)?$/.test(req.headers.host || '')) { res.writeHead(403); return res.end(); }
+  const url = new URL(req.url, 'http://x');
+  if (req.method === 'GET' && url.pathname === '/api/state') return json(res, 200, state());
+  if (req.method === 'GET' && url.pathname === '/api/events') {
+    res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' });
+    res.write(`event: state\ndata: ${JSON.stringify(state())}\n\n`);
+    clients.add(res); req.on('close', () => clients.delete(res));
+    return;
+  }
+  if (req.method === 'POST') {
+    if (req.headers['content-type'] !== 'application/json') return json(res, 415, { error: 'json erwartet' });
+    const body = await readJson(req);
+    if (!body) return json(res, 400, { error: 'ungültiges JSON' });
+    if (url.pathname === '/api/input') return json(res, handleInput(body) ? 200 : 400, { ok: true });
+    if (url.pathname === '/api/devices/add') {
+      if (!MODELS[body.model]) return json(res, 400, { error: 'unbekanntes Modell' });
+      addDevice(body.model); broadcast('state', state()); return json(res, 200, { ok: true });
+    }
+    if (url.pathname === '/api/devices/remove') {
+      const ok = removeDevice(body.id); broadcast('state', state()); return json(res, ok ? 200 : 404, { ok });
+    }
+  }
+  if (req.method === 'GET') {
+    const rel = url.pathname === '/' ? 'index.html' : path.normalize(url.pathname).replace(/^(\.\.[/\\])+/, '');
+    const file = path.join(UI_DIR, rel);
+    if (file.startsWith(UI_DIR + path.sep) && fs.existsSync(file) && fs.statSync(file).isFile()) {
+      res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream' });
+      return fs.createReadStream(file).pipe(res);
+    }
+  }
+  res.writeHead(404); res.end();
+}
+
+let server = null;
+/** Startet einen HTTP-Server auf genau diesem Port (127.0.0.1). */
+function bind(port) {
+  return new Promise((resolve, reject) => {
+    const s = http.createServer(handleRequest);
+    s.once('error', reject);
+    s.listen(port, '127.0.0.1', () => { s.removeListener('error', reject); resolve(s); });
+  });
+}
+async function listen(port) {
+  for (let tries = 0; ; tries++) {
+    try { server = await bind(port); break; } catch (e) {
+      if (e.code === 'EADDRINUSE' && tries < 10) { port++; continue; }
+      console.error(e); process.exit(1);
+    }
+  }
+  uiPort = port;
+  console.log(`Virtual Stream Controller UI: ${uiUrl()}`);
+}
+
+/** Wechselt die Weboberfläche auf einen neuen Port und speichert ihn. */
+async function changePort(port) {
+  if (!validPort(port)) throw new Error('Port muss zwischen 1024 und 65535 liegen');
+  if (port !== uiPort) {
+    let next;
+    try { next = await bind(port); } catch (e) {
+      throw new Error(e.code === 'EADDRINUSE' ? `Port ${port} ist bereits belegt` : e.message);
+    }
+    const old = server;
+    server = next; uiPort = port;
+    // offene Browser-Tabs auf die neue Adresse umleiten, dann alten Server schließen
+    broadcast('moved', { url: uiUrl() });
+    for (const c of clients) c.end();
+    clients.clear();
+    old.close(); old.closeAllConnections?.();
+    console.log(`Virtual Stream Controller UI: ${uiUrl()}`);
+  }
+  settings.port = port; saveSettings();
+  updateSettingsKeys();
+}
+
+loadConfig();
+listen(uiPort).then(() => { if (!standalone) connectOpenDeck(); });

@@ -1,0 +1,4 @@
+node_modules/
+dev.virtualopendeck.sdPlugin/devices.json
+dist/
+dev.virtualopendeck.sdPlugin/settings.json

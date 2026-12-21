@@ -1,7 +1,7 @@
 name: VirtualOpenDeck Release
-# Läuft im gemeinsamen opendeck-Repo: Tags heißen virtualopendeck-vX.Y.Z.
+# Monorepo: Das Plugin liegt in virtualopendeck/, Tags heißen virtualopendeck-vX.Y.Z.
 # Zwei Wege:
-#  1. Actions -> VirtualOpenDeck Release -> "Run workflow" (Branch virtualopendeck) mit Version (z. B. 0.2.0): hebt die Version an,
+#  1. Actions -> VirtualOpenDeck Release -> "Run workflow" (Branch main) mit Version (z. B. 0.2.0): hebt die Version an,
 #     committet, setzt den Tag virtualopendeck-vX.Y.Z, baut das ZIP und veröffentlicht das GitHub-Release.
 #  2. Manuell einen Tag pushen (git tag virtualopendeck-v0.2.0 && git push origin virtualopendeck-v0.2.0): baut und veröffentlicht.
 on:
@@ -19,9 +19,11 @@ on:
 permissions:
   contents: write
 concurrency: release-virtualopendeck
+defaults:
+  run:
+    working-directory: virtualopendeck
 jobs:
   release:
-    if: startsWith(github.ref_name, 'virtualopendeck') || startsWith(github.base_ref, 'virtualopendeck')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -31,6 +33,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: virtualopendeck/package-lock.json
       - name: Version bestimmen
         id: v
         run: |
@@ -51,7 +54,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -am "Release v${{ steps.v.outputs.version }}"
+          git commit -am "VirtualOpenDeck: Release v${{ steps.v.outputs.version }}"
           git tag "virtualopendeck-v${{ steps.v.outputs.version }}"
           git push origin HEAD "virtualopendeck-v${{ steps.v.outputs.version }}"
       - name: ZIP bauen
