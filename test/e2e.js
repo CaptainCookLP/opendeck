@@ -36,6 +36,7 @@ const waitFor = async (f) => { for (let i = 0; i < 50; i++) { const r = f(); if 
       const model = r.payload.id.split('-')[1];
       assert(r.payload.id.startsWith('vd'));
       assert.deepEqual([r.payload.rows, r.payload.columns, r.payload.encoders], expect[model], model);
+      assert.equal(r.payload.type, model.startsWith('akp05') ? 7 : 0, model);
     }
     const a05 = inbox.find((m) => m.event === 'registerDevice' && m.payload.id.includes('akp05-')).payload.id;
 
@@ -51,14 +52,16 @@ const waitFor = async (f) => { for (let i = 0; i < 50; i++) { const r = f(); if 
     assert.equal((await api('/api/input', { device: a05, type: 'encoderChange', position: 4, ticks: 1 })).status, 400);
 
     sock.send(JSON.stringify({ event: 'setImage', device: a05, controller: 'Keypad', position: 2, image: 'data:image/png;base64,AAAA' }));
+    sock.send(JSON.stringify({ event: 'setImage', device: a05, controller: 'Encoder', position: 1, image: 'data:image/png;base64,BBBB' }));
     sock.send(JSON.stringify({ event: 'setBrightness', device: a05, brightness: 40 }));
     await sleep(200);
     const state = await (await fetch(`http://127.0.0.1:${UI_PORT}/api/state`)).json();
     const d = state.devices.find((x) => x.id === a05);
     assert.equal(d.images[2], 'data:image/png;base64,AAAA'); assert.equal(d.brightness, 40);
+    assert.equal(d.encImages[1], 'data:image/png;base64,BBBB'); assert.equal(d.images[1], undefined);
     sock.send(JSON.stringify({ event: 'setImage', device: a05, position: null, image: null }));
     await sleep(200);
-    assert.deepEqual((await (await fetch(`http://127.0.0.1:${UI_PORT}/api/state`)).json()).devices.find((x) => x.id === a05).images, {});
+    assert.deepEqual((await (await fetch(`http://127.0.0.1:${UI_PORT}/api/state`)).json()).devices.find((x) => x.id === a05).encImages, {});
 
     inbox.length = 0;
     await api('/api/devices/remove', { id: a05 });

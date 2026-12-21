@@ -40,7 +40,8 @@ function saveConfig() {
 function describe(d) {
   const m = MODELS[d.model];
   return { id: d.id, model: d.model, name: m.name, family: m.family, rows: m.rows, cols: m.cols,
-    encoders: m.encoders, lcdKeys: m.lcdKeys, keyPx: m.keyPx, images: d.images, brightness: d.brightness };
+    encoders: m.encoders, lcdKeys: m.lcdKeys, keyPx: m.keyPx, encoderDisplays: m.encoderDisplays,
+    images: d.images, encImages: d.encImages, brightness: d.brightness };
 }
 const state = () => ({ connected, models: Object.fromEntries(Object.entries(MODELS).map(([k, v]) => [k, v.name])),
   devices: [...devices.values()].map(describe) });
@@ -55,7 +56,7 @@ function addDevice(model, id, persist = true) {
     const n = Number(id.split('-').pop());
     if (n > counter) counter = n;
   }
-  const d = { id, model, images: {}, brightness: 100 };
+  const d = { id, model, images: {}, encImages: {}, brightness: 100 };
   devices.set(id, d);
   registerWithOpenDeck(d);
   if (persist) saveConfig();
@@ -71,20 +72,24 @@ function registerWithOpenDeck(d) {
   if (!ws || !ws.open) return;
   const m = MODELS[d.model];
   send({ event: 'registerDevice', payload: { id: d.id, name: m.name, rows: m.rows, columns: m.cols,
-    encoders: m.encoders, touchpoints: 0, infobars: 0, type: 0 } });
+    encoders: m.encoders, touchpoints: 0, infobars: 0, type: m.type } });
 }
 
 function onOpenDeckMessage(text) {
   let e; try { e = JSON.parse(text); } catch { return; }
   const d = devices.get(e.device);
   switch (e.event) {
-    case 'setImage':
+    case 'setImage': {
       if (!d) return;
-      if (e.position == null) d.images = {};               // ganzes Gerät leeren
-      else if (e.image) d.images[e.position] = e.image;
-      else delete d.images[e.position];
-      broadcast('image', { device: d.id, position: e.position ?? null, image: e.image ?? null });
+      const enc = e.controller === 'Encoder';
+      const store = enc ? d.encImages : d.images;
+      if (e.position == null) { d.images = {}; d.encImages = {}; }   // ganzes Gerät leeren
+      else if (e.image) store[e.position] = e.image;
+      else delete store[e.position];
+      broadcast('image', { device: d.id, controller: e.position == null ? null : (enc ? 'Encoder' : 'Keypad'),
+        position: e.position ?? null, image: e.image ?? null });
       break;
+    }
     case 'setBrightness':
       if (!d) return;
       d.brightness = e.brightness;

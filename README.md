@@ -5,7 +5,7 @@ OpenDeck-Geräteplugin, das **virtuelle Stream-Controller** bereitstellt. Die Ge
 | Modelle | Tasten | Drehregler | Layout in OpenDeck |
 |---|---|---|---|
 | Ajazz AKP03 / AKP03E / AKP03R | 6 LCD + 3 Hardware-Tasten | 3 | 3 Zeilen × 3 Spalten |
-| Ajazz AKP05 / AKP05E / AKP05E Pro | 10 LCD | 4 | 2 × 5 |
+| Ajazz AKP05 / AKP05E / AKP05E Pro | 10 LCD + Touch-Streifen mit 4 Displays | 4 | 2 × 5 (+ 4 Drehregler, OpenDeck-Typ „StreamDeck Plus“) |
 | Ajazz AKP153 / AKP153E / AKP153R | 18 LCD | – | 3 × 6 |
 
 Die Layouts entsprechen den echten OpenDeck-Plugins (`opendeck-akp03`, `opendeck-akp05`, `opendeck-akp153`). Anpassen: `dev.virtualopendeck.sdPlugin/lib/models.js`.

@@ -26,11 +26,13 @@ function deviceEl(d) {
   const screen = $('.screen', el);
   setBrightness(screen, d.brightness);
 
-  if (d.encoders) {
-    const row = document.createElement('div'); row.className = 'encoders';
+  const encRow = () => {
+    const row = document.createElement('div'); row.className = 'encoders' + (d.encoderDisplays ? ' strip' : '');
+    row.style.width = `${d.cols * d.keyPx + (d.cols - 1) * 10}px`;
     for (let i = 0; i < d.encoders; i++) row.append(encoderEl(d, i));
-    screen.append(row);
-  }
+    return row;
+  };
+  if (d.encoders && !d.encoderDisplays) screen.append(encRow());
   const grid = document.createElement('div'); grid.className = 'keys';
   const k = d.keyPx;
   grid.style.gridTemplateColumns = `repeat(${d.cols}, ${k}px)`;
@@ -44,6 +46,7 @@ function deviceEl(d) {
     grid.append(b);
   }
   screen.append(grid);
+  if (d.encoders && d.encoderDisplays) screen.append(encRow());
   const hint = document.createElement('div'); hint.className = 'hint';
   hint.textContent = d.encoders ? 'Drehregler: Mausrad oder ◀ ▶ · Klick = Drücken' : '';
   screen.append(hint);
@@ -52,6 +55,11 @@ function deviceEl(d) {
 
 function encoderEl(d, i) {
   const wrap = document.createElement('div'); wrap.className = 'enc';
+  if (d.encoderDisplays) {
+    const tile = document.createElement('div'); tile.className = 'tile'; tile.dataset.pos = i;
+    if (d.encImages[i]) tile.style.backgroundImage = `url("${d.encImages[i]}")`;
+    wrap.append(tile);
+  }
   const knob = document.createElement('div'); knob.className = 'knob'; knob.title = `Encoder ${i}`;
   let angle = 0;
   const turn = (t) => { angle += t * 20; knob.style.transform = `rotate(${angle}deg)`; input(d.id, 'encoderChange', i, { ticks: t }); };
@@ -80,8 +88,10 @@ es.addEventListener('state', (e) => { st = JSON.parse(e.data); render(); });
 es.addEventListener('image', (e) => {
   const m = JSON.parse(e.data); const dev = st.devices.find((x) => x.id === m.device); if (!dev) return;
   const root = $(`.device[data-id="${CSS.escape(m.device)}"]`);
-  const apply = (p, img) => { const k = root && $(`.key[data-pos="${p}"]`, root); if (!k) return; if (img) dev.images[p] = img; else delete dev.images[p]; k.style.backgroundImage = img ? `url("${img}")` : ''; };
-  if (m.position === null) { for (const p of Object.keys(dev.images)) apply(p, null); dev.images = {}; } else apply(m.position, m.image);
+  const apply = (sel, store, p, img) => { const k = root && $(`${sel}[data-pos="${p}"]`, root); if (img) store[p] = img; else delete store[p]; if (k) k.style.backgroundImage = img ? `url("${img}")` : ''; };
+  const keys = (p, img) => apply('.key', dev.images, p, img), tiles = (p, img) => apply('.tile', dev.encImages, p, img);
+  if (m.position === null) { for (const p of Object.keys(dev.images)) keys(p, null); for (const p of Object.keys(dev.encImages)) tiles(p, null); }
+  else if (m.controller === 'Encoder') tiles(m.position, m.image); else keys(m.position, m.image);
 });
 es.addEventListener('brightness', (e) => {
   const m = JSON.parse(e.data); const dev = st.devices.find((x) => x.id === m.device); if (dev) dev.brightness = m.brightness;
