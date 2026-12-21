@@ -16,6 +16,10 @@ Ordner `dev.virtualopendeck.sdPlugin` in das OpenDeck-Plugin-Verzeichnis kopiere
 
 Beim ersten Start öffnet das Plugin die Oberfläche selbst, sonst: <http://127.0.0.1:8765/> (bei belegtem Port der nächste freie, oder `VIRTUAL_DECK_PORT`). Dort Modell wählen → „Gerät hinzufügen“. Geräte bleiben über Neustarts erhalten (`devices.json` im Plugin-Ordner).
 
+## Port ändern (Einstellungs-Taste)
+
+In OpenDeck unter *Hardware → Virtual Stream Controller* die Aktion **Einstellungen** auf eine Taste ziehen. Die Taste zeigt den aktuellen Port; im Eigenschaften-Bereich der Taste lässt sich ein neuer Port (1024–65535) eintragen und mit „Übernehmen“ setzen. Die Oberfläche wechselt sofort auf den neuen Port, offene Browser-Tabs werden umgeleitet. Ist der Port belegt, bleibt der alte aktiv und es erscheint ein Hinweis. Der Port wird in `settings.json` im Plugin-Ordner gespeichert und hat Vorrang vor `VIRTUAL_DECK_PORT`. Drücken der Taste öffnet die Oberfläche im Browser.
+
 ## Bedienung
 
 - Taste: Klick (gedrückt halten = langer Druck)

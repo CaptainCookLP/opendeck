@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Virtual Stream Controller – Einstellungen</title>
+<style>
+  body { font: 13px sans-serif; background: #2d2d2d; color: #d8d8d8; margin: 0; padding: 12px; }
+  label { display: block; margin: 0 0 4px; }
+  .row { display: flex; gap: 6px; }
+  input, button { box-sizing: border-box; padding: 6px; background: #3d3d3d; color: #eee; border: 1px solid #555; border-radius: 4px; font: inherit; }
+  input { flex: 1; min-width: 0; }
+  button { cursor: pointer; }
+  button:disabled { opacity: .5; cursor: default; }
+  .hint { color: #999; font-size: 12px; margin-top: 8px; word-break: break-word; }
+  .ok { color: #7ee787; }
+  .fail { color: #ff938c; }
+  a { color: #79c0ff; }
+</style>
+</head>
+<body>
+  <label for="port" data-i18n="port"></label>
+  <div class="row">
+    <input type="number" id="port" min="1024" max="65535" step="1" inputmode="numeric">
+    <button id="save" data-i18n="save"></button>
+  </div>
+  <div id="status" class="hint" aria-live="polite"></div>
+  <div class="hint"><span data-i18n="current"></span> <a id="url" href="#"></a></div>
+  <div class="hint" data-i18n="press"></div>
+
+<script>
+const I18N = {
+  de: { port: 'Port der Weboberfläche', save: 'Übernehmen', current: 'Aktuelle Adresse:',
+        press: 'Taste drücken öffnet die Oberfläche im Browser.', saving: 'Wechsle Port …',
+        saved: 'Gespeichert. Die Oberfläche läuft jetzt auf Port {port}.', invalid: 'Bitte einen Port zwischen 1024 und 65535 eingeben.' },
+  en: { port: 'Web UI port', save: 'Apply', current: 'Current address:',
+        press: 'Pressing the key opens the UI in the browser.', saving: 'Switching port …',
+        saved: 'Saved. The UI now runs on port {port}.', invalid: 'Please enter a port between 1024 and 65535.' },
+};
+let T = I18N.de;
+const $ = (id) => document.getElementById(id);
+const tr = (k, vars = {}) => (T[k] || k).replace(/\{(\w+)\}/g, (_, n) => vars[n] ?? '');
+const status = (text, cls = '') => { $('status').textContent = text; $('status').className = 'hint ' + cls; };
+
+let ws, ctx, action;
+function sendToPlugin(payload) {
+  if (ws && ws.readyState === 1) ws.send(JSON.stringify({ event: 'sendToPlugin', action, context: ctx, payload }));
+}
+
+function onState(p) {
+  $('save').disabled = false;
+  if (document.activeElement !== $('port') || p.ok !== undefined) $('port').value = p.port;
+  $('url').textContent = p.url;
+  $('url').href = p.url;
+  if (p.ok === true) status(tr('saved', { port: p.port }), 'ok');
+  else if (p.ok === false) status(p.error, 'fail');
+}
+
+function save() {
+  const port = Number($('port').value);
+  if (!Number.isInteger(port) || port < 1024 || port > 65535) return status(tr('invalid'), 'fail');
+  $('save').disabled = true;
+  status(tr('saving'));
+  sendToPlugin({ type: 'setPort', port });
+}
+$('save').addEventListener('click', save);
+$('port').addEventListener('keydown', (e) => { if (e.key === 'Enter') save(); });
+$('url').addEventListener('click', (e) => {
+  e.preventDefault();
+  if (ws && ws.readyState === 1) ws.send(JSON.stringify({ event: 'openUrl', payload: { url: $('url').href } }));
+});
+
+// Einstiegspunkt, den OpenDeck (Stream-Deck-SDK-kompatibel) aufruft
+function connectElgatoStreamDeckSocket(port, inUUID, registerEvent, info, actionInfo) {
+  ctx = inUUID;
+  let lang = navigator.language;
+  try { lang = JSON.parse(info).application.language || lang; } catch (e) {}
+  T = String(lang).toLowerCase().startsWith('de') ? I18N.de : I18N.en;
+  document.documentElement.lang = T === I18N.de ? 'de' : 'en';
+  document.querySelectorAll('[data-i18n]').forEach((e) => { e.textContent = tr(e.dataset.i18n); });
+  try { action = JSON.parse(actionInfo).action; } catch (e) { action = 'dev.virtualopendeck.settings'; }
+  ws = new WebSocket('ws://127.0.0.1:' + port);
+  ws.onopen = () => { ws.send(JSON.stringify({ event: registerEvent, uuid: ctx })); sendToPlugin({ type: 'getState' }); };
+  ws.onmessage = (m) => {
+    let e; try { e = JSON.parse(m.data); } catch (err) { return; }
+    if (e.event === 'sendToPropertyInspector' && e.payload && e.payload.type === 'state') onState(e.payload);
+  };
+}
+</script>
+</body>
+</html>

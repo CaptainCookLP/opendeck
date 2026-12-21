@@ -17,6 +17,24 @@
       "Platform": "windows"
     }
   ],
-  "Actions": [],
+  "Actions": [
+    {
+      "UUID": "dev.virtualopendeck.settings",
+      "Name": "Einstellungen",
+      "Tooltip": "Port der Weboberfläche ändern. Drücken öffnet die Oberfläche.",
+      "Icon": "icons/settings",
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "pi/settings.html",
+      "States": [
+        {
+          "Image": "icons/settings",
+          "TitleAlignment": "bottom",
+          "FontSize": 12
+        }
+      ]
+    }
+  ],
   "DeviceNamespace": "vd"
 }
