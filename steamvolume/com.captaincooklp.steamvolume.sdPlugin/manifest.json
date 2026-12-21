@@ -1,6 +1,6 @@
 {
   "Name": "SteamVolume",
-  "Version": "0.0.1.0",
+  "Version": "0.0.2.0",
   "Author": "CaptainCookLP",
   "Description": "Drehregler steuert die Lautstärke des aktuell laufenden Steam-Spiels.",
   "UUID": "com.captaincooklp.steamvolume",
