@@ -31,6 +31,8 @@
     <option value="none">Nichts</option>
   </select>
 
+  <label><input type="checkbox" id="showIcon" style="width:auto"> Spiel-Icon anzeigen</label>
+
 <script>
 let ws, uuid, ctx, action, settings = {};
 const $ = id => document.getElementById(id);
@@ -43,6 +45,7 @@ function connectElgatoStreamDeckSocket(port, inUUID, registerEvent, info, action
   $('steamPath').value = settings.steamPath || '';
   $('step').value = settings.step || 5;
   $('press').value = settings.press || 'mute';
+  $('showIcon').checked = settings.showIcon !== false;
   ws = new WebSocket('ws://127.0.0.1:' + port);
   ws.onopen = () => { ws.send(JSON.stringify({ event: registerEvent, uuid })); check(); };
   ws.onmessage = e => {
@@ -55,14 +58,14 @@ function connectElgatoStreamDeckSocket(port, inUUID, registerEvent, info, action
 }
 
 function save() {
-  settings = { steamPath: $('steamPath').value.trim(), step: +$('step').value, press: $('press').value };
+  settings = { steamPath: $('steamPath').value.trim(), step: +$('step').value, press: $('press').value, showIcon: $('showIcon').checked };
   ws.send(JSON.stringify({ event: 'setSettings', context: uuid, payload: settings }));
 }
 function check() {
   ws.send(JSON.stringify({ event: 'sendToPlugin', action, context: uuid,
     payload: { cmd: 'check', steamPath: $('steamPath').value.trim() } }));
 }
-['steamPath', 'step', 'press'].forEach(id => $(id).addEventListener('change', () => { save(); check(); }));
+['steamPath', 'step', 'press', 'showIcon'].forEach(id => $(id).addEventListener('change', () => { save(); check(); }));
 $('check').addEventListener('click', check);
 </script>
 </body>

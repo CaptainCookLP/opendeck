@@ -86,6 +86,11 @@ fn detects_game_from_log_with_custom_steam_dir() {
         "\"AppState\"\n{\n\"name\"\t\"Test Game\"\n\"installdir\"\t\"TG\"\n}",
     )
     .unwrap();
+    let ic = apps.parent().unwrap().join("appcache/librarycache/42");
+    std::fs::create_dir_all(&ic).unwrap();
+    image::RgbImage::from_pixel(32, 32, image::Rgb([10, 200, 10]))
+        .save(ic.join("0123456789abcdef0123456789abcdef01234567.png"))
+        .unwrap();
     // Der Testprozess selbst dient als "laufendes Spiel" (PID existiert sicher).
     let pid = std::process::id();
     std::fs::write(
@@ -102,6 +107,10 @@ fn detects_game_from_log_with_custom_steam_dir() {
     );
     let fb = recv(&mut ws);
     assert_eq!(fb["payload"]["title"], "Test Game");
+    assert!(fb["payload"]["icon"]
+        .as_str()
+        .unwrap()
+        .starts_with("data:image/png;base64,"));
 
     // Property-Inspector-Pruefung
     ws.send(Message::text(

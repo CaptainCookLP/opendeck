@@ -3,6 +3,7 @@
 
 mod audio;
 mod game;
+mod icon;
 mod steam;
 
 use game::{Detector, Game};
@@ -19,6 +20,7 @@ struct Cfg {
     steam_path: String,
     step: u32, // Prozentpunkte pro Raster
     press_mute: bool,
+    show_icon: bool,
 }
 
 impl Cfg {
@@ -30,6 +32,7 @@ impl Cfg {
                 .map(|s| s.clamp(1, 25) as u32)
                 .unwrap_or(5),
             press_mute: v["press"].as_str().unwrap_or("mute") == "mute",
+            show_icon: v["showIcon"].as_bool().unwrap_or(true),
         }
     }
 }
@@ -40,6 +43,8 @@ struct App {
     det: Detector,
     game: Option<Game>,
     last_shown: HashMap<String, String>,
+    icons: HashMap<u32, Option<String>>, // AppID -> Data-URI (einmal geladen)
+    last_icon: HashMap<String, u32>,     // context -> zuletzt gesendete AppID (0 = keins)
 }
 
 impl App {
@@ -76,13 +81,41 @@ impl App {
                 }
             }
         };
-        let key = format!("{title}|{value}|{pct}");
+        let show_icon = self.actions.get(ctx).is_none_or(|c| c.show_icon);
+        let app_id = match (&self.game, show_icon) {
+            (Some(g), true) => g.app_id,
+            _ => 0,
+        };
+        let key = format!("{title}|{value}|{pct}|{app_id}");
         if self.last_shown.get(ctx) == Some(&key) {
             return;
         }
         self.last_shown.insert(ctx.to_string(), key);
-        self.send(json!({"event":"setFeedback","context":ctx,
-            "payload":{"title":title,"value":value,"indicator":{"value":pct}}}));
+        let mut payload = json!({"title":title,"value":value,"indicator":{"value":pct}});
+        // Icon nur senden, wenn sich das Spiel geaendert hat ("" loescht es).
+        if self.last_icon.get(ctx) != Some(&app_id) {
+            self.last_icon.insert(ctx.to_string(), app_id);
+            let uri = if app_id == 0 {
+                None
+            } else {
+                self.icon_for(app_id)
+            };
+            payload["icon"] = json!(uri.unwrap_or_default());
+        }
+        self.send(json!({"event":"setFeedback","context":ctx,"payload":payload}));
+    }
+
+    fn icon_for(&mut self, app_id: u32) -> Option<String> {
+        if let Some(c) = self.icons.get(&app_id) {
+            return c.clone();
+        }
+        let loaded = self
+            .det
+            .steam_dir
+            .as_deref()
+            .and_then(|d| icon::load(d, app_id));
+        self.icons.insert(app_id, loaded.clone());
+        loaded
     }
 
     fn feedback_all(&mut self) {
@@ -140,6 +173,7 @@ impl App {
                 self.apply_steam_dir();
                 self.refresh_game();
                 self.last_shown.remove(&ctx);
+                self.last_icon.remove(&ctx);
                 self.feedback(&ctx);
             }
             "willDisappear" => {
@@ -220,6 +254,8 @@ fn main() {
         det: Detector::new(),
         game: None,
         last_shown: HashMap::new(),
+        icons: HashMap::new(),
+        last_icon: HashMap::new(),
     };
     let mut last_tick = Instant::now();
     loop {

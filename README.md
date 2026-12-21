@@ -6,7 +6,7 @@ Entwickelt für den STREONOR Stream Controller S10 (Pro), funktioniert mit jedem
 ## Funktionen
 - **Drehen:** Lautstärke des Spiels ± Schrittweite (1/2/5/10 %).
 - **Drücken:** Stumm an/aus (abschaltbar).
-- **Display:** Spielname, Prozent und Balken; „Kein Spiel“, wenn nichts läuft.
+- **Display:** Spiel-Icon (aus dem Steam-Bibliothekscache, abschaltbar), Spielname, Prozent und Balken; „Kein Spiel“, wenn nichts läuft.
 - **Spielerkennung:**
   1. `<Steam>\logs\gameprocess_log.txt` (AppID, PID; Kindprozesse werden mitgenommen)
   2. Fallback: Registry `HKCU\Software\Valve\Steam\RunningAppID` + Prozesse im Installationsordner des Spiels
