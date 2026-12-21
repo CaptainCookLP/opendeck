@@ -48,9 +48,22 @@ fn registry_running_app() -> u32 {
         .and_then(|k| k.get_value::<u32, _>("RunningAppID"))
         .unwrap_or(0)
 }
+/// Linux: Steam schreibt seine "Registry" nach `~/.steam/registry.vdf`.
 #[cfg(not(windows))]
 fn registry_running_app() -> u32 {
-    0
+    let Some(home) = std::env::var_os("HOME") else {
+        return 0;
+    };
+    let h = PathBuf::from(home);
+    [
+        h.join(".steam/registry.vdf"),
+        h.join(".var/app/com.valvesoftware.Steam/.steam/registry.vdf"),
+    ]
+    .iter()
+    .filter_map(|f| std::fs::read_to_string(f).ok())
+    .map(|t| steam::running_app_id(&t))
+    .find(|a| *a != 0)
+    .unwrap_or(0)
 }
 
 /// Ermittelt den Steam-Ordner: Override aus den Einstellungen, sonst Registry, sonst Standardpfade.
@@ -90,7 +103,9 @@ impl Detector {
         self.sys.refresh_processes_specifics(
             ProcessesToUpdate::All,
             true,
-            ProcessRefreshKind::nothing().with_exe(UpdateKind::OnlyIfNotSet),
+            ProcessRefreshKind::nothing()
+                .with_exe(UpdateKind::OnlyIfNotSet)
+                .with_cmd(UpdateKind::OnlyIfNotSet),
         );
 
         // 1) Log
@@ -144,7 +159,13 @@ impl Detector {
                 .sys
                 .processes()
                 .iter()
-                .filter(|(_, p)| p.exe().is_some_and(|e| e.starts_with(&info.install_dir)))
+                // exe im Spielordner; unter Linux/Proton steht der Pfad nur in der Befehlszeile.
+                .filter(|(_, p)| {
+                    p.exe().is_some_and(|e| e.starts_with(&info.install_dir))
+                        || p.cmd()
+                            .iter()
+                            .any(|a| std::path::Path::new(a).starts_with(&info.install_dir))
+                })
                 .map(|(pid, _)| pid.as_u32())
                 .collect();
             if !pids.is_empty() {

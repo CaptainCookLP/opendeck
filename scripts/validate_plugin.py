@@ -15,6 +15,17 @@ for key in ("Name", "Version", "UUID", "CodePath", "Actions", "SDKVersion"):
     if key not in m:
         errors.append(f"manifest: Feld {key} fehlt")
 need(m.get("Icon", ""), "Plugin-Icon")
+# Ohne Category zeigt OpenDeck die Aktionen unter "Custom" an.
+if m.get("Category") != m.get("Name"):
+    errors.append(f"manifest: Category ({m.get('Category')}) sollte wie Name ({m.get('Name')}) heissen")
+if "CategoryIcon" in m:
+    need(m["CategoryIcon"], "Kategorie-Icon")
+platforms = {o.get("Platform") for o in m.get("OS", [])}
+for plat, key in (("windows", "CodePathWin"), ("linux", "CodePathLin")):
+    if plat not in platforms:
+        errors.append(f"manifest: Plattform {plat} fehlt in OS")
+    if not m.get(key):
+        errors.append(f"manifest: {key} fehlt")
 uuids = set()
 for a in m.get("Actions", []):
     if not a["UUID"].startswith(m["UUID"] + "."):

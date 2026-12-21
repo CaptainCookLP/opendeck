@@ -106,6 +106,7 @@ let autoPath = ''; // automatisch erkannter Pfad, der im Textfeld steht (wird ni
 
 function connectElgatoStreamDeckSocket(port, inUUID, registerEvent, info, actionInfo) {
   ctx = inUUID;
+  if (/Linux/.test(navigator.userAgent)) $('steamPath').placeholder = '/home/user/.local/share/Steam';
   let lang = navigator.language;
   try { lang = JSON.parse(info).application.language || lang; } catch (e) {}
   const ai = JSON.parse(actionInfo);

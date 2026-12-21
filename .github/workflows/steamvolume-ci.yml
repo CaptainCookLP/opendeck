@@ -21,8 +21,12 @@ jobs:
 
   lint:
     if: startsWith(github.ref_name, 'steamvolume') || startsWith(github.base_ref, 'steamvolume')
-    name: Format & Clippy (Windows)
-    runs-on: windows-latest
+    name: Format & Clippy (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -47,20 +51,41 @@ jobs:
       - name: Unit- und Protokolltests
         run: cargo test --all-targets
 
+  build-linux:
+    if: startsWith(github.ref_name, 'steamvolume') || startsWith(github.base_ref, 'steamvolume')
+    name: Linux-Binary bauen
+    needs: [validate, lint, test]
+    runs-on: ubuntu-22.04 # ältere glibc, läuft so auf mehr Distributionen
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: steamvolume-linux
+          path: target/release/steamvolume
+          retention-days: 1
+
   build:
     if: startsWith(github.ref_name, 'steamvolume') || startsWith(github.base_ref, 'steamvolume')
-    name: Plugin bauen (Windows)
-    needs: [validate, lint, test]
+    name: Plugin bauen (Windows + Linux in einem ZIP)
+    needs: [build-linux]
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - run: cargo build --release
+      - uses: actions/download-artifact@v4
+        with:
+          name: steamvolume-linux
+          path: linux-bin
       - name: Plugin-Paket zusammenstellen
         shell: pwsh
         run: |
           Copy-Item target/release/steamvolume.exe com.captaincooklp.steamvolume.sdPlugin/
+          Copy-Item linux-bin/steamvolume com.captaincooklp.steamvolume.sdPlugin/
           Compress-Archive -Path com.captaincooklp.steamvolume.sdPlugin -DestinationPath SteamVolume.zip
       - uses: actions/upload-artifact@v4
         with:

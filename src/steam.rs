@@ -43,6 +43,7 @@ pub fn default_steam_dirs() -> Vec<PathBuf> {
         let h = PathBuf::from(home);
         v.push(h.join(".steam/steam"));
         v.push(h.join(".local/share/Steam"));
+        v.push(h.join(".var/app/com.valvesoftware.Steam/.local/share/Steam"));
     }
     v
 }
@@ -66,6 +67,14 @@ pub fn library_folders(steam_dir: &Path) -> Vec<PathBuf> {
         }
     }
     out
+}
+
+/// Liest `RunningAppID` aus `registry.vdf` (Linux); 0 wenn nichts laeuft.
+#[cfg_attr(windows, allow(dead_code))]
+pub fn running_app_id(registry_vdf: &str) -> u32 {
+    vdf_value(registry_vdf, "RunningAppID")
+        .and_then(|v| v.trim().parse().ok())
+        .unwrap_or(0)
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -197,6 +206,14 @@ mod tests {
         assert_eq!(order, vec![29400, 25276]);
         // Am Ende sind alle Prozesse wieder entfernt
         assert!(s.pids.is_empty());
+    }
+
+    #[test]
+    fn reads_running_app_from_registry_vdf() {
+        let t = "\"Registry\"\n{\n\t\"HKCU\"\n\t{\n\t\t\"Software\"\n\t\t{\n\t\t\t\"Valve\"\n\t\t\t{\n\t\t\t\t\"Steam\"\n\t\t\t\t{\n\t\t\t\t\t\"RunningAppID\"\t\t\"3314790\"\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n}";
+        assert_eq!(running_app_id(t), 3314790);
+        assert_eq!(running_app_id("\"RunningAppID\"\t\"0\""), 0);
+        assert_eq!(running_app_id(""), 0);
     }
 
     #[test]
