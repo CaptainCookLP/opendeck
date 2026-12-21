@@ -1,0 +1,63 @@
+name: Release
+# Zwei Wege:
+#  1. Actions -> Release -> "Run workflow" mit Version (z. B. 0.2.0): hebt die Version an,
+#     committet, setzt den Tag vX.Y.Z, baut das ZIP und veröffentlicht das GitHub-Release.
+#  2. Manuell einen Tag pushen (git tag v0.2.0 && git push origin v0.2.0): baut und veröffentlicht.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Neue Version (X.Y.Z)
+        required: true
+      prerelease:
+        description: Als Vorabversion markieren
+        type: boolean
+        default: false
+  push:
+    tags: ['v*.*.*']
+permissions:
+  contents: write
+concurrency: release
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Version bestimmen
+        id: v
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then v="${{ inputs.version }}"; else v="${GITHUB_REF_NAME}"; fi
+          v="${v#v}"
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+      - name: Version setzen (nur manueller Start)
+        if: github.event_name == 'workflow_dispatch'
+        run: node scripts/set-version.js "${{ steps.v.outputs.version }}"
+      - run: npm ci
+      - run: node scripts/validate.js
+      - run: npm test
+      - name: Tag-Version prüfen
+        if: github.event_name == 'push'
+        run: test "$(node -p "require('./package.json').version")" = "${{ steps.v.outputs.version }}" || { echo "Tag passt nicht zur Version in package.json/manifest.json"; exit 1; }
+      - name: Commit und Tag (nur manueller Start)
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Release v${{ steps.v.outputs.version }}"
+          git tag "v${{ steps.v.outputs.version }}"
+          git push origin HEAD "v${{ steps.v.outputs.version }}"
+      - name: ZIP bauen
+        run: scripts/package.sh
+      - name: Release veröffentlichen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v${{ steps.v.outputs.version }}"
+          pre=""; if [ "${{ inputs.prerelease }}" = "true" ]; then pre="--prerelease"; fi
+          gh release create "$tag" dist/*.zip --title "$tag" --generate-notes $pre

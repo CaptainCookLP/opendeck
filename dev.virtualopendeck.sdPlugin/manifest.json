@@ -7,9 +7,15 @@
   "Category": "Hardware",
   "CodePath": "plugin.js",
   "OS": [
-    { "Platform": "linux" },
-    { "Platform": "mac" },
-    { "Platform": "windows" }
+    {
+      "Platform": "linux"
+    },
+    {
+      "Platform": "mac"
+    },
+    {
+      "Platform": "windows"
+    }
   ],
   "Actions": [],
   "DeviceNamespace": "vd"

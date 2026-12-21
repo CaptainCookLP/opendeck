@@ -22,6 +22,12 @@ Beim ersten Start öffnet das Plugin die Oberfläche selbst, sonst: <http://127.
 - Drehregler: Mausrad oder ◀ ▶, Klick auf den Knopf = Drücken
 - Bilder/Titel, die OpenDeck setzt, werden live angezeigt; Helligkeit dimmt die Anzeige
 
+## Release
+
+Actions → **Release** → *Run workflow* → Version eingeben (z. B. `0.2.0`). Der Workflow setzt die Version in `manifest.json` und `package.json`, committet, taggt `v0.2.0`, baut `dev.virtualopendeck-0.2.0.zip` und veröffentlicht das GitHub-Release mit generierten Notizen. Alternativ einen Tag `vX.Y.Z` pushen (Version muss zu den Dateien passen). Ist `main` geschützt, muss der Bot dort pushen dürfen. Die CI (`ci.yml`) testet bei jedem Push/PR auf Node 20 und 22.
+
+Lokal: `scripts/package.sh` erzeugt das ZIP in `dist/`.
+
 ## Entwicklung
 
 ```bash
