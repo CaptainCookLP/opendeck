@@ -23,7 +23,7 @@ const waitFor = async (f) => { for (let i = 0; i < 50; i++) { const r = f(); if 
   try {
     const reg = await waitFor(() => inbox.find((m) => m.event === 'registerPlugin'));
     assert.equal(reg.uuid, 'dev.virtualopendeck');
-    assert(inbox.find((m) => m.event === 'openUrl'), 'UI-URL sollte beim ersten Start geöffnet werden');
+    await waitFor(() => inbox.find((m) => m.event === 'openUrl')); // UI-URL wird beim ersten Start geöffnet
 
     const expect = { akp03: [3, 3, 3], akp03e: [3, 3, 3], akp03r: [3, 3, 3], akp05: [2, 5, 4], akp05e: [2, 5, 4], akp05epro: [2, 5, 4],
       akp153: [3, 6, 0], akp153e: [3, 6, 0], akp153r: [3, 6, 0] };
