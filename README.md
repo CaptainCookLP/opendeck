@@ -19,7 +19,8 @@ Beim ersten Start öffnet das Plugin die Oberfläche selbst, sonst: <http://127.
 ## Bedienung
 
 - Taste: Klick (gedrückt halten = langer Druck)
-- Drehregler: Mausrad oder ◀ ▶, Klick auf den Knopf = Drücken
+- Drehregler: Ring ziehen, Mausrad oder ◀ ▶ = drehen; Klick auf die Kappe = Drücken
+- Pro Gerät ein Tab, Zoom und Tastennummern oben einstellbar
 - Bilder/Titel, die OpenDeck setzt, werden live angezeigt; Helligkeit dimmt die Anzeige
 
 ## Release
