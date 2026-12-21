@@ -5,11 +5,17 @@
   "Description": "Drehregler steuert die Lautstärke des aktuell laufenden Steam-Spiels.",
   "UUID": "com.captaincooklp.steamvolume",
   "Icon": "icons/plugin",
+  "Category": "SteamVolume",
+  "CategoryIcon": "icons/plugin",
   "CodePath": "steamvolume.exe",
   "CodePathWin": "steamvolume.exe",
+  "CodePathLin": "steamvolume",
   "SDKVersion": 2,
   "Software": { "MinimumVersion": "6.4" },
-  "OS": [{ "Platform": "windows", "MinimumVersion": "10" }],
+  "OS": [
+    { "Platform": "windows", "MinimumVersion": "10" },
+    { "Platform": "linux" }
+  ],
   "Actions": [
     {
       "UUID": "com.captaincooklp.steamvolume.gamevolume",

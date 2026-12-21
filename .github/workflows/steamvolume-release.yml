@@ -30,7 +30,25 @@ defaults:
     working-directory: steamvolume
 
 jobs:
+  # Linux-Binary vorab bauen; der Code haengt nicht von der Versionsnummer ab.
+  build-linux:
+    runs-on: ubuntu-22.04 # ältere glibc, läuft so auf mehr Distributionen
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: steamvolume
+      - run: cargo test --all-targets
+      - run: cargo build --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: steamvolume-linux
+          path: steamvolume/target/release/steamvolume
+          retention-days: 1
+
   release:
+    needs: [build-linux]
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -77,11 +95,17 @@ jobs:
           git tag "steamvolume-v${{ steps.v.outputs.version }}"
           git push origin HEAD "steamvolume-v${{ steps.v.outputs.version }}"
 
-      - name: ZIP bauen
+      - uses: actions/download-artifact@v4
+        with:
+          name: steamvolume-linux
+          path: steamvolume/linux-bin
+
+      - name: ZIP bauen (Windows + Linux)
         run: |
           tag="v${{ steps.v.outputs.version }}"
           mkdir -p dist
           cp target/release/steamvolume.exe com.captaincooklp.steamvolume.sdPlugin/
+          cp linux-bin/steamvolume com.captaincooklp.steamvolume.sdPlugin/
           powershell -NoProfile -Command "Compress-Archive -Path com.captaincooklp.steamvolume.sdPlugin -DestinationPath dist/SteamVolume-$tag.zip"
           (cd dist && sha256sum "SteamVolume-$tag.zip" > "SteamVolume-$tag.zip.sha256")
 
