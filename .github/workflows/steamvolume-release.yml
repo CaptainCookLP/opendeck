@@ -113,7 +113,8 @@ jobs:
           mkdir -p dist
           # Git-Bash-cp hält "steamvolume" für "steamvolume.exe" (File exists), daher PowerShell
           powershell -NoProfile -Command "Copy-Item target/release/steamvolume.exe com.captaincooklp.steamvolume.sdPlugin/; Copy-Item linux-bin/steamvolume com.captaincooklp.steamvolume.sdPlugin/"
-          powershell -NoProfile -Command "Compress-Archive -Path com.captaincooklp.steamvolume.sdPlugin -DestinationPath dist/SteamVolume-$tag.zip"
+          # eigenes Skript statt Compress-Archive: Pfade mit /, Linux-Binary ausführbar
+          python scripts/package_zip.py "dist/SteamVolume-$tag.zip"
           (cd dist && sha256sum "SteamVolume-$tag.zip" > "SteamVolume-$tag.zip.sha256")
 
       - uses: actions/upload-artifact@v4
