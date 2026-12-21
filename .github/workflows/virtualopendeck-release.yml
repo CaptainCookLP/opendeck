@@ -51,14 +51,19 @@ jobs:
         run: test "$(node -p "require('./package.json').version")" = "${{ steps.v.outputs.version }}" || { echo "Tag passt nicht zur Version in package.json/manifest.json"; exit 1; }
       - name: Commit und Tag (nur manueller Start)
         if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if git rev-parse -q --verify "refs/tags/virtualopendeck-v${{ steps.v.outputs.version }}" >/dev/null; then echo "Tag virtualopendeck-v${{ steps.v.outputs.version }} gibt es schon"; exit 1; fi
-          # Version kann schon stimmen (z. B. erstes Release), dann ohne Versions-Commit nur taggen
+          tag="virtualopendeck-v${{ steps.v.outputs.version }}"
+          # Version kann schon stimmen (z. B. erstes Release), dann ohne Versions-Commit
           git diff --quiet || git commit -am "VirtualOpenDeck: Release v${{ steps.v.outputs.version }}"
-          git tag "virtualopendeck-v${{ steps.v.outputs.version }}"
-          git push origin HEAD "virtualopendeck-v${{ steps.v.outputs.version }}"
+          if gh release view "$tag" >/dev/null 2>&1; then echo "Release $tag gibt es schon"; exit 1; fi
+          # Ein Tag ohne Release stammt aus einem abgebrochenen Lauf und wird auf den aktuellen Stand verschoben
+          git tag -f "$tag"
+          git push origin HEAD
+          git push -f origin "refs/tags/$tag"
       - name: ZIP bauen
         run: scripts/package.sh
       - name: Release veröffentlichen
