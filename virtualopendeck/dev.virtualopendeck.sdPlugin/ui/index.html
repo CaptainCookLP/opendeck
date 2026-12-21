@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Virtual Stream Controller</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo"></span>Virtual Stream Controller</div>
+  <nav id="tabs" aria-label="Geräte"></nav>
+  <div class="tools">
+    <select id="model" aria-label="Modell"></select>
+    <button id="add" class="primary">+ Hinzufügen</button>
+    <label class="chk"><input type="checkbox" id="nums"> Nummern</label>
+    <label class="zoom">Zoom <input type="range" id="zoom" min="50" max="200" step="10" value="100"></label>
+    <span id="status" class="pill">OpenDeck: –</span>
+  </div>
+</header>
+<main id="stage"></main>
+<script src="app.js"></script>
+</body>
+</html>

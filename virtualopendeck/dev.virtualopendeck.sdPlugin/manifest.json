@@ -1,0 +1,40 @@
+{
+  "Name": "Virtual Stream Controller",
+  "Description": "Virtuelle Ajazz AKP03 / AKP05 / AKP153 Controller (Browser-UI) für OpenDeck",
+  "Author": "VirtualOpenDeck",
+  "Version": "0.0.3",
+  "Icon": "icon",
+  "Category": "Hardware",
+  "CodePath": "plugin.js",
+  "OS": [
+    {
+      "Platform": "linux"
+    },
+    {
+      "Platform": "mac"
+    },
+    {
+      "Platform": "windows"
+    }
+  ],
+  "Actions": [
+    {
+      "UUID": "dev.virtualopendeck.settings",
+      "Name": "Einstellungen",
+      "Tooltip": "Port der Weboberfläche ändern. Drücken öffnet die Oberfläche.",
+      "Icon": "icons/settings",
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "pi/settings.html",
+      "States": [
+        {
+          "Image": "icons/settings",
+          "TitleAlignment": "bottom",
+          "FontSize": 12
+        }
+      ]
+    }
+  ],
+  "DeviceNamespace": "vd"
+}

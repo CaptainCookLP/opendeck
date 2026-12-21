@@ -1,18 +1,23 @@
 name: SteamVolume CI
 on:
   push:
-    branches: [steamvolume, steamvolume-dev]
+    branches: [main, main-dev]
+    paths: ['steamvolume/**', '.github/workflows/steamvolume-ci.yml']
   pull_request:
-    branches: [steamvolume, steamvolume-dev]
+    branches: [main, main-dev]
+    paths: ['steamvolume/**', '.github/workflows/steamvolume-ci.yml']
   workflow_dispatch:
 
 concurrency:
   group: ci-steamvolume-${{ github.ref }}
   cancel-in-progress: true
 
+defaults:
+  run:
+    working-directory: steamvolume
+
 jobs:
   validate:
-    if: startsWith(github.ref_name, 'steamvolume') || startsWith(github.base_ref, 'steamvolume')
     name: Plugin-Struktur prüfen
     runs-on: ubuntu-latest
     steps:
@@ -20,20 +25,24 @@ jobs:
       - run: python3 scripts/validate_plugin.py
 
   lint:
-    if: startsWith(github.ref_name, 'steamvolume') || startsWith(github.base_ref, 'steamvolume')
-    name: Format & Clippy (Windows)
-    runs-on: windows-latest
+    name: Format & Clippy (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: steamvolume
       - run: cargo fmt --check
       - run: cargo clippy --all-targets -- -D warnings
 
   test:
-    if: startsWith(github.ref_name, 'steamvolume') || startsWith(github.base_ref, 'steamvolume')
     name: Tests (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
@@ -44,26 +53,51 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: steamvolume
       - name: Unit- und Protokolltests
         run: cargo test --all-targets
 
-  build:
-    if: startsWith(github.ref_name, 'steamvolume') || startsWith(github.base_ref, 'steamvolume')
-    name: Plugin bauen (Windows)
+  build-linux:
+    name: Linux-Binary bauen
     needs: [validate, lint, test]
+    runs-on: ubuntu-22.04 # ältere glibc, läuft so auf mehr Distributionen
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: steamvolume
+      - run: cargo build --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: steamvolume-linux
+          path: steamvolume/target/release/steamvolume
+          retention-days: 1
+
+  build:
+    name: Plugin bauen (Windows + Linux in einem ZIP)
+    needs: [build-linux]
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: steamvolume
       - run: cargo build --release
+      - uses: actions/download-artifact@v4
+        with:
+          name: steamvolume-linux
+          path: steamvolume/linux-bin
       - name: Plugin-Paket zusammenstellen
         shell: pwsh
         run: |
           Copy-Item target/release/steamvolume.exe com.captaincooklp.steamvolume.sdPlugin/
+          Copy-Item linux-bin/steamvolume com.captaincooklp.steamvolume.sdPlugin/
           Compress-Archive -Path com.captaincooklp.steamvolume.sdPlugin -DestinationPath SteamVolume.zip
       - uses: actions/upload-artifact@v4
         with:
           name: SteamVolume-${{ github.sha }}
-          path: SteamVolume.zip
+          path: steamvolume/SteamVolume.zip
           retention-days: 14

@@ -1,7 +1,7 @@
 name: SteamVolume Release
-# Läuft im gemeinsamen opendeck-Repo: Tags heißen steamvolume-vX.Y.Z.
+# Monorepo: Das Plugin liegt in steamvolume/, Tags heißen steamvolume-vX.Y.Z.
 # Zwei Wege:
-#  1. Actions -> SteamVolume Release -> "Run workflow" (Branch steamvolume) mit Version (z. B. 0.2.0): hebt die Version in
+#  1. Actions -> SteamVolume Release -> "Run workflow" (Branch main) mit Version (z. B. 0.2.0): hebt die Version in
 #     Cargo.toml und manifest.json an, committet, setzt den Tag steamvolume-vX.Y.Z, baut das ZIP und
 #     veröffentlicht das GitHub-Release.
 #  2. Manuell einen Tag pushen (git tag steamvolume-v0.2.0 && git push origin steamvolume-v0.2.0): baut und veröffentlicht.
@@ -27,10 +27,28 @@ concurrency: release-steamvolume
 defaults:
   run:
     shell: bash
+    working-directory: steamvolume
 
 jobs:
+  # Linux-Binary vorab bauen; der Code haengt nicht von der Versionsnummer ab.
+  build-linux:
+    runs-on: ubuntu-22.04 # ältere glibc, läuft so auf mehr Distributionen
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: steamvolume
+      - run: cargo test --all-targets
+      - run: cargo build --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: steamvolume-linux
+          path: steamvolume/target/release/steamvolume
+          retention-days: 1
+
   release:
-    if: startsWith(github.ref_name, 'steamvolume') || startsWith(github.base_ref, 'steamvolume')
+    needs: [build-linux]
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -63,6 +81,8 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: steamvolume
       - run: cargo test --all-targets
       - run: cargo build --release
 
@@ -71,22 +91,28 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -am "Release v${{ steps.v.outputs.version }}"
+          git commit -am "SteamVolume: Release v${{ steps.v.outputs.version }}"
           git tag "steamvolume-v${{ steps.v.outputs.version }}"
           git push origin HEAD "steamvolume-v${{ steps.v.outputs.version }}"
 
-      - name: ZIP bauen
+      - uses: actions/download-artifact@v4
+        with:
+          name: steamvolume-linux
+          path: steamvolume/linux-bin
+
+      - name: ZIP bauen (Windows + Linux)
         run: |
           tag="v${{ steps.v.outputs.version }}"
           mkdir -p dist
           cp target/release/steamvolume.exe com.captaincooklp.steamvolume.sdPlugin/
+          cp linux-bin/steamvolume com.captaincooklp.steamvolume.sdPlugin/
           powershell -NoProfile -Command "Compress-Archive -Path com.captaincooklp.steamvolume.sdPlugin -DestinationPath dist/SteamVolume-$tag.zip"
           (cd dist && sha256sum "SteamVolume-$tag.zip" > "SteamVolume-$tag.zip.sha256")
 
       - uses: actions/upload-artifact@v4
         with:
           name: SteamVolume-v${{ steps.v.outputs.version }}
-          path: dist/*
+          path: steamvolume/dist/*
 
       - name: Release veröffentlichen
         env:

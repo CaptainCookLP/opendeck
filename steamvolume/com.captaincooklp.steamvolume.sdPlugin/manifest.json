@@ -1,0 +1,35 @@
+{
+  "Name": "SteamVolume",
+  "Version": "0.0.1.0",
+  "Author": "CaptainCookLP",
+  "Description": "Drehregler steuert die Lautstärke des aktuell laufenden Steam-Spiels.",
+  "UUID": "com.captaincooklp.steamvolume",
+  "Icon": "icons/plugin",
+  "Category": "SteamVolume",
+  "CategoryIcon": "icons/plugin",
+  "CodePath": "steamvolume.exe",
+  "CodePathWin": "steamvolume.exe",
+  "CodePathLin": "steamvolume",
+  "SDKVersion": 2,
+  "Software": { "MinimumVersion": "6.4" },
+  "OS": [
+    { "Platform": "windows", "MinimumVersion": "10" },
+    { "Platform": "linux" }
+  ],
+  "Actions": [
+    {
+      "UUID": "com.captaincooklp.steamvolume.gamevolume",
+      "Name": "Spiel-Lautstärke",
+      "Tooltip": "Drehen: Lautstärke des laufenden Steam-Spiels. Drücken: Stumm.",
+      "Icon": "icons/action",
+      "Controllers": ["Encoder"],
+      "Encoder": {
+        "layout": "$B1",
+        "Icon": "icons/action",
+        "TriggerDescription": { "Rotate": "Lautstärke", "Push": "Stumm" }
+      },
+      "PropertyInspectorPath": "pi/index.html",
+      "States": [{ "Image": "icons/action" }]
+    }
+  ]
+}
