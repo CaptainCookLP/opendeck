@@ -1,0 +1,103 @@
+name: BLBattery CI
+on:
+  push:
+    branches: [main, main-dev]
+    paths: ['blbattery/**', '.github/workflows/blbattery-ci.yml']
+  pull_request:
+    branches: [main, main-dev]
+    paths: ['blbattery/**', '.github/workflows/blbattery-ci.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: ci-blbattery-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: blbattery
+
+jobs:
+  validate:
+    name: Plugin-Struktur prüfen
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/validate_plugin.py
+
+  lint:
+    name: Format & Clippy (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: blbattery
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
+
+  test:
+    name: Tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: blbattery
+      - name: Unit- und Protokolltests
+        run: cargo test --all-targets
+
+  build-linux:
+    name: Linux-Binary bauen
+    needs: [validate, lint, test]
+    runs-on: ubuntu-22.04 # ältere glibc, läuft so auf mehr Distributionen
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: blbattery
+      - run: cargo build --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blbattery-linux
+          path: blbattery/target/release/blbattery
+          retention-days: 1
+
+  build:
+    name: Plugin bauen (Windows + Linux in einem ZIP)
+    needs: [build-linux]
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: blbattery
+      - run: cargo build --release
+      - uses: actions/download-artifact@v4
+        with:
+          name: blbattery-linux
+          path: blbattery/linux-bin
+      - name: Plugin-Paket zusammenstellen
+        shell: pwsh
+        run: |
+          Copy-Item target/release/blbattery.exe com.captaincooklp.blbattery.sdPlugin/
+          Copy-Item linux-bin/blbattery com.captaincooklp.blbattery.sdPlugin/
+          python scripts/package_zip.py BLBattery.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BLBattery-${{ github.sha }}
+          path: blbattery/BLBattery.zip
+          retention-days: 14
