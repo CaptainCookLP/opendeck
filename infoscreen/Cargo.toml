@@ -1,6 +1,6 @@
 [package]
 name = "infoscreen"
-version = "0.0.1"
+version = "0.2.0"
 edition = "2021"
 description = "OpenDeck plugin: dial with info pages for CPU, RAM, GPU, time and power draw from Home Assistant"
 license = "MIT"

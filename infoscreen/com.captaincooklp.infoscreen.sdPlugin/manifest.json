@@ -1,6 +1,6 @@
 {
   "Name": "InfoScreen",
-  "Version": "0.0.1.0",
+  "Version": "0.2.0.0",
   "Author": "CaptainCookLP",
   "Description": "Drehregler blättert durch CPU, RAM, GPU, Uhrzeit und den Stromverbrauch aus Home Assistant.",
   "UUID": "com.captaincooklp.infoscreen",
