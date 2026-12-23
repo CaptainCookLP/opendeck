@@ -1,0 +1,7 @@
+"com.captaincooklp.essentials": {
+  "name": "Essentials",
+  "author": "CaptainCookLP",
+  "repository": "https://github.com/CaptainCookLP/opendeck",
+  "description": "Media player, volume, microphone, open/close and screenshot (Windows)",
+  "flags": { "ai_assisted": true }
+}

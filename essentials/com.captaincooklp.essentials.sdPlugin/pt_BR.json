@@ -1,0 +1,24 @@
+{
+  "Name": "Essentials",
+  "Description": "Funções básicas para Windows: player de mídia, volume, abrir, microfone e captura de tela.",
+  "com.captaincooklp.essentials.media": {
+    "Name": "Player de mídia",
+    "Tooltip": "Play/pause com capa e título, próxima, anterior ou parar."
+  },
+  "com.captaincooklp.essentials.volume": {
+    "Name": "Volume",
+    "Tooltip": "Tecla: aumentar, diminuir ou mudo. Botão giratório: girar altera o volume, pressionar alterna o mudo."
+  },
+  "com.captaincooklp.essentials.open": {
+    "Name": "Abrir",
+    "Tooltip": "Abre programas, arquivos, pastas e sites. Programas e pastas também podem ser fechados."
+  },
+  "com.captaincooklp.essentials.microphone": {
+    "Name": "Microfone",
+    "Tooltip": "Silencia o microfone em todos os programas e mostra o estado em cores."
+  },
+  "com.captaincooklp.essentials.screenshot": {
+    "Name": "Captura de tela",
+    "Tooltip": "Captura a tela, uma janela ou uma região."
+  }
+}

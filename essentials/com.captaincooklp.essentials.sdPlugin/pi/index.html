@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Essentials</title>
+<style>
+  /* Gemeinsamer Stil der Einstellungen, in allen Plugins gleich */
+  body { font: 13px system-ui, sans-serif; background: #2d2d2d; color: #c3cad6; margin: 0; }
+  section { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+  section:not([hidden]) ~ section { border-top: 1px solid #4a4d55; }
+  h2 { margin: 0; font-size: 13px; font-weight: 700; color: #f2f4f7; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  input:not([type=checkbox], [type=color]), select, button { width: 100%; min-height: 34px; box-sizing: border-box; padding: 6px 10px; border: 1px solid #667085; border-radius: 6px; background: #1f2127; color: #f2f4f7; font: inherit; }
+  button { background: #175cd3; border-color: #175cd3; color: #fff; font-weight: 600; cursor: pointer; }
+  button:hover { background: #1f6be8; }
+  button:disabled { opacity: .5; cursor: default; }
+  :focus-visible { outline: 2px solid #84adff; outline-offset: 1px; }
+  a { color: #84adff; }
+  .check { display: flex; align-items: center; gap: 8px; }
+  .check input { width: 16px; height: 16px; margin: 0; accent-color: #84adff; }
+  .range { display: flex; align-items: center; gap: 8px; min-height: 34px; }
+  .range input[type=color] { width: 36px; height: 28px; padding: 2px; box-sizing: border-box; background: #1f2127; border: 1px solid #667085; border-radius: 6px; }
+  .range input[type=number] { width: 64px; }
+  .range span { min-width: 52px; }
+  .hint, .status { font-size: 12px; line-height: 1.45; overflow-wrap: anywhere; }
+  .hint { color: #a9b1bf; }
+  .status { display: flex; align-items: baseline; gap: 8px; }
+  .status::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: #98a2b3; }
+  .status.ok::before { background: #32d583; }
+  .status.fail::before { background: #f97066; }
+  .status:empty { display: none; }
+  ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  ul:empty { display: none; }
+  li { display: flex; justify-content: space-between; gap: 8px; }
+  li .name { overflow-wrap: anywhere; }
+  li b { white-space: nowrap; color: #f2f4f7; }
+  li.none, li.none b { color: #a9b1bf; font-weight: 400; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+  <section data-action="media" hidden>
+    <h2 data-i18n="key_title"></h2>
+    <div class="field">
+      <label for="media-key" data-i18n="action"></label>
+      <select id="media-key">
+        <option value="playpause" data-i18n="playpause"></option>
+        <option value="previous" data-i18n="previous"></option>
+        <option value="next" data-i18n="next"></option>
+        <option value="stop" data-i18n="stop"></option>
+      </select>
+    </div>
+  </section>
+  <section data-action="media" hidden>
+    <h2 data-i18n="player"></h2>
+    <div class="field">
+      <label for="media-app" data-i18n="app"></label>
+      <select id="media-app">
+      </select>
+    </div>
+    <div id="media-status" class="status" role="status"></div>
+  </section>
+  <section data-action="media" hidden>
+    <h2 data-i18n="display"></h2>
+    <label class="check"><input type="checkbox" id="media-showCover"> <span data-i18n="show_cover"></span></label>
+    <label class="check"><input type="checkbox" id="media-showTitle"> <span data-i18n="show_title"></span></label>
+    <label class="check"><input type="checkbox" id="media-showArtist"> <span data-i18n="show_artist"></span></label>
+  </section>
+  <section data-action="volume" hidden>
+    <h2 data-i18n="output"></h2>
+    <div class="field">
+      <label for="volume-device" data-i18n="device"></label>
+      <select id="volume-device">
+      </select>
+    </div>
+    <div id="volume-status" class="status" role="status"></div>
+    <div class="field">
+      <label for="volume-step" data-i18n="step"></label>
+      <select id="volume-step">
+        <option value="1">1 %</option>
+        <option value="2">2 %</option>
+        <option value="5">5 %</option>
+        <option value="10">10 %</option>
+      </select>
+    </div>
+  </section>
+  <section data-action="volume" data-controller="Keypad" hidden>
+    <h2 data-i18n="key_title"></h2>
+    <div class="field">
+      <label for="volume-key" data-i18n="action"></label>
+      <select id="volume-key">
+        <option value="up" data-i18n="volume_up"></option>
+        <option value="down" data-i18n="volume_down"></option>
+        <option value="mute" data-i18n="mute"></option>
+      </select>
+    </div>
+    <div class="hint" data-i18n="hold_hint"></div>
+  </section>
+  <section data-action="volume" data-controller="Encoder" hidden>
+    <h2 data-i18n="dial"></h2>
+    <div class="field">
+      <label for="volume-press" data-i18n="press"></label>
+      <select id="volume-press">
+        <option value="mute" data-i18n="toggle_mute"></option>
+        <option value="none" data-i18n="nothing"></option>
+      </select>
+    </div>
+  </section>
+  <section data-action="open" hidden>
+    <h2 data-i18n="target"></h2>
+    <div class="field">
+      <label for="open-target" data-i18n="kind"></label>
+      <select id="open-target">
+        <option value="program" data-i18n="program"></option>
+        <option value="file" data-i18n="file"></option>
+        <option value="folder" data-i18n="folder"></option>
+        <option value="url" data-i18n="url"></option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="open-path" id="path-label"></label>
+      <input type="text" id="open-path" spellcheck="false">
+    </div>
+    <button id="open-pick" data-i18n="pick"></button>
+    <div id="open-status" class="status" role="status"></div>
+  </section>
+  <section data-action="open" hidden>
+    <h2 data-i18n="press"></h2>
+    <div class="field">
+      <label for="open-press" data-i18n="action"></label>
+      <select id="open-press">
+        <option value="toggle" data-i18n="toggle"></option>
+        <option value="focus" data-i18n="focus"></option>
+        <option value="open" data-i18n="open_only"></option>
+        <option value="close" data-i18n="close_only"></option>
+      </select>
+    </div>
+    <div class="hint" data-i18n="close_hint"></div>
+  </section>
+  <section data-action="open" hidden>
+    <h2 data-i18n="display"></h2>
+    <div class="field">
+      <label for="open-name" data-i18n="name"></label>
+      <input type="text" id="open-name" spellcheck="false">
+    </div>
+    <label class="check"><input type="checkbox" id="open-showIcon"> <span data-i18n="show_icon"></span></label>
+    <label class="check"><input type="checkbox" id="open-showStatus"> <span data-i18n="show_status"></span></label>
+    <div class="field" id="process-field">
+      <label for="open-process" data-i18n="process"></label>
+      <input type="text" id="open-process" spellcheck="false">
+      <div class="hint" data-i18n="process_hint"></div>
+    </div>
+  </section>
+  <section data-action="microphone" hidden>
+    <h2 data-i18n="microphone"></h2>
+    <div class="field">
+      <label for="microphone-device" data-i18n="device"></label>
+      <select id="microphone-device">
+      </select>
+    </div>
+    <div id="microphone-status" class="status" role="status"></div>
+    <div class="hint" data-i18n="mic_hint"></div>
+  </section>
+  <section data-action="microphone" hidden>
+    <h2 data-i18n="press"></h2>
+    <div class="field">
+      <label for="microphone-press" data-i18n="action"></label>
+      <select id="microphone-press">
+        <option value="toggle" data-i18n="mic_toggle"></option>
+        <option value="mute" data-i18n="mic_mute"></option>
+        <option value="unmute" data-i18n="mic_unmute"></option>
+        <option value="talk" data-i18n="mic_talk"></option>
+      </select>
+    </div>
+  </section>
+  <section data-action="microphone" hidden>
+    <h2 data-i18n="colors"></h2>
+    <label class="range"><input type="color" id="microphone-colorOn"> <span data-i18n="color_on"></span></label>
+    <label class="range"><input type="color" id="microphone-colorMuted"> <span data-i18n="color_muted"></span></label>
+  </section>
+  <section data-action="screenshot" hidden>
+    <h2 data-i18n="capture"></h2>
+    <div class="field">
+      <label for="screenshot-area" data-i18n="area"></label>
+      <select id="screenshot-area">
+        <option value="full" data-i18n="full"></option>
+        <option value="window" data-i18n="window"></option>
+        <option value="region" data-i18n="region"></option>
+      </select>
+    </div>
+    <div class="field" id="monitor-field">
+      <label for="screenshot-monitor" data-i18n="monitor"></label>
+      <select id="screenshot-monitor">
+      </select>
+    </div>
+    <div class="hint" id="region-hint" data-i18n="region_hint"></div>
+  </section>
+  <section data-action="screenshot" hidden>
+    <h2 data-i18n="save_title"></h2>
+    <label class="check"><input type="checkbox" id="screenshot-save"> <span data-i18n="save"></span></label>
+    <div id="folder-field" class="field">
+      <label for="screenshot-folder" data-i18n="default_folder"></label>
+      <input type="text" id="screenshot-folder" spellcheck="false">
+    </div>
+    <button id="screenshot-pick" data-i18n="pick"></button>
+    <label class="check"><input type="checkbox" id="screenshot-copy"> <span data-i18n="copy"></span></label>
+  </section>
+
+<script>
+// Sprachen wie in OpenDeck (translations/): en, de, ko, pt_BR, sv, uk. Fallback: en.
+const I18N = {
+  en: {
+    key_title: 'Key',
+    player: 'Player',
+    app: 'App',
+    show_cover: 'Show cover',
+    show_title: 'Show title',
+    show_artist: 'Show artist',
+    display: 'Display',
+    output: 'Output',
+    device: 'Device',
+    step: 'Step',
+    press: 'Press',
+    volume_up: 'Up',
+    volume_down: 'Down',
+    mute: 'Mute',
+    toggle_mute: 'Toggle mute',
+    nothing: 'Nothing',
+    hold_hint: 'Hold the key to keep changing the volume.',
+    dial: 'Dial',
+    target: 'Target',
+    kind: 'Type',
+    program: 'Program',
+    file: 'File',
+    folder: 'Folder',
+    url: 'Website',
+    path: 'Path',
+    address: 'Address',
+    pick: 'Browse',
+    process: 'Process name (empty = automatic)',
+    process_hint: 'Only needed if “Running” is not detected, e.g. Discord.exe.',
+    action: 'Action',
+    toggle: 'Open, close if open',
+    focus: 'Open, bring to front if open',
+    open_only: 'Open only',
+    close_only: 'Close only',
+    close_hint: 'The program asks before closing if there are unsaved changes. Explorer windows with several tabs stay open.',
+    name: 'Name (empty = automatic)',
+    show_icon: 'Show program icon',
+    show_status: 'Show status',
+    microphone: 'Microphone',
+    mic_toggle: 'Toggle',
+    mic_mute: 'Mute only',
+    mic_unmute: 'Unmute only',
+    mic_talk: 'Talk while pressed',
+    colors: 'Colors',
+    color_on: 'on',
+    color_muted: 'muted',
+    mic_hint: 'Mutes the microphone in Windows. The mute button in Discord or Teams does not change.',
+    capture: 'Capture',
+    area: 'Area',
+    full: 'Full screen',
+    window: 'Active window',
+    region: 'Select region',
+    monitor: 'Screen',
+    primary: 'Primary screen',
+    all: 'All screens',
+    save_title: 'Save',
+    save: 'Save to folder',
+    copy: 'Copy to clipboard',
+    default_folder: 'Folder (empty = Pictures\\Screenshots)',
+    region_hint: 'Select the region with the Windows Snipping Tool. It always copies to the clipboard.',
+    auto: 'Automatic (active app)',
+    default_output: 'Default output',
+    default_mic: 'Default microphone',
+    missing: '{name} (not available)',
+    no_media: 'No app is playing media',
+    playing: 'Now playing: {name}',
+    paused: 'Paused: {name}',
+    exists: 'Target found',
+    not_found: 'Target not found',
+    missing_device: 'Device not available',
+    state_on: 'on',
+    state_muted: 'muted',
+    previous: 'Previous',
+    next: 'Next',
+    stop: 'Stop',
+    playpause: 'Play/Pause',
+  },
+  de: {
+    key_title: 'Taste',
+    player: 'Player',
+    app: 'App',
+    show_cover: 'Cover anzeigen',
+    show_title: 'Titel anzeigen',
+    show_artist: 'Interpret anzeigen',
+    display: 'Anzeige',
+    output: 'Ausgabe',
+    device: 'Gerät',
+    step: 'Schrittweite',
+    press: 'Drücken',
+    volume_up: 'Lauter',
+    volume_down: 'Leiser',
+    mute: 'Stumm an/aus',
+    toggle_mute: 'Stumm an/aus',
+    nothing: 'Nichts',
+    hold_hint: 'Gedrückt halten ändert die Lautstärke fortlaufend.',
+    dial: 'Drehregler',
+    target: 'Ziel',
+    kind: 'Art',
+    program: 'Programm',
+    file: 'Datei',
+    folder: 'Ordner',
+    url: 'Webseite',
+    path: 'Pfad',
+    address: 'Adresse',
+    pick: 'Auswählen',
+    process: 'Prozessname (leer = automatisch)',
+    process_hint: 'Nur nötig, wenn „Läuft“ nicht erkannt wird, z. B. Discord.exe.',
+    action: 'Aktion',
+    toggle: 'Öffnen, wenn offen schließen',
+    focus: 'Öffnen, wenn offen nach vorn holen',
+    open_only: 'Nur öffnen',
+    close_only: 'Nur schließen',
+    close_hint: 'Bei ungespeicherten Änderungen fragt das Programm nach. Explorer-Fenster mit mehreren Tabs bleiben offen.',
+    name: 'Name (leer = automatisch)',
+    show_icon: 'Symbol des Programms anzeigen',
+    show_status: 'Status anzeigen',
+    microphone: 'Mikrofon',
+    mic_toggle: 'Umschalten',
+    mic_mute: 'Nur stumm schalten',
+    mic_unmute: 'Nur einschalten',
+    mic_talk: 'Sprechen, solange gedrückt',
+    colors: 'Farben',
+    color_on: 'an',
+    color_muted: 'stumm',
+    mic_hint: 'Schaltet das Mikrofon in Windows stumm. Der Stumm-Knopf in Discord oder Teams ändert sich nicht mit.',
+    capture: 'Aufnahme',
+    area: 'Bereich',
+    full: 'Ganzer Bildschirm',
+    window: 'Aktives Fenster',
+    region: 'Bereich auswählen',
+    monitor: 'Bildschirm',
+    primary: 'Hauptbildschirm',
+    all: 'Alle Bildschirme',
+    save_title: 'Speichern',
+    save: 'In Ordner speichern',
+    copy: 'In die Zwischenablage kopieren',
+    default_folder: 'Ordner (leer = Bilder\\Screenshots)',
+    region_hint: 'Den Bereich wählst du mit dem Snipping Tool von Windows. Es kopiert immer in die Zwischenablage.',
+    auto: 'Automatisch (aktive App)',
+    default_output: 'Standardausgabe',
+    default_mic: 'Standardmikrofon',
+    missing: '{name} (nicht verfügbar)',
+    no_media: 'Keine App spielt Medien ab',
+    playing: 'Spielt gerade: {name}',
+    paused: 'Pausiert: {name}',
+    exists: 'Ziel gefunden',
+    not_found: 'Ziel nicht gefunden',
+    missing_device: 'Gerät nicht verfügbar',
+    state_on: 'an',
+    state_muted: 'stumm',
+    previous: 'Zurück',
+    next: 'Vor',
+    stop: 'Stopp',
+    playpause: 'Play/Pause',
+  },
+  ko: {
+    key_title: '키',
+    player: '플레이어',
+    app: '앱',
+    show_cover: '커버 표시',
+    show_title: '제목 표시',
+    show_artist: '아티스트 표시',
+    display: '표시',
+    output: '출력',
+    device: '장치',
+    step: '변경량',
+    press: '누르기',
+    volume_up: '크게',
+    volume_down: '작게',
+    mute: '음소거 전환',
+    toggle_mute: '음소거 전환',
+    nothing: '동작 없음',
+    hold_hint: '길게 누르면 볼륨이 계속 변경됩니다.',
+    dial: '다이얼',
+    target: '대상',
+    kind: '종류',
+    program: '프로그램',
+    file: '파일',
+    folder: '폴더',
+    url: '웹사이트',
+    path: '경로',
+    address: '주소',
+    pick: '찾아보기',
+    process: '프로세스 이름 (비워 두면 자동)',
+    process_hint: '"실행 중"이 감지되지 않을 때만 필요합니다. 예: Discord.exe',
+    action: '동작',
+    toggle: '열기, 열려 있으면 닫기',
+    focus: '열기, 열려 있으면 앞으로 가져오기',
+    open_only: '열기만',
+    close_only: '닫기만',
+    close_hint: '저장하지 않은 변경 사항이 있으면 프로그램이 묻습니다. 탭이 여러 개인 탐색기 창은 닫지 않습니다.',
+    name: '이름 (비워 두면 자동)',
+    show_icon: '프로그램 아이콘 표시',
+    show_status: '상태 표시',
+    microphone: '마이크',
+    mic_toggle: '전환',
+    mic_mute: '음소거만',
+    mic_unmute: '켜기만',
+    mic_talk: '누르는 동안 말하기',
+    colors: '색상',
+    color_on: '켜짐',
+    color_muted: '음소거',
+    mic_hint: 'Windows에서 마이크를 음소거합니다. Discord나 Teams의 음소거 버튼은 바뀌지 않습니다.',
+    capture: '캡처',
+    area: '영역',
+    full: '전체 화면',
+    window: '활성 창',
+    region: '영역 선택',
+    monitor: '화면',
+    primary: '주 화면',
+    all: '모든 화면',
+    save_title: '저장',
+    save: '폴더에 저장',
+    copy: '클립보드에 복사',
+    default_folder: '폴더 (비워 두면 사진\\Screenshots)',
+    region_hint: 'Windows 캡처 도구로 영역을 선택합니다. 항상 클립보드에 복사됩니다.',
+    auto: '자동 (활성 앱)',
+    default_output: '기본 출력',
+    default_mic: '기본 마이크',
+    missing: '{name} (사용할 수 없음)',
+    no_media: '미디어를 재생하는 앱이 없습니다',
+    playing: '재생 중: {name}',
+    paused: '일시정지: {name}',
+    exists: '대상을 찾았습니다',
+    not_found: '대상을 찾을 수 없습니다',
+    missing_device: '장치를 사용할 수 없습니다',
+    state_on: '켜짐',
+    state_muted: '음소거',
+    previous: '이전',
+    next: '다음',
+    stop: '정지',
+    playpause: '재생/일시정지',
+  },
+  pt_BR: {
+    key_title: 'Tecla',
+    player: 'Player',
+    app: 'Aplicativo',
+    show_cover: 'Mostrar capa',
+    show_title: 'Mostrar título',
+    show_artist: 'Mostrar artista',
+    display: 'Exibição',
+    output: 'Saída',
+    device: 'Dispositivo',
+    step: 'Passo',
+    press: 'Pressionar',
+    volume_up: 'Aumentar',
+    volume_down: 'Diminuir',
+    mute: 'Alternar mudo',
+    toggle_mute: 'Alternar mudo',
+    nothing: 'Nada',
+    hold_hint: 'Segure a tecla para continuar alterando o volume.',
+    dial: 'Botão giratório',
+    target: 'Destino',
+    kind: 'Tipo',
+    program: 'Programa',
+    file: 'Arquivo',
+    folder: 'Pasta',
+    url: 'Site',
+    path: 'Caminho',
+    address: 'Endereço',
+    pick: 'Procurar',
+    process: 'Nome do processo (vazio = automático)',
+    process_hint: 'Só é necessário se “Aberto” não for detectado, por exemplo Discord.exe.',
+    action: 'Ação',
+    toggle: 'Abrir, fechar se estiver aberto',
+    focus: 'Abrir, trazer para frente se estiver aberto',
+    open_only: 'Somente abrir',
+    close_only: 'Somente fechar',
+    close_hint: 'O programa pergunta se houver alterações não salvas. Janelas do Explorer com várias abas ficam abertas.',
+    name: 'Nome (vazio = automático)',
+    show_icon: 'Mostrar ícone do programa',
+    show_status: 'Mostrar estado',
+    microphone: 'Microfone',
+    mic_toggle: 'Alternar',
+    mic_mute: 'Somente silenciar',
+    mic_unmute: 'Somente ativar',
+    mic_talk: 'Falar enquanto pressionado',
+    colors: 'Cores',
+    color_on: 'ligado',
+    color_muted: 'mudo',
+    mic_hint: 'Silencia o microfone no Windows. O botão de mudo no Discord ou Teams não muda.',
+    capture: 'Captura',
+    area: 'Área',
+    full: 'Tela inteira',
+    window: 'Janela ativa',
+    region: 'Selecionar região',
+    monitor: 'Tela',
+    primary: 'Tela principal',
+    all: 'Todas as telas',
+    save_title: 'Salvar',
+    save: 'Salvar em pasta',
+    copy: 'Copiar para a área de transferência',
+    default_folder: 'Pasta (vazio = Imagens\\Screenshots)',
+    region_hint: 'Selecione a região com a Ferramenta de Captura do Windows. Ela sempre copia para a área de transferência.',
+    auto: 'Automático (aplicativo ativo)',
+    default_output: 'Saída padrão',
+    default_mic: 'Microfone padrão',
+    missing: '{name} (indisponível)',
+    no_media: 'Nenhum aplicativo reproduzindo mídia',
+    playing: 'Tocando agora: {name}',
+    paused: 'Pausado: {name}',
+    exists: 'Destino encontrado',
+    not_found: 'Destino não encontrado',
+    missing_device: 'Dispositivo indisponível',
+    state_on: 'ligado',
+    state_muted: 'mudo',
+    previous: 'Anterior',
+    next: 'Próxima',
+    stop: 'Parar',
+    playpause: 'Play/Pause',
+  },
+  sv: {
+    key_title: 'Knapp',
+    player: 'Spelare',
+    app: 'App',
+    show_cover: 'Visa omslag',
+    show_title: 'Visa titel',
+    show_artist: 'Visa artist',
+    display: 'Visning',
+    output: 'Utgång',
+    device: 'Enhet',
+    step: 'Steg',
+    press: 'Tryck',
+    volume_up: 'Höj',
+    volume_down: 'Sänk',
+    mute: 'Växla ljud av',
+    toggle_mute: 'Växla ljud av',
+    nothing: 'Ingenting',
+    hold_hint: 'Håll knappen nedtryckt för att fortsätta ändra volymen.',
+    dial: 'Vred',
+    target: 'Mål',
+    kind: 'Typ',
+    program: 'Program',
+    file: 'Fil',
+    folder: 'Mapp',
+    url: 'Webbplats',
+    path: 'Sökväg',
+    address: 'Adress',
+    pick: 'Bläddra',
+    process: 'Processnamn (tomt = automatiskt)',
+    process_hint: 'Behövs bara om ”Körs” inte upptäcks, t.ex. Discord.exe.',
+    action: 'Åtgärd',
+    toggle: 'Öppna, stäng om öppet',
+    focus: 'Öppna, visa överst om öppet',
+    open_only: 'Bara öppna',
+    close_only: 'Bara stänga',
+    close_hint: 'Programmet frågar om det finns osparade ändringar. Utforskarfönster med flera flikar förblir öppna.',
+    name: 'Namn (tomt = automatiskt)',
+    show_icon: 'Visa programikon',
+    show_status: 'Visa status',
+    microphone: 'Mikrofon',
+    mic_toggle: 'Växla',
+    mic_mute: 'Bara stänga av',
+    mic_unmute: 'Bara slå på',
+    mic_talk: 'Tala medan knappen hålls ned',
+    colors: 'Färger',
+    color_on: 'på',
+    color_muted: 'av',
+    mic_hint: 'Stänger av mikrofonen i Windows. Ljud av-knappen i Discord eller Teams ändras inte.',
+    capture: 'Bild',
+    area: 'Område',
+    full: 'Hela skärmen',
+    window: 'Aktivt fönster',
+    region: 'Välj område',
+    monitor: 'Skärm',
+    primary: 'Huvudskärm',
+    all: 'Alla skärmar',
+    save_title: 'Spara',
+    save: 'Spara i mapp',
+    copy: 'Kopiera till urklipp',
+    default_folder: 'Mapp (tomt = Bilder\\Screenshots)',
+    region_hint: 'Välj område med Skärmklippverktyget i Windows. Det kopierar alltid till urklipp.',
+    auto: 'Automatiskt (aktiv app)',
+    default_output: 'Standardutgång',
+    default_mic: 'Standardmikrofon',
+    missing: '{name} (inte tillgänglig)',
+    no_media: 'Ingen app spelar media',
+    playing: 'Spelas nu: {name}',
+    paused: 'Pausad: {name}',
+    exists: 'Målet hittades',
+    not_found: 'Målet hittades inte',
+    missing_device: 'Enheten är inte tillgänglig',
+    state_on: 'på',
+    state_muted: 'av',
+    previous: 'Föregående',
+    next: 'Nästa',
+    stop: 'Stopp',
+    playpause: 'Play/Paus',
+  },
+  uk: {
+    key_title: 'Кнопка',
+    player: 'Плеєр',
+    app: 'Застосунок',
+    show_cover: 'Показувати обкладинку',
+    show_title: 'Показувати назву',
+    show_artist: 'Показувати виконавця',
+    display: 'Відображення',
+    output: 'Вихід',
+    device: 'Пристрій',
+    step: 'Крок',
+    press: 'Натискання',
+    volume_up: 'Гучніше',
+    volume_down: 'Тихіше',
+    mute: 'Вимкнути/увімкнути звук',
+    toggle_mute: 'Вимкнути/увімкнути звук',
+    nothing: 'Нічого',
+    hold_hint: 'Утримуйте кнопку, щоб змінювати гучність безперервно.',
+    dial: 'Регулятор',
+    target: 'Ціль',
+    kind: 'Тип',
+    program: 'Програма',
+    file: 'Файл',
+    folder: 'Папка',
+    url: 'Вебсайт',
+    path: 'Шлях',
+    address: 'Адреса',
+    pick: 'Вибрати',
+    process: 'Назва процесу (порожньо = автоматично)',
+    process_hint: 'Потрібно лише, якщо «Працює» не визначається, наприклад Discord.exe.',
+    action: 'Дія',
+    toggle: 'Відкрити, якщо відкрито – закрити',
+    focus: 'Відкрити, якщо відкрито – на передній план',
+    open_only: 'Лише відкрити',
+    close_only: 'Лише закрити',
+    close_hint: 'Програма запитає, якщо є незбережені зміни. Вікна Провідника з кількома вкладками залишаються відкритими.',
+    name: 'Назва (порожньо = автоматично)',
+    show_icon: 'Показувати значок програми',
+    show_status: 'Показувати стан',
+    microphone: 'Мікрофон',
+    mic_toggle: 'Перемкнути',
+    mic_mute: 'Лише вимкнути',
+    mic_unmute: 'Лише увімкнути',
+    mic_talk: 'Говорити, поки натиснуто',
+    colors: 'Кольори',
+    color_on: 'увімк.',
+    color_muted: 'вимк.',
+    mic_hint: 'Вимикає мікрофон у Windows. Кнопка вимкнення в Discord або Teams не змінюється.',
+    capture: 'Знімок',
+    area: 'Область',
+    full: 'Увесь екран',
+    window: 'Активне вікно',
+    region: 'Вибрати ділянку',
+    monitor: 'Екран',
+    primary: 'Основний екран',
+    all: 'Усі екрани',
+    save_title: 'Збереження',
+    save: 'Зберігати в папку',
+    copy: 'Копіювати в буфер обміну',
+    default_folder: 'Папка (порожньо = Зображення\\Screenshots)',
+    region_hint: 'Ділянку вибирають інструментом «Ножиці» у Windows. Він завжди копіює в буфер обміну.',
+    auto: 'Автоматично (активний застосунок)',
+    default_output: 'Стандартний вихід',
+    default_mic: 'Стандартний мікрофон',
+    missing: '{name} (недоступно)',
+    no_media: 'Жоден застосунок не відтворює медіа',
+    playing: 'Зараз грає: {name}',
+    paused: 'Пауза: {name}',
+    exists: 'Ціль знайдено',
+    not_found: 'Ціль не знайдено',
+    missing_device: 'Пристрій недоступний',
+    state_on: 'увімк.',
+    state_muted: 'вимк.',
+    previous: 'Назад',
+    next: 'Далі',
+    stop: 'Стоп',
+    playpause: 'Пуск/Пауза',
+  },
+};
+
+// Felder je Aktion mit Standardwert; die id im HTML ist "<aktion>-<feld>".
+const FIELDS = {
+  media: { key: 'playpause', app: '', showCover: true, showTitle: true, showArtist: true },
+  volume: { device: '', key: 'up', step: 2, press: 'mute' },
+  open: { target: 'program', path: '', process: '', press: 'toggle', name: '', showIcon: true, showStatus: true },
+  microphone: { device: '', press: 'toggle', colorOn: '#32d583', colorMuted: '#f97066' },
+  screenshot: { area: 'full', monitor: '', save: true, folder: '', copy: true },
+};
+// Listen, die das Plugin liefert: Feld und feste Eintraege davor
+const LISTS = {
+  media: ['app', { '': 'auto' }],
+  volume: ['device', { '': 'default_output' }],
+  microphone: ['device', { '': 'default_mic' }],
+  screenshot: ['monitor', { '': 'primary', all: 'all' }],
+};
+
+function pickLang(code) {
+  const base = String(code || '').toLowerCase().replace('-', '_').split('_')[0];
+  return { de: 'de', ko: 'ko', pt: 'pt_BR', sv: 'sv', uk: 'uk' }[base] || 'en';
+}
+let T = I18N.en;
+const $ = id => document.getElementById(id);
+const tr = (k, vars = {}) => (T[k] || k).replace(/\{(\w+)\}/g, (_, n) => vars[n] ?? '');
+
+function applyLang(code) {
+  const l = pickLang(code);
+  T = I18N[l];
+  document.documentElement.lang = l.replace('_', '-');
+  document.querySelectorAll('[data-i18n]').forEach(e => { e.textContent = tr(e.dataset.i18n); });
+}
+
+let ws, ctx, action, kind, settings = {};
+let known = ''; // zuletzt aufgebaute Liste; nur bei Aenderung neu, sonst klappt das Menue zu
+const el = field => $(kind + '-' + field);
+
+function connectElgatoStreamDeckSocket(port, inUUID, registerEvent, info, actionInfo) {
+  ctx = inUUID;
+  let lang = navigator.language;
+  try { lang = JSON.parse(info).application.language || lang; } catch (e) {}
+  const ai = JSON.parse(actionInfo);
+  action = ai.action;
+  kind = action.split('.').pop();
+  settings = { ...FIELDS[kind], ...ai.payload.settings };
+  applyLang(lang);
+  const controller = ai.payload.controller || 'Keypad';
+  document.querySelectorAll('section').forEach(s => {
+    s.hidden = s.dataset.action !== kind || (s.dataset.controller || controller) !== controller;
+  });
+  fillList([]);
+  for (const field in FIELDS[kind]) {
+    const e = el(field);
+    if (e.type === 'checkbox') e.checked = settings[field];
+    else e.value = settings[field];
+    e.addEventListener('change', save);
+  }
+  update();
+  ws = new WebSocket('ws://127.0.0.1:' + port);
+  ws.onopen = () => {
+    ws.send(JSON.stringify({ event: registerEvent, uuid: ctx }));
+    ask('info');
+    setInterval(() => ask('info'), 2000);
+  };
+  ws.onmessage = e => handle(JSON.parse(e.data));
+}
+
+function ask(cmd) {
+  ws.send(JSON.stringify({ event: 'sendToPlugin', action, context: ctx, payload: { ...settings, cmd } }));
+}
+
+function save() {
+  for (const field in FIELDS[kind]) {
+    const e = el(field);
+    settings[field] = e.type === 'checkbox' ? e.checked
+      : typeof FIELDS[kind][field] === 'number' ? +e.value : e.value.trim();
+  }
+  ws.send(JSON.stringify({ event: 'setSettings', context: ctx, payload: settings }));
+  update();
+  ask('info');
+}
+
+// Nur zeigen, was bei der aktuellen Auswahl etwas bewirkt
+function update() {
+  if (kind === 'open') {
+    const t = settings.target;
+    const closable = t === 'program' || t === 'folder';
+    $('path-label').textContent = tr(t === 'url' ? 'address' : 'path');
+    $('open-path').placeholder = { program: 'C:\\Program Files\\App\\App.exe', file: 'D:\\Notes.txt', folder: 'D:\\Projects', url: 'https://github.com' }[t];
+    $('open-pick').hidden = t === 'url';
+    $('open-press').closest('section').hidden = !closable;
+    $('open-showIcon').parentElement.hidden = $('process-field').hidden = t !== 'program';
+  } else if (kind === 'screenshot') {
+    $('monitor-field').hidden = settings.area !== 'full';
+    $('region-hint').hidden = settings.area !== 'region';
+    $('screenshot-copy').parentElement.hidden = settings.area === 'region';
+    $('folder-field').hidden = $('screenshot-pick').hidden = !settings.save;
+  }
+}
+
+function fillList(choices) {
+  if (!LISTS[kind]) return;
+  const [field, fixed] = LISTS[kind];
+  const list = [...Object.entries(fixed).map(([id, k]) => ({ id, name: tr(k) })), ...choices];
+  const current = settings[field];
+  // Gespeichertes Geraet oder App gerade nicht da: Auswahl trotzdem behalten
+  if (!list.some(c => c.id === current)) list.push({ id: current, name: tr(field === 'app' ? 'missing' : 'missing_device', { name: current }) });
+  const key = JSON.stringify(list.map(c => [c.id, c.name]));
+  if (key === known) return;
+  known = key;
+  el(field).replaceChildren(...list.map(c => new Option(c.name, c.id)));
+  el(field).value = current;
+}
+
+function status(text, ok) {
+  const s = $(kind + '-status');
+  s.textContent = text;
+  s.className = 'status' + (ok === undefined ? '' : ok ? ' ok' : ' fail');
+}
+
+function handle(m) {
+  if (m.event !== 'sendToPropertyInspector') return;
+  const p = m.payload;
+  if (p.picked) {
+    el(kind === 'open' ? 'path' : 'folder').value = p.picked;
+    return save();
+  }
+  if (p.choices) fillList(p.choices);
+  if (kind === 'media') {
+    const s = settings.app ? p.choices.find(c => c.id === settings.app) : p.choices[0];
+    if (!s) return status(tr('no_media'));
+    const name = [s.title || s.name, s.artist].filter(Boolean).join(', ');
+    status(tr(s.playing ? 'playing' : 'paused', { name }), s.playing || undefined);
+  } else if (kind === 'volume' || kind === 'microphone') {
+    if (!p.state) return status(tr('missing_device'), false);
+    const parts = [p.state.percent + ' %'];
+    if (p.state.muted) parts.push(tr('state_muted'));
+    else if (kind === 'microphone') parts.push(tr('state_on'));
+    status(parts.join(', '), true);
+  } else if (kind === 'open') {
+    if (!settings.path || settings.target === 'url') return status('');
+    status(tr(p.exists ? 'exists' : 'not_found'), p.exists);
+  } else if (kind === 'screenshot') {
+    $('screenshot-folder').placeholder = p.folder;
+  }
+}
+$('open-pick').addEventListener('click', () => ask('pick'));
+$('screenshot-pick').addEventListener('click', () => ask('pick'));
+applyLang(navigator.language);
+</script>
+</body>
+</html>

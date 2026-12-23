@@ -8,6 +8,7 @@ Sammlung von Plugins für [OpenDeck](https://github.com/nekename/OpenDeck), als 
 | [`steamvolume/`](steamvolume/) | SteamVolume: Drehregler steuert die Lautstärke des laufenden Steam-Spiels |
 | [`blbattery/`](blbattery/) | BLBattery: Akkustand verbundener Bluetooth-Geräte auf einem Button |
 | [`infoscreen/`](infoscreen/) | InfoScreen: Drehregler blättert durch CPU, RAM, GPU, Uhrzeit und Stromverbrauch (Home Assistant) |
+| [`essentials/`](essentials/) | Essentials: Media Player, Lautstärke, Öffnen, Mikrofon und Screenshot (Windows) |
 
 ## Aktuelle Releases
 
@@ -54,6 +55,19 @@ Ein Drehregler blättert durch CPU, RAM, GPU, Uhrzeit und den Stromverbrauch aus
 - **Läuft auf:** Windows und Linux
 
 [![InfoScreen](infoscreen/docs/vorschau.png)](infoscreen/README.md)
+
+### [Essentials](essentials/README.md)
+
+Standardfunktionen als fünf Aktionen in einem Plugin.
+
+- **Media Player:** Play/Pause mit Cover und Titel, Vor, Zurück, Stopp
+- **Lautstärke:** Lauter, Leiser und Stumm als Tasten oder am Drehregler
+- **Öffnen:** Programme, Dateien, Ordner und Webseiten, Programme und Ordner auch schließen
+- **Mikrofon:** stumm schalten, mit Statusfarbe
+- **Screenshot:** Bildschirm, Fenster oder Bereich
+- **Läuft auf:** Windows
+
+[![Essentials](essentials/docs/vorschau.png)](essentials/README.md)
 
 ### [VirtualOpenDeck](virtualopendeck/README.md)
 

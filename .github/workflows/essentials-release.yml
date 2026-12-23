@@ -1,0 +1,113 @@
+name: Essentials Release
+# Monorepo: Das Plugin liegt in essentials/, Tags heißen essentials-vX.Y.Z.
+# Alle Release-Workflows laufen gleich ab (gemeinsame Schritte: .github/scripts/release.sh) und
+# dürfen gleichzeitig gestartet werden.
+# Zwei Wege:
+#  1. Actions -> Essentials Release -> "Run workflow" (Branch main) mit Version (z. B. 0.2.0): hebt die Version an,
+#     testet, baut das ZIP, committet, setzt den Tag essentials-vX.Y.Z und veröffentlicht das GitHub-Release.
+#     Nach einem Fehler einfach noch einmal mit derselben Version starten.
+#  2. Manuell einen Tag pushen (git tag essentials-v0.2.0 && git push origin essentials-v0.2.0): baut und veröffentlicht.
+#     Die Version in den Dateien muss dann schon zum Tag passen.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Neue Version (X.Y.Z)
+        required: true
+      prerelease:
+        description: Als Vorabversion markieren
+        type: boolean
+        default: false
+  push:
+    tags: ['essentials-v*.*.*']
+
+permissions:
+  contents: write
+
+concurrency: release-essentials
+
+env:
+  PLUGIN: essentials
+  NAME: Essentials
+
+defaults:
+  run:
+    shell: bash
+    working-directory: essentials
+
+jobs:
+  # Das Plugin gibt es nur für Windows; die Tests mit Ersatz für Medien und Audio laufen unter Linux.
+  test-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: essentials
+      - run: cargo test --all-targets
+
+  release:
+    needs: [test-linux]
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Version bestimmen
+        id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_VERSION: ${{ inputs.version }}
+        run: ../.github/scripts/release.sh version
+
+      - name: Version setzen (nur manueller Start)
+        if: github.event_name == 'workflow_dispatch'
+        run: python scripts/set_version.py "${{ steps.v.outputs.version }}"
+
+      - name: Tag-Version prüfen (nur Tag-Push)
+        if: github.event_name == 'push'
+        run: |
+          file_v=$(grep -m1 -E '^version' Cargo.toml | sed -E 's/.*"([^"]+)".*/\1/')
+          test "$file_v" = "${{ steps.v.outputs.version }}" || { echo "Tag passt nicht zur Version in den Dateien ($file_v)"; exit 1; }
+
+      - run: python scripts/validate_plugin.py
+
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: essentials
+      - run: cargo test --all-targets
+      - run: cargo build --release
+
+      - name: ZIP bauen
+        run: |
+          zip="Essentials-v${{ steps.v.outputs.version }}.zip"
+          mkdir -p dist
+          cp target/release/essentials.exe com.captaincooklp.essentials.sdPlugin/
+          # eigenes Skript statt Compress-Archive: Pfade mit /
+          python scripts/package_zip.py "dist/$zip"
+          (cd dist && sha256sum "$zip" > "$zip.sha256")
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Essentials-v${{ steps.v.outputs.version }}
+          path: essentials/dist/*
+
+      - name: Commit und Tag (nur manueller Start)
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          VERSION: ${{ steps.v.outputs.version }}
+        run: ../.github/scripts/release.sh commit
+
+      - name: Release veröffentlichen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.v.outputs.version }}
+          PRERELEASE: ${{ inputs.prerelease }}
+        run: ../.github/scripts/release.sh publish dist/*

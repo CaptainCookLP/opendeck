@@ -1,0 +1,24 @@
+{
+  "Name": "Essentials",
+  "Description": "Standard features for Windows: media player, volume, open, microphone and screenshot.",
+  "com.captaincooklp.essentials.media": {
+    "Name": "Media Player",
+    "Tooltip": "Play/pause with cover and title, next, previous or stop."
+  },
+  "com.captaincooklp.essentials.volume": {
+    "Name": "Volume",
+    "Tooltip": "Key: up, down or mute. Dial: rotate changes the volume, press toggles mute."
+  },
+  "com.captaincooklp.essentials.open": {
+    "Name": "Open",
+    "Tooltip": "Opens programs, files, folders and websites. Programs and folders can also be closed."
+  },
+  "com.captaincooklp.essentials.microphone": {
+    "Name": "Microphone",
+    "Tooltip": "Mutes the microphone for all programs and shows the status in color."
+  },
+  "com.captaincooklp.essentials.screenshot": {
+    "Name": "Screenshot",
+    "Tooltip": "Captures the screen, a window or a region."
+  }
+}

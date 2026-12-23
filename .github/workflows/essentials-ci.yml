@@ -1,0 +1,82 @@
+name: Essentials CI
+on:
+  push:
+    branches: [main, main-dev]
+    paths: ['essentials/**', '.github/workflows/essentials-ci.yml']
+  pull_request:
+    branches: [main, main-dev]
+    paths: ['essentials/**', '.github/workflows/essentials-ci.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: ci-essentials-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: essentials
+
+jobs:
+  validate:
+    name: Plugin-Struktur prüfen
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/validate_plugin.py
+
+  lint:
+    name: Format & Clippy (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: essentials
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
+
+  # Unter Linux laufen die Tests gegen einen Ersatz, unter Windows gegen das echte System.
+  test:
+    name: Tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: essentials
+      - name: Unit- und Protokolltests
+        run: cargo test --all-targets
+
+  build:
+    name: Plugin bauen (Windows)
+    needs: [validate, lint, test]
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: essentials
+      - run: cargo build --release
+      - name: Plugin-Paket zusammenstellen
+        shell: pwsh
+        run: |
+          Copy-Item target/release/essentials.exe com.captaincooklp.essentials.sdPlugin/
+          python scripts/package_zip.py Essentials.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Essentials-${{ github.sha }}
+          path: essentials/Essentials.zip
+          retention-days: 14

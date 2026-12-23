@@ -1,0 +1,24 @@
+{
+  "Name": "Essentials",
+  "Description": "Стандартні функції для Windows: медіаплеєр, гучність, відкриття, мікрофон і знімок екрана.",
+  "com.captaincooklp.essentials.media": {
+    "Name": "Медіаплеєр",
+    "Tooltip": "Пуск/пауза з обкладинкою та назвою, далі, назад або стоп."
+  },
+  "com.captaincooklp.essentials.volume": {
+    "Name": "Гучність",
+    "Tooltip": "Кнопка: гучніше, тихіше або без звуку. Регулятор: обертання змінює гучність, натискання вимикає звук."
+  },
+  "com.captaincooklp.essentials.open": {
+    "Name": "Відкрити",
+    "Tooltip": "Відкриває програми, файли, папки та вебсайти. Програми й папки можна також закривати."
+  },
+  "com.captaincooklp.essentials.microphone": {
+    "Name": "Мікрофон",
+    "Tooltip": "Вимикає мікрофон для всіх програм і показує стан кольором."
+  },
+  "com.captaincooklp.essentials.screenshot": {
+    "Name": "Знімок екрана",
+    "Tooltip": "Знімає екран, вікно або ділянку."
+  }
+}

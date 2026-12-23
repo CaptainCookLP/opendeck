@@ -1,0 +1,24 @@
+{
+  "Name": "Essentials",
+  "Description": "Windows 기본 기능: 미디어 플레이어, 볼륨, 열기, 마이크, 스크린샷.",
+  "com.captaincooklp.essentials.media": {
+    "Name": "미디어 플레이어",
+    "Tooltip": "커버와 제목이 있는 재생/일시정지, 다음, 이전 또는 정지."
+  },
+  "com.captaincooklp.essentials.volume": {
+    "Name": "볼륨",
+    "Tooltip": "키: 크게, 작게 또는 음소거. 다이얼: 돌리면 볼륨 변경, 누르면 음소거."
+  },
+  "com.captaincooklp.essentials.open": {
+    "Name": "열기",
+    "Tooltip": "프로그램, 파일, 폴더, 웹사이트를 엽니다. 프로그램과 폴더는 닫을 수도 있습니다."
+  },
+  "com.captaincooklp.essentials.microphone": {
+    "Name": "마이크",
+    "Tooltip": "모든 프로그램에서 마이크를 음소거하고 상태를 색으로 표시합니다."
+  },
+  "com.captaincooklp.essentials.screenshot": {
+    "Name": "스크린샷",
+    "Tooltip": "화면, 창 또는 영역을 캡처합니다."
+  }
+}
