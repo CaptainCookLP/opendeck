@@ -60,7 +60,7 @@ Stellt virtuelle Ajazz-Controller (AKP03, AKP05, AKP153) bereit, die du im Brows
 
 Jedes Plugin hat eigene Workflows unter `.github/workflows/` (`<plugin>-ci.yml`, `<plugin>-release.yml`). Die CI läuft nur, wenn sich im Ordner des Plugins etwas ändert.
 
-Ein Release startest du unter Actions → *&lt;Plugin&gt; Release* → *Run workflow* (Branch `main`) mit der neuen Version. Der Workflow hebt die Version im Plugin-Ordner an, committet, setzt den Tag `<plugin>-vX.Y.Z` und veröffentlicht das GitHub-Release mit dem ZIP nur dieses Plugins. Alternativ einen passenden Tag pushen, z. B. `git tag steamvolume-v0.2.0 && git push origin steamvolume-v0.2.0`.
+Ein Release startest du unter Actions → *&lt;Plugin&gt; Release* → *Run workflow* (Branch `main`) mit der neuen Version. Der Workflow hebt die Version im Plugin-Ordner an, testet, baut das ZIP nur dieses Plugins, committet, setzt den Tag `<plugin>-vX.Y.Z` und veröffentlicht das GitHub-Release mit ZIP und SHA-256. Alle Plugins laufen gleich ab (gemeinsame Schritte in `.github/scripts/release.sh`) und dürfen gleichzeitig gestartet werden. Schlägt ein Lauf fehl, startest du ihn mit derselben Version noch einmal. Alternativ einen passenden Tag pushen, z. B. `git tag steamvolume-v0.2.0 && git push origin steamvolume-v0.2.0`.
 
 ## Änderungen aus den alten Plugin-Branches übernehmen
 

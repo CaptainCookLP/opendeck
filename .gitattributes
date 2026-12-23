@@ -1,0 +1,2 @@
+# Shell-Skripte laufen auch in den Windows-Jobs, mit CRLF bricht die Bash dort ab
+*.sh text eol=lf
