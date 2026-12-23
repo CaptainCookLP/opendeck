@@ -1,24 +1,20 @@
 //! Screenshots: Bildschirm und Fenster ueber GDI, Bereich ueber das Snipping Tool von Windows.
 
-use super::{com, take_string};
+use super::{com, launch, take_string};
 use crate::platform::{Choice, Shot, ShotError, ShotOk};
 use crate::settings::Area;
 use image::RgbaImage;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
-use windows::core::{w, BOOL, PCWSTR};
+use windows::core::{h, BOOL};
 use windows::Win32::Foundation::{LPARAM, RECT};
 use windows::Win32::Graphics::Dwm::{DwmGetWindowAttribute, DWMWA_EXTENDED_FRAME_BOUNDS};
 use windows::Win32::Graphics::Gdi::*;
 use windows::Win32::System::Com::COINIT_APARTMENTTHREADED;
 use windows::Win32::System::DataExchange::GetClipboardSequenceNumber;
 use windows::Win32::System::SystemInformation::GetLocalTime;
-use windows::Win32::UI::Shell::{
-    FOLDERID_Pictures, SHGetKnownFolderPath, ShellExecuteW, KF_FLAG_DEFAULT,
-};
-use windows::Win32::UI::WindowsAndMessaging::{
-    GetForegroundWindow, MONITORINFOF_PRIMARY, SW_SHOWNORMAL,
-};
+use windows::Win32::UI::Shell::{FOLDERID_Pictures, SHGetKnownFolderPath, KF_FLAG_DEFAULT};
+use windows::Win32::UI::WindowsAndMessaging::{GetForegroundWindow, MONITORINFOF_PRIMARY};
 
 /// So lange darf die Auswahl im Snipping Tool dauern.
 const REGION_TIME: Duration = Duration::from_secs(60);
@@ -219,17 +215,7 @@ fn copy(img: RgbaImage) -> Result<(), ShotError> {
 /// `None` = abgebrochen.
 fn region(folder: Option<&Path>) -> Option<Result<ShotOk, ShotError>> {
     let before = unsafe { GetClipboardSequenceNumber() };
-    let started = unsafe {
-        ShellExecuteW(
-            None,
-            w!("open"),
-            w!("ms-screenclip:"),
-            PCWSTR::null(),
-            PCWSTR::null(),
-            SW_SHOWNORMAL,
-        )
-    };
-    if started.0 as usize <= 32 {
+    if !launch(h!("ms-screenclip:"), None) {
         return Some(Err(ShotError::Failed));
     }
     let end = Instant::now() + REGION_TIME;

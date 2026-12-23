@@ -1,6 +1,6 @@
 //! Programme, Dateien, Ordner und Webseiten oeffnen; Programme und Ordner auch schliessen.
 
-use super::{com, window};
+use super::{com, launch, window};
 use crate::cover;
 use crate::platform::OpenInfo;
 use crate::settings::{Kind, Target};
@@ -15,7 +15,6 @@ use windows::Win32::System::Diagnostics::ToolHelp::*;
 use windows::Win32::System::Threading::*;
 use windows::Win32::System::Variant::VARIANT;
 use windows::Win32::UI::Shell::*;
-use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
 
 /// Eintrag aus "shell:AppsFolder" (Store-Apps); die Datei dahinter ist nicht direkt erreichbar.
 fn is_shell(path: &str) -> bool {
@@ -80,6 +79,13 @@ struct Program {
     path: Option<String>,
 }
 
+/// Einheitliche Schreibweise zum Vergleichen: Kurznamen (RUNNER~1) und Verknuepfungen im
+/// Dateisystem aufgeloest, Kleinbuchstaben.
+fn real_path(path: &Path) -> String {
+    let full = std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
+    full.to_string_lossy().to_lowercase()
+}
+
 fn file_name(path: &Path) -> String {
     let name = path.file_name().unwrap_or_default();
     name.to_string_lossy().to_lowercase()
@@ -130,10 +136,10 @@ fn program(t: &Target) -> Option<Program> {
         path = target;
     }
     let exe = file_name(&path);
-    let full = path.to_string_lossy().to_lowercase();
+    let full = real_path(&path);
     // In Windows 11 startet Notepad & Co. aus dem Windows-Ordner nur noch die Store-App.
     let windows = std::env::var("SystemRoot").unwrap_or_default();
-    if full.starts_with(&windows.to_lowercase()) {
+    if full.starts_with(&real_path(Path::new(&windows))) {
         return Some(by_name(if exe == "calc.exe" {
             "calculatorapp.exe".into()
         } else {
@@ -154,7 +160,8 @@ fn process_path(pid: u32) -> Option<String> {
         let r = QueryFullProcessImageNameW(h, PROCESS_NAME_WIN32, PWSTR(buf.as_mut_ptr()), &mut n);
         let _ = CloseHandle(h);
         r.ok()?;
-        Some(String::from_utf16_lossy(&buf[..n as usize]).to_lowercase())
+        let path = String::from_utf16_lossy(&buf[..n as usize]);
+        Some(real_path(Path::new(&path)))
     }
 }
 
@@ -189,11 +196,6 @@ fn pids(p: &Program) -> Vec<u32> {
     out
 }
 
-fn normalize(path: &str) -> String {
-    let p = path.trim_end_matches(['\\', '/']);
-    p.replace('/', "\\").to_lowercase()
-}
-
 fn url_to_path(url: &BSTR) -> Option<String> {
     let mut buf = [0u16; 1024];
     let mut n = buf.len() as u32;
@@ -224,7 +226,7 @@ fn explorer() -> Result<Vec<(HWND, String)>> {
             if let (Ok(hwnd), Ok(url)) = (browser.HWND(), browser.LocationURL()) {
                 // "Dieser PC" und andere Ansichten ohne Pfad zaehlen als Tab mit
                 let path = url_to_path(&url).unwrap_or_default();
-                out.push((HWND(hwnd.0 as _), normalize(&path)));
+                out.push((HWND(hwnd.0 as _), real_path(Path::new(&path))));
             }
         }
     }
@@ -273,7 +275,7 @@ impl Client {
                 let Some(path) = resolve(&t.path) else {
                     return Vec::new();
                 };
-                let path = normalize(&path.to_string_lossy());
+                let path = real_path(&path);
                 let all = explorer().unwrap_or_default();
                 let found = all.iter().filter(|(_, p)| *p == path).map(|(h, _)| *h);
                 found.collect()
@@ -300,17 +302,7 @@ impl Client {
                 (p.to_string_lossy().into_owned(), dir.map(HSTRING::from))
             }
         };
-        let result = unsafe {
-            ShellExecuteW(
-                None,
-                w!("open"),
-                &HSTRING::from(path),
-                PCWSTR::null(),
-                dir.as_ref().map_or(PCWSTR::null(), |d| PCWSTR(d.as_ptr())),
-                SW_SHOWNORMAL,
-            )
-        };
-        result.0 as usize > 32
+        launch(&HSTRING::from(path), dir.as_ref())
     }
 
     pub fn focus(&mut self, t: &Target) -> bool {
@@ -402,6 +394,28 @@ mod tests {
         assert!(exists(&target(Kind::Folder, "%SystemRoot%")));
         assert!(!exists(&target(Kind::Program, "%SystemRoot%")));
         assert!(!exists(&target(Kind::File, r"C:\gibt\es\nicht.txt")));
+    }
+
+    #[test]
+    fn folder_opens_and_closes() {
+        let name = format!("essentials ordner {}", std::process::id());
+        let dir = std::env::temp_dir().join(name);
+        std::fs::create_dir_all(&dir).unwrap();
+        let t = target(Kind::Folder, &dir.to_string_lossy());
+        let mut c = Client::new();
+        let wait_for = |c: &mut Client, open: bool| {
+            let start = std::time::Instant::now();
+            while c.is_open(&t) != open {
+                let seen = explorer();
+                assert!(start.elapsed().as_secs() < 30, "offen={open}: {seen:?}");
+                std::thread::sleep(std::time::Duration::from_millis(200));
+            }
+        };
+        assert!(c.open(&t));
+        wait_for(&mut c, true);
+        assert!(c.close(&t));
+        wait_for(&mut c, false);
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

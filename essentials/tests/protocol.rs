@@ -45,9 +45,15 @@ impl Plugin {
     }
 
     fn recv(&mut self) -> Value {
+        self.next("Nachricht")
+    }
+
+    fn next(&mut self, wanted: &str) -> Value {
         loop {
-            if let Message::Text(t) = self.ws.read().unwrap() {
-                return serde_json::from_str(t.as_str()).unwrap();
+            match self.ws.read() {
+                Ok(Message::Text(t)) => return serde_json::from_str(t.as_str()).unwrap(),
+                Ok(_) => {}
+                Err(e) => panic!("warte auf {wanted}: {e}"),
             }
         }
     }
@@ -75,7 +81,7 @@ impl Plugin {
     fn image(&mut self, text: &str) -> String {
         let start = Instant::now();
         loop {
-            let m = self.recv();
+            let m = self.next(text);
             if m["event"] == "setImage" {
                 let uri = m["payload"]["image"].as_str().unwrap();
                 let b64 = uri.strip_prefix("data:image/svg+xml;base64,").unwrap();
@@ -94,7 +100,7 @@ impl Plugin {
     fn event(&mut self, name: &str) -> Value {
         let start = Instant::now();
         loop {
-            let m = self.recv();
+            let m = self.next(name);
             if m["event"] == name {
                 return m;
             }
@@ -277,11 +283,11 @@ mod real {
         let exe = d.join("EssentialsTest.exe");
         let system = std::env::var("SystemRoot").unwrap();
         std::fs::copy(format!(r"{system}\System32\charmap.exe"), &exe).unwrap();
-        let mut p = Plugin::start();
-        p.appear("open", "Keypad", json!({"path": exe}));
-        assert!(p.image("Geschlossen").contains("data:image/png"));
-        // Mehrmals, weil Fenster unterschiedlich schnell erscheinen
+        // Mehrmals, weil Programme und Fenster unterschiedlich schnell erscheinen
         for round in 1..=3 {
+            let mut p = Plugin::start();
+            p.appear("open", "Keypad", json!({"path": exe}));
+            assert!(p.image("Geschlossen").contains("data:image/png"));
             p.press("open");
             p.image("Läuft");
             let start = Instant::now();
