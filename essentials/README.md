@@ -1,59 +1,59 @@
 # Essentials
 
-OpenDeck-Plugin mit Standardfunktionen für **Windows** (ab Windows 10, Version 1809): fünf Aktionen in der Kategorie **Essentials**.
+OpenDeck plugin with standard features for **Windows** (Windows 10 version 1809 or later): five actions in the **Essentials** category.
 
-![Essentials: Tasten, Drehregler-Display und Einstellungen](docs/vorschau.png)
+![Essentials: keys, dial display and settings](docs/vorschau.png)
 
-## Aktionen
+## Actions
 
 ### Media Player
-Eine Taste für Play/Pause (mit Cover, Titel und Interpret), Vor, Zurück oder Stopp. Gesteuert wird die App, die Windows gerade als aktiv meldet, oder eine fest gewählte. Was die App nicht anbietet, bleibt grau. Die Angaben kommen aus der Mediensteuerung von Windows, das Plugin braucht also keinen Zugang zu Spotify & Co.
+A key for play/pause (with cover, title and artist), next, previous or stop. It controls the app that Windows currently reports as active, or one you choose. Anything the app doesn't offer stays grayed out. The information comes from the Windows media controls, so the plugin doesn't need access to Spotify and the like.
 
-### Lautstärke
-- **Taste:** Lauter, Leiser oder Stumm. Gedrückt halten ändert die Lautstärke fortlaufend.
-- **Drehregler:** Drehen ändert die Lautstärke um 1, 2, 5 oder 10 % pro Raster, Drücken schaltet stumm (abschaltbar).
-- Lauter stellen hebt Stumm auf. Geregelt wird die Standardausgabe oder ein gewähltes Gerät.
+### Volume
+- **Key:** Up, down or mute. Holding the key keeps changing the volume.
+- **Dial:** Rotating changes the volume by 1, 2, 5 or 10% per notch, pressing toggles mute (can be turned off).
+- Turning the volume up unmutes. The action controls the default output or a device you choose.
 
-### Öffnen
-Öffnet Programme, Dateien, Ordner und Webseiten. Bei Programmen zeigt die Taste das Symbol und ob es läuft.
+### Open
+Opens programs, files, folders and websites. For programs, the key shows the icon and whether the program is running.
 
-- **Drücken** bei Programmen und Ordnern: öffnen und wieder schließen, nach vorn holen, nur öffnen oder nur schließen. Dateien und Webseiten werden nur geöffnet, weil sich einzelne Dateien und Browser-Tabs nicht zuverlässig schließen lassen.
-- **Schließen** entspricht dem X am Fenster: Bei ungespeicherten Änderungen fragt das Programm nach. Läuft es ohne Fenster im Infobereich weiter, öffnet der nächste Druck es wieder.
-- Explorer-Fenster mit mehreren Tabs bleiben offen und kommen nach vorn, damit die anderen Ordner nicht mit zugehen.
-- **Programme** gehen als EXE, Verknüpfung, Name (`notepad.exe`) oder Pfad mit Variablen (`%APPDATA%\…`). Store-Apps gehen über `shell:AppsFolder\<App-ID>`.
-- **Prozessname:** nur nötig, wenn „Läuft“ nicht erkannt wird, weil ein Programm über einen anderen Prozess startet, sowie bei Store-Apps.
+- **Pressing the key** for programs and folders: open and close again, bring to front, open only or close only. Files and websites are only opened, because individual files and browser tabs can't be closed reliably.
+- **Closing** works like the X on the window: if there are unsaved changes, the program asks. If it keeps running in the notification area without a window, the next press opens it again.
+- Explorer windows with several tabs stay open and come to the front, so that the other folders aren't closed as well.
+- **Programs** can be given as an EXE, a shortcut, a name (`notepad.exe`) or a path with variables (`%APPDATA%\…`). Store apps work through `shell:AppsFolder\<App-ID>`.
+- **Process name:** only needed if “Running” isn't detected because a program starts through a different process, and for Store apps.
 
-### Mikrofon
-Schaltet das Mikrofon in Windows stumm, also für alle Programme, und zeigt den Status in einstellbaren Farben. Beim Standardmikrofon wird auch das Standardgerät für Kommunikation umgeschaltet. Der Stumm-Knopf in Discord oder Teams ändert sich dabei nicht. Möglich sind Umschalten, nur stumm, nur einschalten und „Sprechen, solange gedrückt“.
+### Microphone
+Mutes the microphone in Windows, so for all programs, and shows the status in colors you can choose. For the default microphone, the default communications device is switched as well. The mute button in Discord or Teams doesn't change with it. Available modes are toggle, mute only, unmute only and “Talk while pressed”.
 
 ### Screenshot
-- **Ganzer Bildschirm** (Hauptbildschirm, ein bestimmter oder alle) und **aktives Fenster**: als PNG im gewählten Ordner, in der Zwischenablage oder beides. Standardordner ist `Bilder\Screenshots`.
-- **Bereich:** startet das Snipping Tool von Windows. Es kopiert immer in die Zwischenablage; das Plugin speichert das Bild zusätzlich im Ordner. Je nach Einstellung legt Windows 11 selbst noch eine Kopie ab.
-- Mit HDR können Farben im Screenshot blasser aussehen.
+- **Full screen** (main display, a specific one or all) and **active window**: saved as a PNG in the chosen folder, copied to the clipboard, or both. The default folder is `Pictures\Screenshots`.
+- **Region:** starts the Windows Snipping Tool. It always copies to the clipboard, and the plugin additionally saves the image in the folder. Depending on its settings, Windows 11 also stores a copy of its own.
+- With HDR, colors in the screenshot may look paler.
 
-## Sprachen
-Wie OpenDeck selbst: Englisch, Deutsch, Koreanisch, Portugiesisch (Brasilien), Schwedisch, Ukrainisch (Fallback: Englisch).
+## Languages
+The same as OpenDeck itself: English, German, Korean, Portuguese (Brazil), Swedish, Ukrainian (fallback: English).
 
 ## Installation
-Der Drehregler nutzt ein eigenes Display-Layout und braucht dafür OpenDeck ab 2.14 (Geräte aus Geräte-Plugins, z. B. Ajazz), für das Stream Deck + ab 2.13.
+The dial uses its own display layout and therefore needs OpenDeck 2.14 or later (devices from device plugins, e.g. Ajazz), or 2.13 or later for the Stream Deck +.
 
-1. `Essentials-vX.Y.Z.zip` aus den [Releases](https://github.com/CaptainCookLP/opendeck/releases?q=essentials) herunterladen (Test-Builds: Actions → *Essentials CI* → Artefakte).
-2. OpenDeck → Plugins → *Aus Datei installieren*.
-3. Eine Aktion aus der Kategorie **Essentials** auf eine Taste legen, **Lautstärke** auch auf einen Drehregler.
+1. Download `Essentials-vX.Y.Z.zip` from the [releases](https://github.com/CaptainCookLP/opendeck/releases?q=essentials) (test builds: Actions → *Essentials CI* → Artifacts).
+2. OpenDeck → Plugins → *Install from file*.
+3. Drag an action from the **Essentials** category onto a key. **Volume** also works on a dial.
 
-## Bauen
-```
+## Building
+```bash
 cargo test
 cargo build --release   # essentials.exe
 ```
-Ordner `com.captaincooklp.essentials.sdPlugin` + `essentials.exe` ergibt das Plugin. Unter Linux baut und testet das Projekt mit einem Ersatz für Windows (`src/platform/fake.rs`).
+The folder `com.captaincooklp.essentials.sdPlugin` plus `essentials.exe` makes up the plugin. On Linux, the project builds and runs its tests with a stand-in for Windows (`src/platform/fake.rs`).
 
 ## Status
-Alpha, unter Windows mit OpenDeck getestet. Die CI prüft unter Windows eine echte Mediensitzung, Screenshots sowie das Öffnen und Schließen eines Programms. Lautstärke und Mikrofon kann sie nicht prüfen, weil dort Audiogeräte fehlen.
+Alpha, tested on Windows with OpenDeck. On Windows, the CI checks a real media session, screenshots, and opening and closing a program. It can't check volume and microphone because there are no audio devices there.
 
-## CI & Releases
-- **CI** (`essentials-ci.yml`): Plugin-Struktur, `cargo fmt`/`clippy`, Tests unter Linux und Windows, Windows-Build als ZIP-Artefakt.
-- **Release** (`essentials-release.yml`): Actions → *Essentials Release* → *Run workflow* auf `main` mit Version, oder einen passenden Tag `essentials-vX.Y.Z` pushen.
-- Lokal prüfen (im Ordner `essentials/`): `python3 scripts/validate_plugin.py && cargo test`.
+## CI & releases
+- **CI** (`essentials-ci.yml`): plugin structure, `cargo fmt`/`clippy`, tests on Linux and Windows, Windows build as a ZIP artifact.
+- **Release** (`essentials-release.yml`): Actions → *Essentials Release* → *Run workflow* on `main` with a version, or push a matching tag `essentials-vX.Y.Z`.
+- Check locally (in the `essentials/` folder): `python3 scripts/validate_plugin.py && cargo test`.
 
-Der Eintrag für den OpenAction-Katalog liegt in `docs/openaction-catalogue-entry.json`.
+The entry for the OpenAction catalogue is in `docs/openaction-catalogue-entry.json`.

@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Schreibt die Tabelle "Aktuelle Releases" in der README im Wurzelordner neu und trägt
-Versionen und Downloads auf der Website (index.html) ein.
+"""Schreibt die Tabelle "Latest releases" in der README im Wurzelordner neu und trägt
+Versionen und Downloads auf der Website (index.html und de/index.html) ein.
 
 Aufruf: readme_releases.py RELEASES.json
 RELEASES.json ist die Ausgabe von: gh api --paginate --slurp "repos/OWNER/REPO/releases?per_page=100"
 
 Welche Plugins es gibt, steht in .github/workflows/*-release.yml (PLUGIN und NAME unter env).
 Neue Plugins erscheinen in der README dadurch von selbst. Auf der Website brauchen sie einen eigenen
-Abschnitt mit den Markierungen <!-- release:PLUGIN --><!-- /release --> und <!-- version:PLUGIN --><!-- /version -->.
+Abschnitt je Sprache mit den Markierungen <!-- release:PLUGIN --><!-- /release --> und <!-- version:PLUGIN --><!-- /version -->.
 """
 import html
 import json
@@ -39,41 +39,59 @@ def latest(releases, plugin):
 
 
 def details(entry):
-    """Versionsnummer, Datum und ZIP eines Eintrags aus latest()."""
+    """Versionsnummer, Datum (JJJJ-MM-TT) und ZIP eines Eintrags aus latest()."""
     stable, version, release = entry
-    year, month, day = release["published_at"][:10].split("-")
     archive = next((a for a in release["assets"] if a["name"].endswith(".zip")), None)
     label = "v" + ".".join(map(str, version))
-    return label, "" if stable else " (Vorabversion)", f"{day}.{month}.{year}", archive
+    return label, "" if stable else " (pre-release)", release["published_at"][:10], archive
 
 
 def row(releases, plugin, name):
-    all_versions = f"[alle]({REPO_URL}/releases?q={plugin})"
+    all_versions = f"[all]({REPO_URL}/releases?q={plugin})"
     entry = latest(releases, plugin)
     if entry is None:
-        return f"| [{name}]({plugin}/) | noch kein Release | | | |"
+        return f"| [{name}]({plugin}/) | no release yet | | | |"
     version, suffix, date, archive = details(entry)
     label = f"[{version}]({entry[2]['html_url']}){suffix}"
     download = f"[{archive['name']}]({archive['browser_download_url']})" if archive else ""
     return f"| [{name}]({plugin}/) | {label} | {date} | {download} | {all_versions} |"
 
 
-def website(text, releases, plugin, name):
-    """Füllt die Markierungen eines Plugins in der index.html."""
-    docs = f'<a href="{REPO_URL}/blob/main/{plugin}/README.md">Alle Details</a>'
+# Texte der Website je Sprache. Die READMEs der Plugins gibt es nur auf Englisch.
+SITE = {
+    "index.html": {
+        "docs": "Full docs", "none": "The download will follow with the first release.", "soon": "Coming soon",
+        "download": "Download {name}", "released": "{version}{suffix}, {date}", "prerelease": " (pre-release)",
+    },
+    "de/index.html": {
+        "docs": "Alle Details (Englisch)", "none": "Der Download folgt mit dem ersten Release.", "soon": "Folgt",
+        "download": "{name} herunterladen", "released": "{version}{suffix} vom {date}", "prerelease": " (Vorabversion)",
+    },
+}
+
+
+def website(page, text, releases, plugin, name):
+    """Füllt die Markierungen eines Plugins auf einer Seite der Website."""
+    words = SITE[page]
+    docs = f'<a href="{REPO_URL}/blob/main/{plugin}/README.md">{words["docs"]}</a>'
     entry = latest(releases, plugin)
     if entry is None:
-        button, link = "<span>Der Download folgt mit dem ersten Release.</span>", "Folgt"
+        button, link = f"<span>{words['none']}</span>", words["soon"]
     else:
         version, suffix, date, archive = details(entry)
+        if suffix:
+            suffix = words["prerelease"]
+        if page == "de/index.html":
+            date = ".".join(reversed(date.split("-")))
         url = html.escape(archive["browser_download_url"] if archive else entry[2]["html_url"])
-        button = f'<a class="btn" href="{url}">{name} herunterladen</a><span>{version}{suffix} vom {date}</span>'
+        button = f'<a class="btn" href="{url}">{words["download"].format(name=name)}</a>'
+        button += f'<span>{words["released"].format(version=version, suffix=suffix, date=date)}</span>'
         link = f'<a href="{url}">{version}</a>{suffix}'
     for kind, content in (("release", f'<div class="get">{button}{docs}</div>'), ("version", link)):
         pattern = rf"(<!-- {kind}:{re.escape(plugin)} -->).*?(<!-- /{kind} -->)"
         text, count = re.subn(pattern, lambda m: m[1] + content + m[2], text, flags=re.S)
         if count != 1:
-            print(f"::warning::index.html: Markierung {kind}:{plugin} kommt {count}-mal vor statt einmal")
+            print(f"::warning::{page}: Markierung {kind}:{plugin} kommt {count}-mal vor statt einmal")
     return text
 
 
@@ -81,7 +99,7 @@ def main():
     pages = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
     releases = [release for page in pages for release in page]
     table = [
-        "| Plugin | Neueste Version | Datum | Download | Versionen |",
+        "| Plugin | Latest version | Date | Download | Versions |",
         "|---|---|---|---|---|",
         *(row(releases, plugin, name) for plugin, name in plugins()),
     ]
@@ -93,11 +111,12 @@ def main():
     after = rest.split(END)[1]
     readme.write_text(before + "\n".join([START, *table, END]) + after, encoding="utf-8", newline="\n")
 
-    site = ROOT / "index.html"
-    text = site.read_text(encoding="utf-8")
-    for plugin, name in plugins():
-        text = website(text, releases, plugin, name)
-    site.write_text(text, encoding="utf-8", newline="\n")
+    for page in SITE:
+        site = ROOT / page
+        text = site.read_text(encoding="utf-8")
+        for plugin, name in plugins():
+            text = website(page, text, releases, plugin, name)
+        site.write_text(text, encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

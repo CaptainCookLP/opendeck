@@ -1,5 +1,5 @@
 name: README Releases
-# Trägt die neueste Version jedes Plugins in die README im Wurzelordner und auf der Website (index.html) ein
+# Trägt die neueste Version jedes Plugins in die README im Wurzelordner und auf der Website (index.html, de/index.html) ein
 # (Branch main). Der Push löst auch die Veröffentlichung über GitHub Pages aus.
 #
 # Releases, die ein Workflow mit dem GITHUB_TOKEN veröffentlicht, lösen kein "release"-Ereignis aus.
@@ -14,7 +14,7 @@ on:
     types: [published, edited, deleted, unpublished]
   push:
     branches: [main]
-    paths: [README.md, index.html, .github/workflows/readme-releases.yml, .github/scripts/readme_releases.py]
+    paths: [README.md, index.html, de/index.html, .github/workflows/readme-releases.yml, .github/scripts/readme_releases.py]
   workflow_dispatch:
 
 permissions:

@@ -1,100 +1,100 @@
-# OpenDeck-Plugins
+# OpenDeck Plugins
 
-Fünf Plugins für [OpenDeck](https://github.com/nekename/OpenDeck), die freie Software für Stream Controller: Spiellautstärke am Drehregler, Akkustand auf der Taste, Systemwerte auf dem Display und mehr. Jedes Plugin lässt sich einzeln installieren.
+Five plugins for [OpenDeck](https://github.com/nekename/OpenDeck), the free software for stream controllers: game volume on a dial, battery levels on a key, system stats on the display and more. Each plugin can be installed on its own.
 
-| Plugin | Was es macht | Läuft auf | Außerdem nötig |
+| Plugin | What it does | Runs on | Also needed |
 |---|---|---|---|
-| [SteamVolume](#steamvolume) | Lautstärke des laufenden Steam-Spiels am Drehregler | Windows, Linux | Linux: `pactl` |
-| [BLBattery](#blbattery) | Akkustand verbundener Bluetooth-Geräte auf einer Taste | Windows, Linux | nichts |
-| [InfoScreen](#infoscreen) | CPU, RAM, GPU, Uhrzeit und Stromverbrauch am Drehregler | Windows, Linux | Home Assistant, nur für den Stromverbrauch |
-| [Essentials](#essentials) | Media Player, Lautstärke, Öffnen, Mikrofon und Screenshot | Windows | nichts |
-| [VirtualOpenDeck](#virtualopendeck) | Virtuelle Ajazz-Controller im Browser, ganz ohne Hardware | Windows, Linux, macOS | Node.js ab Version 20 |
+| [SteamVolume](#steamvolume) | Volume of the running Steam game on a dial | Windows, Linux | Linux: `pactl` |
+| [BLBattery](#blbattery) | Battery level of connected Bluetooth devices on a key | Windows, Linux | Nothing |
+| [InfoScreen](#infoscreen) | CPU, RAM, GPU, time and power draw on a dial | Windows, Linux | Home Assistant, only for power draw |
+| [Essentials](#essentials) | Media player, volume, open, microphone and screenshot | Windows | Nothing |
+| [VirtualOpenDeck](#virtualopendeck) | Virtual Ajazz controllers in the browser, no hardware required | Windows, Linux, macOS | Node.js 20 or later |
 
-**Stand:** Alpha. Essentials ist unter Windows mit OpenDeck getestet. SteamVolume, BLBattery und InfoScreen wurden bisher nur mit einem nachgebauten OpenDeck geprüft, noch nicht mit echten Geräten.
+**Status:** alpha. Essentials has been tested on Windows with OpenDeck. SteamVolume, BLBattery and InfoScreen have so far only been checked against a simulated OpenDeck, not with real devices.
 
 ## Installation
 
-Du brauchst [OpenDeck](https://github.com/nekename/OpenDeck/releases/latest) ab Version 2.14.
+You need [OpenDeck](https://github.com/nekename/OpenDeck/releases/latest) 2.14 or later.
 
-1. ZIP-Datei des Plugins aus der Tabelle [Aktuelle Releases](#aktuelle-releases) herunterladen. Entpacken ist nicht nötig.
-2. In OpenDeck auf **Plugins** → **Aus Datei installieren** klicken und die ZIP-Datei auswählen.
-3. Die Aktion des Plugins auf eine Taste oder einen Drehregler ziehen und anklicken, um sie einzustellen.
+1. Download the plugin's ZIP file from the [Latest releases](#latest-releases) table. You don't need to unpack it.
+2. In OpenDeck, click **Plugins** → **Install from file** and select the ZIP file.
+3. Drag the plugin's action onto a key or dial, then click it to open its settings.
 
-Bei VirtualOpenDeck fügst du statt Schritt 3 zuerst unter <http://127.0.0.1:8765/> ein Gerät hinzu.
+For VirtualOpenDeck, instead of step 3, first add a device at <http://127.0.0.1:8765/>.
 
-Die ausführliche Anleitung mit Einrichtung, Aktualisieren und Hilfe bei Problemen steht auf der [Website](https://captaincooklp.github.io/opendeck/).
+The full guide, including setup, updating and troubleshooting, is on the [website](https://captaincooklp.github.io/opendeck/).
 
-## Aktuelle Releases
+## Latest releases
 
 <!-- releases:start -->
-| Plugin | Neueste Version | Datum | Download | Versionen |
+| Plugin | Latest version | Date | Download | Versions |
 |---|---|---|---|---|
-| [BLBattery](blbattery/) | [v0.2.0](https://github.com/CaptainCookLP/opendeck/releases/tag/blbattery-v0.2.0) | 23.12.2026 | [BLBattery-v0.2.0.zip](https://github.com/CaptainCookLP/opendeck/releases/download/blbattery-v0.2.0/BLBattery-v0.2.0.zip) | [alle](https://github.com/CaptainCookLP/opendeck/releases?q=blbattery) |
-| [Essentials](essentials/) | [v0.2.0](https://github.com/CaptainCookLP/opendeck/releases/tag/essentials-v0.2.0) | 23.12.2026 | [Essentials-v0.2.0.zip](https://github.com/CaptainCookLP/opendeck/releases/download/essentials-v0.2.0/Essentials-v0.2.0.zip) | [alle](https://github.com/CaptainCookLP/opendeck/releases?q=essentials) |
-| [InfoScreen](infoscreen/) | [v0.2.0](https://github.com/CaptainCookLP/opendeck/releases/tag/infoscreen-v0.2.0) | 23.12.2026 | [InfoScreen-v0.2.0.zip](https://github.com/CaptainCookLP/opendeck/releases/download/infoscreen-v0.2.0/InfoScreen-v0.2.0.zip) | [alle](https://github.com/CaptainCookLP/opendeck/releases?q=infoscreen) |
-| [SteamVolume](steamvolume/) | [v0.2.0](https://github.com/CaptainCookLP/opendeck/releases/tag/steamvolume-v0.2.0) | 23.12.2026 | [SteamVolume-v0.2.0.zip](https://github.com/CaptainCookLP/opendeck/releases/download/steamvolume-v0.2.0/SteamVolume-v0.2.0.zip) | [alle](https://github.com/CaptainCookLP/opendeck/releases?q=steamvolume) |
-| [VirtualOpenDeck](virtualopendeck/) | [v0.2.0](https://github.com/CaptainCookLP/opendeck/releases/tag/virtualopendeck-v0.2.0) | 23.12.2026 | [dev.virtualopendeck-0.2.0.zip](https://github.com/CaptainCookLP/opendeck/releases/download/virtualopendeck-v0.2.0/dev.virtualopendeck-0.2.0.zip) | [alle](https://github.com/CaptainCookLP/opendeck/releases?q=virtualopendeck) |
+| [BLBattery](blbattery/) | [v0.2.0](https://github.com/CaptainCookLP/opendeck/releases/tag/blbattery-v0.2.0) | 2026-12-23 | [BLBattery-v0.2.0.zip](https://github.com/CaptainCookLP/opendeck/releases/download/blbattery-v0.2.0/BLBattery-v0.2.0.zip) | [all](https://github.com/CaptainCookLP/opendeck/releases?q=blbattery) |
+| [Essentials](essentials/) | [v0.2.0](https://github.com/CaptainCookLP/opendeck/releases/tag/essentials-v0.2.0) | 2026-12-23 | [Essentials-v0.2.0.zip](https://github.com/CaptainCookLP/opendeck/releases/download/essentials-v0.2.0/Essentials-v0.2.0.zip) | [all](https://github.com/CaptainCookLP/opendeck/releases?q=essentials) |
+| [InfoScreen](infoscreen/) | [v0.2.0](https://github.com/CaptainCookLP/opendeck/releases/tag/infoscreen-v0.2.0) | 2026-12-23 | [InfoScreen-v0.2.0.zip](https://github.com/CaptainCookLP/opendeck/releases/download/infoscreen-v0.2.0/InfoScreen-v0.2.0.zip) | [all](https://github.com/CaptainCookLP/opendeck/releases?q=infoscreen) |
+| [SteamVolume](steamvolume/) | [v0.2.0](https://github.com/CaptainCookLP/opendeck/releases/tag/steamvolume-v0.2.0) | 2026-12-23 | [SteamVolume-v0.2.0.zip](https://github.com/CaptainCookLP/opendeck/releases/download/steamvolume-v0.2.0/SteamVolume-v0.2.0.zip) | [all](https://github.com/CaptainCookLP/opendeck/releases?q=steamvolume) |
+| [VirtualOpenDeck](virtualopendeck/) | [v0.2.0](https://github.com/CaptainCookLP/opendeck/releases/tag/virtualopendeck-v0.2.0) | 2026-12-23 | [dev.virtualopendeck-0.2.0.zip](https://github.com/CaptainCookLP/opendeck/releases/download/virtualopendeck-v0.2.0/dev.virtualopendeck-0.2.0.zip) | [all](https://github.com/CaptainCookLP/opendeck/releases?q=virtualopendeck) |
 <!-- releases:end -->
 
-Die Tabelle wird nach jedem Release automatisch aktualisiert, bitte nicht von Hand ändern.
+This table is updated automatically after every release, please don't edit it by hand.
 
-## Die Plugins
+## The plugins
 
-Ein Klick auf ein Bild öffnet die ausführliche Doku. Die Bilder sind Vorschauen, auf dem Gerät können Schrift und Abstände leicht abweichen.
+Click an image to open the full documentation. The images are previews showing the German interface. Fonts and spacing may differ slightly on your device.
 
 ### SteamVolume
 
-Ein Drehregler steuert die Lautstärke des Steam-Spiels, das gerade läuft. Das Spiel wird automatisch erkannt.
+A dial controls the volume of the Steam game that is currently running. The game is detected automatically.
 
-- **Drehen:** Lautstärke ändern
-- **Drücken:** stumm an/aus
+- **Rotate:** change the volume
+- **Press:** toggle mute
 
-[![SteamVolume: Display-Zustände und Einstellungen](steamvolume/docs/vorschau.png)](steamvolume/README.md)
+[![SteamVolume: display states and settings](steamvolume/docs/vorschau.png)](steamvolume/README.md)
 
 ### BLBattery
 
-Eine Taste zeigt den Akkustand der verbundenen Bluetooth-Geräte, von Rot über Gelb bis Grün.
+A key shows the battery level of your connected Bluetooth devices, from red through yellow to green.
 
-- **Drücken:** nächstes Gerät, auf Wunsch auch automatisch
+- **Press:** next device, or switch automatically if you prefer
 
-[![BLBattery: Tasten-Zustände und Einstellungen](blbattery/docs/vorschau.png)](blbattery/README.md)
+[![BLBattery: key states and settings](blbattery/docs/vorschau.png)](blbattery/README.md)
 
 ### InfoScreen
 
-Ein Drehregler blättert durch CPU, RAM, GPU, Uhrzeit und den Stromverbrauch einer Steckdose aus Home Assistant.
+A dial flips through CPU, RAM, GPU, time and the power draw of a smart plug from Home Assistant.
 
-- **Drehen:** Seite wechseln
-- **Drücken:** automatischen Wechsel starten oder stoppen
+- **Rotate:** change page
+- **Press:** start or stop automatic switching
 
-[![InfoScreen: Display-Seiten und Einstellungen](infoscreen/docs/vorschau.png)](infoscreen/README.md)
+[![InfoScreen: display pages and settings](infoscreen/docs/vorschau.png)](infoscreen/README.md)
 
 ### Essentials
 
-Fünf Standardfunktionen für Windows (ab Windows 10, Version 1809) in einem Plugin.
+Five standard features for Windows (Windows 10 version 1809 or later) in one plugin.
 
-- **Media Player:** Play/Pause mit Cover und Titel, Vor, Zurück, Stopp
-- **Lautstärke:** Lauter, Leiser und Stumm als Tasten oder am Drehregler
-- **Öffnen:** Programme, Dateien, Ordner und Webseiten, Programme und Ordner auch schließen
-- **Mikrofon:** stumm schalten, mit Statusfarbe
-- **Screenshot:** Bildschirm, Fenster oder Bereich
+- **Media Player:** play/pause with cover and title, next, previous, stop
+- **Volume:** up, down and mute as keys or on a dial
+- **Open:** programs, files, folders and websites, programs and folders can also be closed
+- **Microphone:** mute, with a status color
+- **Screenshot:** screen, window or region
 
-[![Essentials: Tasten, Drehregler-Display und Einstellungen](essentials/docs/vorschau.png)](essentials/README.md)
+[![Essentials: keys, dial display and settings](essentials/docs/vorschau.png)](essentials/README.md)
 
 ### VirtualOpenDeck
 
-Stellt virtuelle Ajazz-Controller (AKP03, AKP05, AKP153) bereit, die du im Browser bedienst. OpenDeck behandelt sie wie echte Geräte. Den Port der Weboberfläche änderst du über die Einstellungs-Taste.
+Provides virtual Ajazz controllers (AKP03, AKP05, AKP153) that you operate in the browser. OpenDeck treats them like real devices. You can change the port of the web interface with the settings key. The web interface is only available in German so far.
 
-[![VirtualOpenDeck: Weboberfläche, Einstellungs-Taste und Einstellungen](virtualopendeck/docs/vorschau.png)](virtualopendeck/README.md)
+[![VirtualOpenDeck: web interface, settings key and settings](virtualopendeck/docs/vorschau.png)](virtualopendeck/README.md)
 
-## Entwicklung
+## Development
 
-VirtualOpenDeck ist in JavaScript (Node.js) geschrieben, die anderen Plugins in Rust. Jedes Plugin liegt in einem eigenen Ordner und wird dort gebaut und getestet:
+VirtualOpenDeck is written in JavaScript (Node.js), the other plugins in Rust. Each plugin has its own folder and is built and tested there:
 
 ```bash
-# SteamVolume, BLBattery, InfoScreen und Essentials
+# SteamVolume, BLBattery, InfoScreen and Essentials
 cd steamvolume
 python3 scripts/validate_plugin.py
-cargo test                # BLBattery braucht dafür unter Linux dbus-daemon
+cargo test                # BLBattery needs dbus-daemon for this on Linux
 cargo build --release
 ```
 
@@ -103,40 +103,40 @@ cargo build --release
 cd virtualopendeck
 npm ci
 npm test
-npm run dev               # nur die Weboberfläche, ohne OpenDeck
+npm run dev               # web interface only, without OpenDeck
 ```
 
 ```text
-<plugin>/             Quellcode, Doku und Skripte eines Plugins
-<plugin>/*.sdPlugin/  Plugin-Ordner für OpenDeck (Manifest, Icons, Einstellungen)
-.github/              CI und Releases
-index.html, website/  Website
+<plugin>/                  Source code, docs and scripts of a plugin
+<plugin>/*.sdPlugin/       Plugin folder for OpenDeck (manifest, icons, settings)
+.github/                   CI and releases
+index.html, de/, website/  Website
 ```
 
-### Mitmachen
+### Contributing
 
-Fehler und Wünsche gern als [Issue](https://github.com/CaptainCookLP/opendeck/issues) melden, am besten mit Plugin, Version und Betriebssystem.
+Please report bugs and ideas as an [issue](https://github.com/CaptainCookLP/opendeck/issues), ideally with the plugin, its version and your operating system.
 
-Entwickelt wird auf `main-dev`, Pull Requests gehen dorthin. `main` ist der stabile Stand, aus dem die Releases gebaut werden. Die CI eines Plugins läuft nur, wenn sich in seinem Ordner oder an seinem CI-Workflow etwas ändert.
+Development happens on `main-dev`, and pull requests go there. `main` is the stable branch that releases are built from. A plugin's CI only runs when something changes in its folder or its CI workflow.
 
-### Release veröffentlichen
+### Publishing a release
 
-Unter **Actions** → *&lt;Plugin&gt; Release* → **Run workflow** den Branch `main` wählen und die neue Version eingeben (`X.Y.Z`). Der Workflow setzt die Version, testet, baut das ZIP, setzt den Tag `<plugin>-vX.Y.Z` und veröffentlicht das Release mit SHA-256. Schlägt ein Lauf fehl, startest du ihn mit derselben Version noch einmal. Mehrere Plugins dürfen gleichzeitig laufen.
+Go to **Actions** → *&lt;Plugin&gt; Release* → **Run workflow**, select the `main` branch and enter the new version (`X.Y.Z`). The workflow sets the version, runs the tests, builds the ZIP, creates the tag `<plugin>-vX.Y.Z` and publishes the release with a SHA-256 checksum. If a run fails, start it again with the same version. Several plugins can be released at the same time.
 
-Alternativ pushst du selbst einen Tag, zum Beispiel `steamvolume-v0.3.0`. Dann muss die Version in den Dateien schon stimmen.
+Alternatively, push a tag yourself, for example `steamvolume-v0.3.0`. The version in the files must already match.
 
-Danach trägt der Workflow *README Releases* (`readme-releases.yml`) die Version in die Tabelle oben und auf der Website ein. Er lässt sich auch von Hand starten.
+The *README Releases* workflow (`readme-releases.yml`) then enters the version in the table above and on the website. You can also start it by hand.
 
 ### Website
 
-Die Seite liegt in `index.html` und `website/`. GitHub Pages veröffentlicht sie aus `main`, Änderungen erscheinen also erst nach dem Merge. Zum Ansehen reicht es, die `index.html` im Browser zu öffnen.
+The site is available in English (`index.html`, default) and German (`de/index.html`). Text changes belong in both files. Styles, script and images are in `website/`. GitHub Pages publishes the site from `main`, so changes only appear after merging. To preview it, just open `index.html` in a browser.
 
-### Neues Plugin ergänzen
+### Adding a plugin
 
-- In `readme-releases.yml` den Namen des neuen Release-Workflows unter `workflows` eintragen. Die Zeile in der Release-Tabelle entsteht dann von selbst.
-- In `index.html` einen Abschnitt mit den Markierungen `release:<plugin>` und `version:<plugin>` anlegen.
-- In dieser README die Übersicht und den Abschnitt [Die Plugins](#die-plugins) erweitern.
+- In `readme-releases.yml`, add the name of the new release workflow under `workflows`. The row in the release table is then created automatically.
+- In both `index.html` and `de/index.html`, add a section with the markers `release:<plugin>` and `version:<plugin>`.
+- In this README, extend the overview and [The plugins](#the-plugins).
 
-## Lizenz
+## License
 
-[MIT](LICENSE). Die Plugins sind mit Unterstützung von KI (Claude) entstanden. Dies ist ein unabhängiges Projekt und gehört nicht zu OpenDeck, Valve, Ajazz oder Elgato.
+[MIT](LICENSE). The plugins were created with the help of AI (Claude). This is an independent project and is not affiliated with OpenDeck, Valve, Ajazz or Elgato.
