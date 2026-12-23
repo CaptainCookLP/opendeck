@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="de" class="nojs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenDeck-Plugins: Übersicht, Download und Installation</title>
+<meta name="description" content="Fünf Plugins für OpenDeck: Lautstärke für Steam-Spiele, Bluetooth-Akkustand, Infoseiten, Standardfunktionen für Windows und virtuelle Geräte im Browser. Mit Installationsanleitung.">
+<meta property="og:title" content="OpenDeck-Plugins">
+<meta property="og:description" content="Fünf Plugins für OpenDeck, mit Downloads und Installationsanleitung.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://captaincooklp.github.io/opendeck/">
+<meta property="og:image" content="https://captaincooklp.github.io/opendeck/virtualopendeck/docs/vorschau.png">
+<meta name="theme-color" content="#175cd3">
+<link rel="icon" href="website/icon.svg" type="image/svg+xml">
+<link rel="preload" href="website/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="website/style.css">
+<script>document.documentElement.classList.remove('nojs')</script>
+<script src="website/deck.js" defer></script>
+</head>
+<body>
+<!--
+  Diese Seite wird über GitHub Pages aus dem Branch main veröffentlicht.
+  Versionen und Downloads zwischen den Markierungen "release:…" und "version:…" trägt
+  .github/scripts/readme_releases.py nach jedem Release ein, bitte nicht von Hand ändern.
+-->
+<a class="skip" href="#plugins">Zum Inhalt</a>
+
+<header class="top">
+  <div class="wrap">
+    <nav aria-label="Hauptnavigation">
+      <a href="./">OpenDeck-Plugins</a>
+      <a href="#plugins">Plugins</a>
+      <a href="#installation">Installation</a>
+      <a href="#hilfe">Hilfe</a>
+      <a href="https://github.com/CaptainCookLP/opendeck">GitHub</a>
+    </nav>
+    <div class="intro">
+      <div>
+        <h1>Fünf Plugins für dein OpenDeck</h1>
+        <p>Spiellautstärke am Drehregler, Akkustand auf der Taste, Systemwerte auf dem Display. Kostenlos und quelloffen, für Windows und größtenteils auch für Linux.</p>
+        <div class="actions">
+          <a class="btn" href="#installation">Installation</a>
+          <a href="#plugins">Plugins ansehen</a>
+        </div>
+      </div>
+      <div>
+        <div class="deck" role="group" aria-label="Nachgestelltes Gerät zum Ausprobieren"></div>
+        <p class="say" role="status">Probier es aus: Tasten anklicken, Regler ziehen oder drücken.</p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="block" id="plugins">
+    <h2>Die Plugins</h2>
+    <p class="lead">Jedes Plugin gibt es einzeln. Alle teilen sich ein Design und werden auf dieselbe Weise installiert.</p>
+
+    <article class="plugin" id="steamvolume">
+      <div>
+        <h3><img src="website/steamvolume.png" alt="">SteamVolume</h3>
+        <p class="what">Ein Drehregler steuert die Lautstärke des Steam-Spiels, das gerade läuft. Das Spiel wird automatisch erkannt.</p>
+        <dl class="facts">
+          <dt>Drehen</dt><dd>Lautstärke ändern, 1 bis 10 % pro Raster</dd>
+          <dt>Drücken</dt><dd>Stumm an und aus</dd>
+          <dt>Läuft auf</dt><dd>Windows und Linux</dd>
+        </dl>
+        <!-- release:steamvolume --><div class="get"><a class="btn" href="https://github.com/CaptainCookLP/opendeck/releases/download/steamvolume-v0.2.0/SteamVolume-v0.2.0.zip">SteamVolume herunterladen</a><span>v0.2.0 vom 23.12.2026</span><a href="https://github.com/CaptainCookLP/opendeck/blob/main/steamvolume/README.md">Alle Details</a></div><!-- /release -->
+      </div>
+      <div class="faces two dial" aria-hidden="true"><div data-face="steam"></div><div data-face="steamMute"></div></div>
+    </article>
+
+    <article class="plugin" id="blbattery">
+      <div>
+        <h3><img src="website/blbattery.png" alt="">BLBattery</h3>
+        <p class="what">Eine Taste zeigt den Akkustand deiner verbundenen Bluetooth-Geräte, von Rot über Gelb bis Grün. Grenzen und Farben kannst du ändern.</p>
+        <dl class="facts">
+          <dt>Drücken</dt><dd>Nächstes Gerät, auf Wunsch auch automatisch</dd>
+          <dt>Läuft auf</dt><dd>Windows und Linux</dd>
+        </dl>
+        <!-- release:blbattery --><div class="get"><a class="btn" href="https://github.com/CaptainCookLP/opendeck/releases/download/blbattery-v0.2.0/BLBattery-v0.2.0.zip">BLBattery herunterladen</a><span>v0.2.0 vom 23.12.2026</span><a href="https://github.com/CaptainCookLP/opendeck/blob/main/blbattery/README.md">Alle Details</a></div><!-- /release -->
+      </div>
+      <div class="faces three" aria-hidden="true"><div data-face="bat0"></div><div data-face="bat1"></div><div data-face="bat2"></div></div>
+    </article>
+
+    <article class="plugin" id="infoscreen">
+      <div>
+        <h3><img src="website/infoscreen.png" alt="">InfoScreen</h3>
+        <p class="what">Ein Drehregler blättert durch CPU, RAM, GPU, Uhrzeit und den Stromverbrauch einer Steckdose aus Home Assistant.</p>
+        <dl class="facts">
+          <dt>Drehen</dt><dd>Seite wechseln</dd>
+          <dt>Drücken</dt><dd>Automatischen Wechsel starten oder stoppen</dd>
+          <dt>Läuft auf</dt><dd>Windows und Linux</dd>
+        </dl>
+        <!-- release:infoscreen --><div class="get"><a class="btn" href="https://github.com/CaptainCookLP/opendeck/releases/download/infoscreen-v0.2.0/InfoScreen-v0.2.0.zip">InfoScreen herunterladen</a><span>v0.2.0 vom 23.12.2026</span><a href="https://github.com/CaptainCookLP/opendeck/blob/main/infoscreen/README.md">Alle Details</a></div><!-- /release -->
+      </div>
+      <div class="faces two dial" aria-hidden="true"><div data-face="page0"></div><div data-face="page1"></div><div data-face="page2"></div><div data-face="page4"></div></div>
+    </article>
+
+    <article class="plugin wide" id="essentials">
+      <div>
+        <h3><img src="website/essentials.png" alt="">Essentials</h3>
+        <p class="what">Fünf Standardfunktionen für Windows (ab Windows 10, Version 1809) in einem Plugin.</p>
+        <!-- release:essentials --><div class="get"><a class="btn" href="https://github.com/CaptainCookLP/opendeck/releases/download/essentials-v0.2.0/Essentials-v0.2.0.zip">Essentials herunterladen</a><span>v0.2.0 vom 23.12.2026</span><a href="https://github.com/CaptainCookLP/opendeck/blob/main/essentials/README.md">Alle Details</a></div><!-- /release -->
+      </div>
+      <div class="faces five">
+        <div><div data-face="media"></div><h4>Media Player</h4><p>Play/Pause mit Cover und Titel, dazu Vor, Zurück und Stopp.</p></div>
+        <div><div data-face="vol"></div><h4>Lautstärke</h4><p>Lauter, Leiser und Stumm als Tasten oder am Drehregler.</p></div>
+        <div><div data-face="open"></div><h4>Öffnen</h4><p>Programme, Dateien, Ordner und Webseiten.</p></div>
+        <div><div data-face="mic"></div><h4>Mikrofon</h4><p>Für alle Programme stumm schalten.</p></div>
+        <div><div data-face="shot"></div><h4>Screenshot</h4><p>Bildschirm, Fenster oder Bereich.</p></div>
+      </div>
+    </article>
+
+    <article class="plugin" id="virtualopendeck">
+      <div>
+        <h3><img src="website/icon.svg" alt="">VirtualOpenDeck</h3>
+        <p class="what">Stellt virtuelle Ajazz-Controller bereit, die du im Browser bedienst. OpenDeck behandelt sie wie echte Geräte, du brauchst also keine Hardware zum Ausprobieren.</p>
+        <dl class="facts">
+          <dt>Modelle</dt><dd>AKP03, AKP05 und AKP153 mit ihren Varianten</dd>
+          <dt>Läuft auf</dt><dd>Windows, Linux und macOS, mit Node.js ab Version 20</dd>
+        </dl>
+        <!-- release:virtualopendeck --><div class="get"><a class="btn" href="https://github.com/CaptainCookLP/opendeck/releases/download/virtualopendeck-v0.2.0/dev.virtualopendeck-0.2.0.zip">VirtualOpenDeck herunterladen</a><span>v0.2.0 vom 23.12.2026</span><a href="https://github.com/CaptainCookLP/opendeck/blob/main/virtualopendeck/README.md">Alle Details</a></div><!-- /release -->
+      </div>
+      <img class="shot" src="website/virtualopendeck.webp" width="1400" height="830" loading="lazy" alt="Weboberfläche von VirtualOpenDeck mit einem Ajazz AKP05E Pro: zehn Tasten, vier Display-Felder und vier Drehregler">
+    </article>
+  </section>
+
+  <section class="block" id="installation">
+    <h2>Installation</h2>
+    <p class="lead">Du brauchst OpenDeck in Version 2.14 oder neuer. Ältere Versionen zeigen die Displays über den Drehreglern nicht auf allen Geräten an.</p>
+
+    <ol class="steps">
+      <li>
+        <h3>OpenDeck installieren</h3>
+        <p>Hast du OpenDeck schon, mach mit Schritt 2 weiter.</p>
+        <div class="os">
+          <details>
+            <summary>Windows</summary>
+            <div>
+              <p>Lade die Datei mit der Endung <code>.exe</code> oder <code>.msi</code> von der <a href="https://github.com/nekename/OpenDeck/releases/latest">Downloadseite von OpenDeck</a> und öffne sie.</p>
+            </div>
+          </details>
+          <details>
+            <summary>Linux</summary>
+            <div>
+              <p>Für Debian, Ubuntu, Fedora, openSUSE und Arch gibt es ein Installationsskript des OpenDeck-Projekts. Es richtet auch die nötigen Geräterechte (udev-Regeln) ein und bietet an, Node.js mitzuinstallieren.</p>
+              <pre tabindex="0"><code>curl -sSL https://raw.githubusercontent.com/nekename/OpenDeck/main/install_opendeck.sh | bash</code></pre>
+              <p>Andere Wege, zum Beispiel <code>.deb</code>, <code>.rpm</code> oder Flatpak, stehen in der <a href="https://github.com/nekename/OpenDeck#linux">Anleitung von OpenDeck</a>.</p>
+            </div>
+          </details>
+          <details>
+            <summary>macOS (nur für VirtualOpenDeck)</summary>
+            <div>
+              <p>Lade die <code>.dmg</code> von der <a href="https://github.com/nekename/OpenDeck/releases/latest">Downloadseite von OpenDeck</a> und zieh die App in den Ordner „Programme“. Warnt macOS vor einem unbekannten Entwickler, klick die App im Finder mit der rechten Maustaste an und wähle „Öffnen“.</p>
+            </div>
+          </details>
+        </div>
+      </li>
+      <li>
+        <h3>Plugin herunterladen</h3>
+        <p>Lade die ZIP-Datei des Plugins über die <a href="#downloads">Tabelle unten</a>. Entpacken musst du sie nicht.</p>
+      </li>
+      <li>
+        <h3>Plugin in OpenDeck hinzufügen</h3>
+        <p>Klick in OpenDeck auf <b>Plugins</b>, dann auf <b>Aus Datei installieren</b> und wähle die ZIP-Datei aus. OpenDeck meldet, wenn das Plugin installiert ist.</p>
+      </li>
+      <li>
+        <h3>Aktion auf eine Taste oder einen Drehregler ziehen</h3>
+        <p>Die Aktionen stehen in der Liste unter dem Namen des Plugins. Klick die Aktion danach an, um ihre Einstellungen zu öffnen.</p>
+        <p>VirtualOpenDeck ist die Ausnahme: Dort fügst du zuerst im Browser ein Gerät hinzu, siehe <a href="#einrichten-virtualopendeck">Einrichtung</a>.</p>
+      </li>
+    </ol>
+
+    <h3 class="sub" id="downloads">Downloads und Voraussetzungen</h3>
+    <div class="scroll" tabindex="0" role="region" aria-labelledby="downloads">
+      <table>
+        <thead><tr><th scope="col">Plugin</th><th scope="col">Download</th><th scope="col">Läuft auf</th><th scope="col">Aktion gehört auf</th><th scope="col">Außerdem nötig</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">SteamVolume</th><td><!-- version:steamvolume --><a href="https://github.com/CaptainCookLP/opendeck/releases/download/steamvolume-v0.2.0/SteamVolume-v0.2.0.zip">v0.2.0</a><!-- /version --></td><td>Windows, Linux</td><td>Drehregler</td><td>Linux: <code>pactl</code></td></tr>
+          <tr><th scope="row">BLBattery</th><td><!-- version:blbattery --><a href="https://github.com/CaptainCookLP/opendeck/releases/download/blbattery-v0.2.0/BLBattery-v0.2.0.zip">v0.2.0</a><!-- /version --></td><td>Windows, Linux</td><td>Taste</td><td>Nichts</td></tr>
+          <tr><th scope="row">InfoScreen</th><td><!-- version:infoscreen --><a href="https://github.com/CaptainCookLP/opendeck/releases/download/infoscreen-v0.2.0/InfoScreen-v0.2.0.zip">v0.2.0</a><!-- /version --></td><td>Windows, Linux</td><td>Drehregler</td><td>Home Assistant, nur für den Stromverbrauch</td></tr>
+          <tr><th scope="row">Essentials</th><td><!-- version:essentials --><a href="https://github.com/CaptainCookLP/opendeck/releases/download/essentials-v0.2.0/Essentials-v0.2.0.zip">v0.2.0</a><!-- /version --></td><td>Windows</td><td>Taste, Lautstärke auch auf Drehregler</td><td>Nichts</td></tr>
+          <tr><th scope="row">VirtualOpenDeck</th><td><!-- version:virtualopendeck --><a href="https://github.com/CaptainCookLP/opendeck/releases/download/virtualopendeck-v0.2.0/dev.virtualopendeck-0.2.0.zip">v0.2.0</a><!-- /version --></td><td>Windows, Linux, macOS</td><td>Taste (für den Port, freiwillig)</td><td><a href="https://nodejs.org/">Node.js</a> ab Version 20</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="sub">Einzelne Plugins einrichten</h3>
+    <p class="lead">BLBattery und Essentials laufen unter Windows ohne weitere Einrichtung.</p>
+    <div class="list">
+      <details id="einrichten-virtualopendeck">
+        <summary>VirtualOpenDeck: Gerät im Browser hinzufügen</summary>
+        <div>
+          <ol>
+            <li>Installiere <a href="https://nodejs.org/">Node.js</a> ab Version 20, bevor du das Plugin hinzufügst.</li>
+            <li>Beim ersten Start öffnet sich die Weboberfläche von selbst. Sonst rufst du <code>http://127.0.0.1:8765/</code> auf.</li>
+            <li>Wähle dort ein Modell und klick auf <b>Hinzufügen</b>. Das Gerät erscheint in OpenDeck wie ein angeschlossenes.</li>
+          </ol>
+          <p>Den Port änderst du mit der Aktion <b>Einstellungen</b>: auf eine Taste ziehen, anklicken, Port eintragen und übernehmen.</p>
+        </div>
+      </details>
+      <details>
+        <summary>InfoScreen: Stromverbrauch aus Home Assistant</summary>
+        <div>
+          <ol>
+            <li>Öffne in Home Assistant dein Profil, dann <b>Sicherheit</b>, und erstelle unter <b>Langlebige Zugriffstoken</b> einen Token.</li>
+            <li>Trag in den Einstellungen der Aktion die Adresse (zum Beispiel <code>http://homeassistant.local:8123</code>) und den Token ein und klick auf <b>Verbinden und Sensoren laden</b>.</li>
+            <li>Wähle den Leistungssensor der Steckdose aus (Einheit W oder kW).</li>
+          </ol>
+          <p>OpenDeck speichert Adresse und Token unverschlüsselt in seinem Konfigurationsordner.</p>
+        </div>
+      </details>
+      <details>
+        <summary>SteamVolume unter Linux: pactl installieren</summary>
+        <div>
+          <p>Das Plugin regelt die Lautstärke über <code>pactl</code>. Das funktioniert mit PulseAudio und mit PipeWire.</p>
+          <p>Debian, Ubuntu:</p><pre tabindex="0"><code>sudo apt install pulseaudio-utils</code></pre>
+          <p>Fedora:</p><pre tabindex="0"><code>sudo dnf install pulseaudio-utils</code></pre>
+          <p>Arch:</p><pre tabindex="0"><code>sudo pacman -S libpulse</code></pre>
+        </div>
+      </details>
+      <details>
+        <summary>BLBattery unter Linux: Akkustand von Headsets</summary>
+        <div>
+          <p>Fehlt ein Headset, trag in <code>/etc/bluetooth/main.conf</code> im Abschnitt <code>[General]</code> die Zeile <code>Experimental = true</code> ein und starte den Bluetooth-Dienst neu:</p>
+          <pre tabindex="0"><code>sudo systemctl restart bluetooth</code></pre>
+        </div>
+      </details>
+    </div>
+
+    <h3 class="sub">Aktualisieren und entfernen</h3>
+    <div class="list">
+      <details>
+        <summary>Plugin aktualisieren</summary>
+        <div>
+          <p>Lade die neue ZIP-Datei und installiere sie wieder über <b>Aus Datei installieren</b>. OpenDeck ersetzt die alte Version, deine Tasten und ihre Einstellungen bleiben erhalten.</p>
+          <p><b>Achtung bei VirtualOpenDeck:</b> Beim Aktualisieren gehen die virtuellen Geräte und der eingestellte Port verloren, weil sie im Plugin-Ordner liegen. Kopiere vorher <code>devices.json</code> und, falls vorhanden, <code>settings.json</code> aus dem Ordner <code>plugins/dev.virtualopendeck.sdPlugin</code>, lege sie nach dem Aktualisieren zurück und starte OpenDeck neu. Den Ordner findest du in OpenDeck unter <b>Einstellungen</b>, <b>Konfigurationsordner öffnen</b>.</p>
+        </div>
+      </details>
+      <details>
+        <summary>Plugin entfernen</summary>
+        <div><p>Klick in OpenDeck auf <b>Plugins</b> und beim Plugin auf <b>Entfernen</b>. Seine Aktionen verschwinden dabei auch von deinen Tasten und Drehreglern.</p></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="block" id="hilfe">
+    <h2>Hilfe</h2>
+    <div class="list">
+      <details>
+        <summary>Mein Gerät erscheint nicht in OpenDeck</summary>
+        <div>
+          <p>OpenDeck unterstützt von Haus aus nur Geräte von Elgato. Für andere Hersteller, zum Beispiel Ajazz, brauchst du zusätzlich ein Geräte-Plugin aus dem Plugin-Store von OpenDeck.</p>
+          <p>Starte OpenDeck neu, nachdem du das Gerät angeschlossen hast. Unter Linux müssen außerdem die <a href="https://github.com/nekename/OpenDeck#linux">udev-Regeln</a> eingerichtet sein.</p>
+        </div>
+      </details>
+      <details>
+        <summary>SteamVolume zeigt „Kein Spiel“ oder „Kein Ton“</summary>
+        <div>
+          <p><b>Kein Spiel:</b> Klick in den Einstellungen der Aktion auf <b>Prüfen</b>. Ist der Punkt rot, trag deinen Steam-Ordner von Hand ein. Läuft Steam unter Linux als Flatpak oder Snap, wird das Spiel eventuell nicht erkannt.</p>
+          <p><b>Kein Ton:</b> Das Spiel gibt gerade keinen Ton aus. Die Anzeige kommt zurück, sobald es wieder etwas abspielt.</p>
+        </div>
+      </details>
+      <details>
+        <summary>BLBattery zeigt ein Gerät nicht an</summary>
+        <div>
+          <p>Es erscheinen nur Bluetooth-Geräte, deren Akkustand sich auslesen lässt. In den Einstellungen siehst du alle verbundenen Geräte, auch die ohne lesbaren Akku.</p>
+          <p>Mäuse und Tastaturen mit eigenem USB-Funkempfänger, zum Beispiel Logitech Bolt, sind keine Bluetooth-Geräte und fehlen deshalb.</p>
+        </div>
+      </details>
+      <details>
+        <summary>InfoScreen zeigt bei der GPU „Nicht lesbar“</summary>
+        <div><p>Unter Linux werden AMD-Karten und NVIDIA-Karten mit dem proprietären Treiber unterstützt, Intel-GPUs nicht. Du kannst die Seite in den Einstellungen ausschalten.</p></div>
+      </details>
+      <details>
+        <summary>Essentials: Discord oder Teams zeigt das Mikrofon weiter als an</summary>
+        <div><p>Das Plugin schaltet das Mikrofon in Windows stumm. Damit hört dich kein Programm mehr, der Stumm-Knopf in Discord oder Teams ändert sich aber nicht mit.</p></div>
+      </details>
+      <details>
+        <summary>Die Oberfläche von VirtualOpenDeck öffnet sich nicht</summary>
+        <div>
+          <p>Prüf mit <code>node --version</code>, ob Node.js ab Version 20 installiert ist. Unter Linux muss es direkt installiert sein, die Flatpak-Version von Node.js funktioniert nicht.</p>
+          <p>Ist Port 8765 belegt, nimmt das Plugin den nächsten freien, also zum Beispiel <code>http://127.0.0.1:8766/</code>.</p>
+        </div>
+      </details>
+      <details>
+        <summary>Etwas anderes funktioniert nicht</summary>
+        <div>
+          <p>Beschreib das Problem auf <a href="https://github.com/CaptainCookLP/opendeck/issues">GitHub</a>. Nenn dabei Plugin, Version und Betriebssystem und häng das Protokoll an. Du findest es in OpenDeck unter <b>Einstellungen</b>, <b>Protokollordner öffnen</b>.</p>
+        </div>
+      </details>
+    </div>
+    <p class="note"><b>Die Plugins sind noch in einem frühen Stand.</b> Essentials ist unter Windows mit OpenDeck getestet. SteamVolume, BLBattery und InfoScreen wurden bisher nur mit einem nachgebauten OpenDeck geprüft, noch nicht mit echten Geräten.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Quellcode und ausführliche Doku liegen auf <a href="https://github.com/CaptainCookLP/opendeck">GitHub</a>, veröffentlicht unter der <a href="https://github.com/CaptainCookLP/opendeck/blob/main/LICENSE">MIT-Lizenz</a>. Die Plugins sind mit Unterstützung von KI (Claude) entstanden.</p>
+    <p>Dies ist ein unabhängiges Projekt und gehört nicht zu <a href="https://github.com/nekename/OpenDeck">OpenDeck</a>, Valve, Ajazz oder Elgato.</p>
+  </div>
+</footer>
+</body>
+</html>

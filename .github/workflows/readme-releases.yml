@@ -1,5 +1,6 @@
 name: README Releases
-# Trägt die neueste Version jedes Plugins in die README im Wurzelordner ein (Branch main).
+# Trägt die neueste Version jedes Plugins in die README im Wurzelordner und auf der Website (index.html) ein
+# (Branch main). Der Push löst auch die Veröffentlichung über GitHub Pages aus.
 #
 # Releases, die ein Workflow mit dem GITHUB_TOKEN veröffentlicht, lösen kein "release"-Ereignis aus.
 # Deshalb startet dieser Workflow nach den Release-Workflows (workflow_run). "release" deckt nur
@@ -13,7 +14,7 @@ on:
     types: [published, edited, deleted, unpublished]
   push:
     branches: [main]
-    paths: [README.md, .github/workflows/readme-releases.yml, .github/scripts/readme_releases.py]
+    paths: [README.md, index.html, .github/workflows/readme-releases.yml, .github/scripts/readme_releases.py]
   workflow_dispatch:
 
 permissions:
@@ -31,7 +32,7 @@ jobs:
         with:
           ref: ${{ github.event.repository.default_branch }}
 
-      - name: README aktualisieren und pushen
+      - name: README und Website aktualisieren und pushen
         env:
           GH_TOKEN: ${{ github.token }}
           BRANCH: ${{ github.event.repository.default_branch }}
@@ -43,12 +44,12 @@ jobs:
             if git fetch -q origin "$BRANCH" && git reset -q --hard FETCH_HEAD \
               && gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" > "$RUNNER_TEMP/releases.json"; then
               python3 .github/scripts/readme_releases.py "$RUNNER_TEMP/releases.json" || exit 1
-              if git diff --quiet; then echo "README ist aktuell"; exit 0; fi
-              git commit -qam "README: aktuelle Releases"
+              if git diff --quiet; then echo "README und Website sind aktuell"; exit 0; fi
+              git commit -qam "README und Website: aktuelle Releases"
               if git push origin "HEAD:refs/heads/$BRANCH"; then exit 0; fi
             fi
             echo "Versuch $i fehlgeschlagen, neuer Versuch"
             sleep $((RANDOM % 5 + i * 2))
           done
-          echo "::error::README konnte nicht aktualisiert werden"
+          echo "::error::README und Website konnten nicht aktualisiert werden"
           exit 1

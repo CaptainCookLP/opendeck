@@ -1,14 +1,28 @@
 # OpenDeck-Plugins
 
-Sammlung von Plugins für [OpenDeck](https://github.com/nekename/OpenDeck), als Monorepo.
+Fünf Plugins für [OpenDeck](https://github.com/nekename/OpenDeck), die freie Software für Stream Controller: Spiellautstärke am Drehregler, Akkustand auf der Taste, Systemwerte auf dem Display und mehr. Jedes Plugin lässt sich einzeln installieren.
 
-| Ordner | Plugin |
-|---|---|
-| [`virtualopendeck/`](virtualopendeck/) | VirtualOpenDeck: virtuelle Geräte im Browser |
-| [`steamvolume/`](steamvolume/) | SteamVolume: Drehregler steuert die Lautstärke des laufenden Steam-Spiels |
-| [`blbattery/`](blbattery/) | BLBattery: Akkustand verbundener Bluetooth-Geräte auf einem Button |
-| [`infoscreen/`](infoscreen/) | InfoScreen: Drehregler blättert durch CPU, RAM, GPU, Uhrzeit und Stromverbrauch (Home Assistant) |
-| [`essentials/`](essentials/) | Essentials: Media Player, Lautstärke, Öffnen, Mikrofon und Screenshot (Windows) |
+| Plugin | Was es macht | Läuft auf | Außerdem nötig |
+|---|---|---|---|
+| [SteamVolume](#steamvolume) | Lautstärke des laufenden Steam-Spiels am Drehregler | Windows, Linux | Linux: `pactl` |
+| [BLBattery](#blbattery) | Akkustand verbundener Bluetooth-Geräte auf einer Taste | Windows, Linux | nichts |
+| [InfoScreen](#infoscreen) | CPU, RAM, GPU, Uhrzeit und Stromverbrauch am Drehregler | Windows, Linux | Home Assistant, nur für den Stromverbrauch |
+| [Essentials](#essentials) | Media Player, Lautstärke, Öffnen, Mikrofon und Screenshot | Windows | nichts |
+| [VirtualOpenDeck](#virtualopendeck) | Virtuelle Ajazz-Controller im Browser, ganz ohne Hardware | Windows, Linux, macOS | Node.js ab Version 20 |
+
+**Stand:** Alpha. Essentials ist unter Windows mit OpenDeck getestet. SteamVolume, BLBattery und InfoScreen wurden bisher nur mit einem nachgebauten OpenDeck geprüft, noch nicht mit echten Geräten.
+
+## Installation
+
+Du brauchst [OpenDeck](https://github.com/nekename/OpenDeck/releases/latest) ab Version 2.14.
+
+1. ZIP-Datei des Plugins aus der Tabelle [Aktuelle Releases](#aktuelle-releases) herunterladen. Entpacken ist nicht nötig.
+2. In OpenDeck auf **Plugins** → **Aus Datei installieren** klicken und die ZIP-Datei auswählen.
+3. Die Aktion des Plugins auf eine Taste oder einen Drehregler ziehen und anklicken, um sie einzustellen.
+
+Bei VirtualOpenDeck fügst du statt Schritt 3 zuerst unter <http://127.0.0.1:8765/> ein Gerät hinzu.
+
+Die ausführliche Anleitung mit Einrichtung, Aktualisieren und Hilfe bei Problemen steht auf der [Website](https://captaincooklp.github.io/opendeck/).
 
 ## Aktuelle Releases
 
@@ -24,79 +38,105 @@ Sammlung von Plugins für [OpenDeck](https://github.com/nekename/OpenDeck), als 
 
 Die Tabelle wird nach jedem Release automatisch aktualisiert, bitte nicht von Hand ändern.
 
-## Plugins im Überblick
+## Die Plugins
 
-Alle Plugins teilen sich ein Design: dunkler Hintergrund, blaue Liniensymbole, Ampelfarben für Auslastung und Akku und gleich aufgebaute Einstellungen. Die Bilder sind Vorschauen, Schrift und Abstände können auf dem Gerät leicht abweichen. Ein Klick auf ein Bild öffnet die ausführliche Doku.
+Ein Klick auf ein Bild öffnet die ausführliche Doku. Die Bilder sind Vorschauen, auf dem Gerät können Schrift und Abstände leicht abweichen.
 
-### [SteamVolume](steamvolume/README.md)
+### SteamVolume
 
 Ein Drehregler steuert die Lautstärke des Steam-Spiels, das gerade läuft. Das Spiel wird automatisch erkannt.
 
 - **Drehen:** Lautstärke ändern
 - **Drücken:** stumm an/aus
-- **Läuft auf:** Windows und Linux
 
-[![SteamVolume](steamvolume/docs/vorschau.png)](steamvolume/README.md)
+[![SteamVolume: Display-Zustände und Einstellungen](steamvolume/docs/vorschau.png)](steamvolume/README.md)
 
-### [BLBattery](blbattery/README.md)
+### BLBattery
 
-Ein Button zeigt den Akkustand der verbundenen Bluetooth-Geräte, von rot über gelb bis grün.
+Eine Taste zeigt den Akkustand der verbundenen Bluetooth-Geräte, von Rot über Gelb bis Grün.
 
 - **Drücken:** nächstes Gerät, auf Wunsch auch automatisch
-- **Läuft auf:** Windows und Linux
 
-[![BLBattery](blbattery/docs/vorschau.png)](blbattery/README.md)
+[![BLBattery: Tasten-Zustände und Einstellungen](blbattery/docs/vorschau.png)](blbattery/README.md)
 
-### [InfoScreen](infoscreen/README.md)
+### InfoScreen
 
-Ein Drehregler blättert durch CPU, RAM, GPU, Uhrzeit und den Stromverbrauch aus Home Assistant.
+Ein Drehregler blättert durch CPU, RAM, GPU, Uhrzeit und den Stromverbrauch einer Steckdose aus Home Assistant.
 
 - **Drehen:** Seite wechseln
 - **Drücken:** automatischen Wechsel starten oder stoppen
-- **Läuft auf:** Windows und Linux
 
-[![InfoScreen](infoscreen/docs/vorschau.png)](infoscreen/README.md)
+[![InfoScreen: Display-Seiten und Einstellungen](infoscreen/docs/vorschau.png)](infoscreen/README.md)
 
-### [Essentials](essentials/README.md)
+### Essentials
 
-Standardfunktionen als fünf Aktionen in einem Plugin.
+Fünf Standardfunktionen für Windows (ab Windows 10, Version 1809) in einem Plugin.
 
 - **Media Player:** Play/Pause mit Cover und Titel, Vor, Zurück, Stopp
 - **Lautstärke:** Lauter, Leiser und Stumm als Tasten oder am Drehregler
 - **Öffnen:** Programme, Dateien, Ordner und Webseiten, Programme und Ordner auch schließen
 - **Mikrofon:** stumm schalten, mit Statusfarbe
 - **Screenshot:** Bildschirm, Fenster oder Bereich
-- **Läuft auf:** Windows
 
-[![Essentials](essentials/docs/vorschau.png)](essentials/README.md)
+[![Essentials: Tasten, Drehregler-Display und Einstellungen](essentials/docs/vorschau.png)](essentials/README.md)
 
-### [VirtualOpenDeck](virtualopendeck/README.md)
+### VirtualOpenDeck
 
-Stellt virtuelle Ajazz-Controller (AKP03, AKP05, AKP153) bereit, die du im Browser bedienst. OpenDeck behandelt sie wie echte Geräte.
+Stellt virtuelle Ajazz-Controller (AKP03, AKP05, AKP153) bereit, die du im Browser bedienst. OpenDeck behandelt sie wie echte Geräte. Den Port der Weboberfläche änderst du über die Einstellungs-Taste.
 
-- **Weboberfläche:** <http://127.0.0.1:8765/>, der Port ist über die Einstellungs-Taste änderbar
-- **Läuft auf:** Windows, Linux und macOS, benötigt Node.js ab Version 20
+[![VirtualOpenDeck: Weboberfläche, Einstellungs-Taste und Einstellungen](virtualopendeck/docs/vorschau.png)](virtualopendeck/README.md)
 
-[![VirtualOpenDeck](virtualopendeck/docs/vorschau.png)](virtualopendeck/README.md)
+## Entwicklung
 
-## Branches
-
-- `main-dev`: Entwicklung, PRs gehen hierhin.
-- `main`: stabiler Stand, von hier werden Releases gebaut.
-
-## CI & Releases
-
-Jedes Plugin hat eigene Workflows unter `.github/workflows/` (`<plugin>-ci.yml`, `<plugin>-release.yml`). Die CI läuft nur, wenn sich im Ordner des Plugins etwas ändert.
-
-Ein Release startest du unter Actions → *&lt;Plugin&gt; Release* → *Run workflow* (Branch `main`) mit der neuen Version. Der Workflow hebt die Version im Plugin-Ordner an, testet, baut das ZIP nur dieses Plugins, committet, setzt den Tag `<plugin>-vX.Y.Z` und veröffentlicht das GitHub-Release mit ZIP und SHA-256. Alle Plugins laufen gleich ab (gemeinsame Schritte in `.github/scripts/release.sh`) und dürfen gleichzeitig gestartet werden. Schlägt ein Lauf fehl, startest du ihn mit derselben Version noch einmal. Alternativ einen passenden Tag pushen, z. B. `git tag steamvolume-v0.2.0 && git push origin steamvolume-v0.2.0`.
-
-Danach trägt der Workflow *README Releases* (`readme-releases.yml`) die neue Version oben in die Tabelle auf `main` ein. Er lässt sich auch von Hand starten. Bei einem neuen Plugin muss der Name seines Release-Workflows dort ergänzt werden.
-
-## Änderungen aus den alten Plugin-Branches übernehmen
-
-Die Ordner sind per Subtree-Merge aus den Branches `virtualopendeck(-dev)` und `steamvolume(-dev)` entstanden, die History ist erhalten (`git log -- steamvolume/`). Liegen dort noch neue Commits, holt man sie so nach:
+VirtualOpenDeck ist in JavaScript (Node.js) geschrieben, die anderen Plugins in Rust. Jedes Plugin liegt in einem eigenen Ordner und wird dort gebaut und getestet:
 
 ```bash
-git fetch origin steamvolume-dev
-git merge -X subtree=steamvolume/ origin/steamvolume-dev
+# SteamVolume, BLBattery, InfoScreen und Essentials
+cd steamvolume
+python3 scripts/validate_plugin.py
+cargo test                # BLBattery braucht dafür unter Linux dbus-daemon
+cargo build --release
 ```
+
+```bash
+# VirtualOpenDeck
+cd virtualopendeck
+npm ci
+npm test
+npm run dev               # nur die Weboberfläche, ohne OpenDeck
+```
+
+```text
+<plugin>/             Quellcode, Doku und Skripte eines Plugins
+<plugin>/*.sdPlugin/  Plugin-Ordner für OpenDeck (Manifest, Icons, Einstellungen)
+.github/              CI und Releases
+index.html, website/  Website
+```
+
+### Mitmachen
+
+Fehler und Wünsche gern als [Issue](https://github.com/CaptainCookLP/opendeck/issues) melden, am besten mit Plugin, Version und Betriebssystem.
+
+Entwickelt wird auf `main-dev`, Pull Requests gehen dorthin. `main` ist der stabile Stand, aus dem die Releases gebaut werden. Die CI eines Plugins läuft nur, wenn sich in seinem Ordner oder an seinem CI-Workflow etwas ändert.
+
+### Release veröffentlichen
+
+Unter **Actions** → *&lt;Plugin&gt; Release* → **Run workflow** den Branch `main` wählen und die neue Version eingeben (`X.Y.Z`). Der Workflow setzt die Version, testet, baut das ZIP, setzt den Tag `<plugin>-vX.Y.Z` und veröffentlicht das Release mit SHA-256. Schlägt ein Lauf fehl, startest du ihn mit derselben Version noch einmal. Mehrere Plugins dürfen gleichzeitig laufen.
+
+Alternativ pushst du selbst einen Tag, zum Beispiel `steamvolume-v0.3.0`. Dann muss die Version in den Dateien schon stimmen.
+
+Danach trägt der Workflow *README Releases* (`readme-releases.yml`) die Version in die Tabelle oben und auf der Website ein. Er lässt sich auch von Hand starten.
+
+### Website
+
+Die Seite liegt in `index.html` und `website/`. GitHub Pages veröffentlicht sie aus `main`, Änderungen erscheinen also erst nach dem Merge. Zum Ansehen reicht es, die `index.html` im Browser zu öffnen.
+
+### Neues Plugin ergänzen
+
+- In `readme-releases.yml` den Namen des neuen Release-Workflows unter `workflows` eintragen. Die Zeile in der Release-Tabelle entsteht dann von selbst.
+- In `index.html` einen Abschnitt mit den Markierungen `release:<plugin>` und `version:<plugin>` anlegen.
+- In dieser README die Übersicht und den Abschnitt [Die Plugins](#die-plugins) erweitern.
+
+## Lizenz
+
+[MIT](LICENSE). Die Plugins sind mit Unterstützung von KI (Claude) entstanden. Dies ist ein unabhängiges Projekt und gehört nicht zu OpenDeck, Valve, Ajazz oder Elgato.
