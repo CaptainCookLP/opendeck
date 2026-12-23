@@ -1,0 +1,8 @@
+{
+  "Name": "InfoScreen",
+  "Description": "Drehregler blättert durch CPU, RAM, GPU, Uhrzeit und den Stromverbrauch aus Home Assistant.",
+  "com.captaincooklp.infoscreen.info": {
+    "Name": "Info-Seiten",
+    "Tooltip": "Drehen: Seite wechseln. Drücken: automatischer Wechsel an/aus."
+  }
+}

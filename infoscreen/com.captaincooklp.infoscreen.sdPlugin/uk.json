@@ -1,0 +1,8 @@
+{
+  "Name": "InfoScreen",
+  "Description": "Регулятор гортає CPU, RAM, GPU, час і споживання з Home Assistant.",
+  "com.captaincooklp.infoscreen.info": {
+    "Name": "Інфосторінки",
+    "Tooltip": "Обертання: змінити сторінку. Натискання: автоматичне перемикання увімк./вимк."
+  }
+}

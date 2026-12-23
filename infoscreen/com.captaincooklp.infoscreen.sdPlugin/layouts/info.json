@@ -1,0 +1,15 @@
+{
+  "$schema": "https://schemas.elgato.com/streamdeck/plugins/layout.json",
+  "id": "com.captaincooklp.infoscreen.info",
+  "items": [
+    { "key": "icon", "type": "pixmap", "rect": [10, 8, 22, 22] },
+    { "key": "label", "type": "text", "rect": [38, 7, 130, 24], "font": { "size": 14, "weight": 600 }, "alignment": "left", "color": "#c3cad6", "text-overflow": "ellipsis", "value": "" },
+    { "key": "auto", "type": "pixmap", "rect": [172, 10, 18, 18], "enabled": false },
+    { "key": "value", "type": "text", "rect": [10, 33, 92, 36], "font": { "size": 26, "weight": 700 }, "alignment": "left", "value": "" },
+    { "key": "detail", "type": "text", "rect": [104, 42, 86, 22], "font": { "size": 12, "weight": 500 }, "alignment": "right", "color": "#c3cad6", "value": "" },
+    { "key": "wide", "type": "text", "rect": [10, 32, 180, 46], "zOrder": 1, "font": { "size": 34, "weight": 700 }, "alignment": "left", "value": "", "enabled": false },
+    { "key": "message", "type": "text", "rect": [10, 38, 180, 30], "zOrder": 2, "font": { "size": 16, "weight": 600 }, "alignment": "left", "color": "#c3cad6", "text-overflow": "ellipsis", "value": "", "enabled": false },
+    { "key": "bar", "type": "bar", "rect": [10, 72, 180, 8], "subtype": 4, "border_w": 0, "bar_bg_c": "#344054", "bar_fill_c": "#32d583", "value": 0 },
+    { "key": "dots", "type": "pixmap", "rect": [10, 86, 180, 8], "enabled": false }
+  ]
+}

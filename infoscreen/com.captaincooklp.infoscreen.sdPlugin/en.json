@@ -1,0 +1,8 @@
+{
+  "Name": "InfoScreen",
+  "Description": "Dial flips through CPU, RAM, GPU, time and power draw from Home Assistant.",
+  "com.captaincooklp.infoscreen.info": {
+    "Name": "Info pages",
+    "Tooltip": "Rotate: change page. Press: automatic switching on/off."
+  }
+}
