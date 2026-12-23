@@ -1,11 +1,13 @@
 name: BLBattery Release
 # Monorepo: Das Plugin liegt in blbattery/, Tags heißen blbattery-vX.Y.Z.
+# Alle Release-Workflows laufen gleich ab (gemeinsame Schritte: .github/scripts/release.sh) und
+# dürfen gleichzeitig gestartet werden.
 # Zwei Wege:
-#  1. Actions -> BLBattery Release -> "Run workflow" (Branch main) mit Version (z. B. 0.2.0): hebt die Version in
-#     Cargo.toml und manifest.json an, committet, setzt den Tag blbattery-vX.Y.Z, baut das ZIP und
-#     veröffentlicht das GitHub-Release.
+#  1. Actions -> BLBattery Release -> "Run workflow" (Branch main) mit Version (z. B. 0.2.0): hebt die Version an,
+#     testet, baut das ZIP, committet, setzt den Tag blbattery-vX.Y.Z und veröffentlicht das GitHub-Release.
+#     Nach einem Fehler einfach noch einmal mit derselben Version starten.
 #  2. Manuell einen Tag pushen (git tag blbattery-v0.2.0 && git push origin blbattery-v0.2.0): baut und veröffentlicht.
-#     Die Version in Cargo.toml und manifest.json muss dann schon zum Tag passen.
+#     Die Version in den Dateien muss dann schon zum Tag passen.
 on:
   workflow_dispatch:
     inputs:
@@ -23,6 +25,10 @@ permissions:
   contents: write
 
 concurrency: release-blbattery
+
+env:
+  PLUGIN: blbattery
+  NAME: BLBattery
 
 defaults:
   run:
@@ -61,11 +67,10 @@ jobs:
 
       - name: Version bestimmen
         id: v
-        run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then v="${{ inputs.version }}"; else v="${GITHUB_REF_NAME}"; fi
-          v="${v#blbattery-}"; v="${v#v}"
-          echo "$v" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || { echo "Ungültige Version: $v"; exit 1; }
-          echo "version=$v" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_VERSION: ${{ inputs.version }}
+        run: ../.github/scripts/release.sh version
 
       - name: Version setzen (nur manueller Start)
         if: github.event_name == 'workflow_dispatch'
@@ -74,8 +79,8 @@ jobs:
       - name: Tag-Version prüfen (nur Tag-Push)
         if: github.event_name == 'push'
         run: |
-          cargo_v=$(grep -m1 -E '^version' Cargo.toml | sed -E 's/.*"([^"]+)".*/\1/')
-          test "$cargo_v" = "${{ steps.v.outputs.version }}" || { echo "Tag passt nicht zu Cargo.toml ($cargo_v)"; exit 1; }
+          file_v=$(grep -m1 -E '^version' Cargo.toml | sed -E 's/.*"([^"]+)".*/\1/')
+          test "$file_v" = "${{ steps.v.outputs.version }}" || { echo "Tag passt nicht zur Version in den Dateien ($file_v)"; exit 1; }
 
       - run: python scripts/validate_plugin.py
 
@@ -86,22 +91,6 @@ jobs:
       - run: cargo test --all-targets
       - run: cargo build --release
 
-      - name: Commit und Tag (nur manueller Start)
-        if: github.event_name == 'workflow_dispatch'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          tag="blbattery-v${{ steps.v.outputs.version }}"
-          # Version kann schon stimmen (z. B. erstes Release), dann ohne Versions-Commit
-          git diff --quiet || git commit -am "BLBattery: Release v${{ steps.v.outputs.version }}"
-          if gh release view "$tag" >/dev/null 2>&1; then echo "Release $tag gibt es schon"; exit 1; fi
-          # Ein Tag ohne Release stammt aus einem abgebrochenen Lauf und wird auf den aktuellen Stand verschoben
-          git tag -f "$tag"
-          git push origin HEAD
-          git push -f origin "refs/tags/$tag"
-
       - uses: actions/download-artifact@v4
         with:
           name: blbattery-linux
@@ -109,25 +98,28 @@ jobs:
 
       - name: ZIP bauen (Windows + Linux)
         run: |
-          tag="v${{ steps.v.outputs.version }}"
+          zip="BLBattery-v${{ steps.v.outputs.version }}.zip"
           mkdir -p dist
           # Git-Bash-cp hält "blbattery" für "blbattery.exe" (File exists), daher PowerShell
           powershell -NoProfile -Command "Copy-Item target/release/blbattery.exe com.captaincooklp.blbattery.sdPlugin/; Copy-Item linux-bin/blbattery com.captaincooklp.blbattery.sdPlugin/"
           # eigenes Skript statt Compress-Archive: Pfade mit /, Linux-Binary ausführbar
-          python scripts/package_zip.py "dist/BLBattery-$tag.zip"
-          (cd dist && sha256sum "BLBattery-$tag.zip" > "BLBattery-$tag.zip.sha256")
+          python scripts/package_zip.py "dist/$zip"
+          (cd dist && sha256sum "$zip" > "$zip.sha256")
 
       - uses: actions/upload-artifact@v4
         with:
           name: BLBattery-v${{ steps.v.outputs.version }}
           path: blbattery/dist/*
 
+      - name: Commit und Tag (nur manueller Start)
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          VERSION: ${{ steps.v.outputs.version }}
+        run: ../.github/scripts/release.sh commit
+
       - name: Release veröffentlichen
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          tag="blbattery-v${{ steps.v.outputs.version }}"
-          pre=""; if [ "${{ inputs.prerelease }}" = "true" ]; then pre="--prerelease"; fi
-          prev=$(git tag -l 'blbattery-v*' --sort=-v:refname | grep -vx "$tag" | head -1 || true)
-          notes=""; if [ -n "$prev" ]; then notes="--notes-start-tag $prev"; fi
-          gh release create "$tag" dist/* --title "BLBattery v${{ steps.v.outputs.version }}" --generate-notes $pre $notes
+          VERSION: ${{ steps.v.outputs.version }}
+          PRERELEASE: ${{ inputs.prerelease }}
+        run: ../.github/scripts/release.sh publish dist/*
