@@ -4,7 +4,12 @@ const NOW = 1_800_000_000_000
 const SLOT = String(Math.floor(NOW / 900_000))
 const WINDOW = 200_000
 
-function stubs(on: any, files: Map<string, string>, session = { id: 'abc', usd: 0 }) {
+function stubs(
+  on: any,
+  files: Map<string, string>,
+  session = { id: 'abc', usd: 0 },
+  write = (path: string, text: string) => void files.set(path, text),
+) {
   on('session.id', () => ({ value: session.id }))
   on('session.usage', () => ({
     value: { startedAt: 0, context: { window: WINDOW }, rateLimits: [], cost: { usd: session.usd } },
@@ -15,7 +20,7 @@ function stubs(on: any, files: Map<string, string>, session = { id: 'abc', usd: 
     return { value: files.get(e.path) }
   })
   on('fs.write', ($: any, e: any) => {
-    files.set(e.path, e.text)
+    write(e.path, e.text)
     return { value: undefined }
   })
   on('session.start', () => ({}))
@@ -90,13 +95,11 @@ test('setzt eine gespeicherte Sitzung fort und wechselt nach /clear die Datei', 
 
 test('ein Schreibfehler stört die Sitzung nicht', async ($, on) => {
   mock.clock(on, { now: NOW })
-  const files = new Map<string, string>()
   let attempts = 0
-  files.set = () => {
+  stubs(on, new Map(), undefined, () => {
     attempts += 1
     throw new Error('Platte voll')
-  }
-  stubs(on, files)
+  })
   const answer = await $.turn.complete(turn(usage(1, 1)))
   expect(answer.text).toBe('ok')
   expect(attempts).toBe(1)
