@@ -31,7 +31,7 @@ class WsClient extends EventEmitter {
       const end = this.buf.indexOf('\r\n\r\n');
       if (end < 0) return;
       const head = this.buf.subarray(0, end).toString();
-      if (!/^HTTP\/1\.1 101/.test(head)) return this.emit('error', new Error('Handshake fehlgeschlagen: ' + head.split('\r\n')[0]));
+      if (!/^HTTP\/1\.1 101/.test(head)) return this.emit('error', new Error('Handshake failed: ' + head.split('\r\n')[0]));
       this.buf = this.buf.subarray(end + 4);
       this.open = true;
       this.emit('open');

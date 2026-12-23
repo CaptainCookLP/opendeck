@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,13 +9,13 @@
 <body>
 <header>
   <div class="brand"><svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="3"/><path d="M7 8h.01M12 8h.01M17 8h.01" stroke-width="3.2"/><circle cx="8" cy="15.3" r="2.2"/><circle cx="16" cy="15.3" r="2.2"/></svg>VirtualOpenDeck</div>
-  <nav id="tabs" aria-label="Geräte"></nav>
+  <nav id="tabs" aria-label="Devices" data-i18n-label="devices"></nav>
   <div class="tools">
-    <select id="model" aria-label="Modell"></select>
-    <button id="add" class="primary">Hinzufügen</button>
-    <label class="chk"><input type="checkbox" id="nums"> Nummern</label>
+    <select id="model" aria-label="Model" data-i18n-label="model"></select>
+    <button id="add" class="primary" data-i18n="add">Add</button>
+    <label class="chk"><input type="checkbox" id="nums"> <span data-i18n="numbers">Numbers</span></label>
     <label class="zoom">Zoom <input type="range" id="zoom" min="50" max="200" step="10" value="100"></label>
-    <span id="status" class="pill">OpenDeck getrennt</span>
+    <span id="status" class="pill">OpenDeck disconnected</span>
   </div>
 </header>
 <main id="stage"></main>

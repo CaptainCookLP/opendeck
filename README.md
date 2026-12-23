@@ -40,7 +40,7 @@ This table is updated automatically after every release, please don't edit it by
 
 ## The plugins
 
-Click an image to open the full documentation. The images are previews showing the German interface. Fonts and spacing may differ slightly on your device.
+Click an image to open the full documentation. The images are previews. Except for VirtualOpenDeck, they show the German interface. Fonts and spacing may differ slightly on your device.
 
 ### SteamVolume
 
@@ -82,7 +82,7 @@ Five standard features for Windows (Windows 10 version 1809 or later) in one plu
 
 ### VirtualOpenDeck
 
-Provides virtual Ajazz controllers (AKP03, AKP05, AKP153) that you operate in the browser. OpenDeck treats them like real devices. You can change the port of the web interface with the settings key. The web interface is only available in German so far.
+Provides virtual Ajazz controllers (AKP03, AKP05, AKP153) that you operate in the browser. OpenDeck treats them like real devices. You can change the port of the web interface with the settings key. The web interface is in English, or in German if your browser is set to German.
 
 [![VirtualOpenDeck: web interface, settings key and settings](virtualopendeck/docs/vorschau.png)](virtualopendeck/README.md)
 

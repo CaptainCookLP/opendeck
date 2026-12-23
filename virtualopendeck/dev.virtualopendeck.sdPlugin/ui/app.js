@@ -1,6 +1,22 @@
 'use strict';
 const $ = (s, r = document) => r.querySelector(s);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+// Englisch, außer der Browser steht auf Deutsch
+const I18N = {
+  en: { devices: 'Devices', model: 'Model', add: 'Add', numbers: 'Numbers', connected: 'connected', disconnected: 'disconnected',
+        remove: 'Remove device', empty: 'No device yet.<br>Choose a model above and click “Add”.',
+        dials: 'Dials: drag the ring or use the mouse wheel to rotate · click the cap to press', keys: 'Click or hold the keys',
+        key: 'Key {n}', dial: 'Dial {n}', press: 'Press dial {n}' },
+  de: { devices: 'Geräte', model: 'Modell', add: 'Hinzufügen', numbers: 'Nummern', connected: 'verbunden', disconnected: 'getrennt',
+        remove: 'Gerät entfernen', empty: 'Noch kein Gerät.<br>Modell oben wählen und „Hinzufügen“ klicken.',
+        dials: 'Drehregler: Ring ziehen oder Mausrad = drehen · Kappe klicken = drücken', keys: 'Tasten klicken oder gedrückt halten',
+        key: 'Taste {n}', dial: 'Drehregler {n}', press: 'Drehregler {n} drücken' },
+};
+const lang = navigator.language.toLowerCase().startsWith('de') ? 'de' : 'en';
+const tr = (k, n) => I18N[lang][k].replace('{n}', n);
+document.documentElement.lang = lang;
+document.querySelectorAll('[data-i18n]').forEach((e) => { e.textContent = tr(e.dataset.i18n); });
+document.querySelectorAll('[data-i18n-label]').forEach((e) => { e.setAttribute('aria-label', tr(e.dataset.i18nLabel)); });
 let st = { connected: false, models: {}, devices: [] };
 let current = localStorage.getItem('vd.current');
 const post = (url, body) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -10,7 +26,7 @@ const cur = () => st.devices.find((d) => d.id === current);
 function render() {
   const pill = $('#status');
   pill.className = 'pill' + (st.connected ? ' on' : '');
-  pill.textContent = 'OpenDeck ' + (st.connected ? 'verbunden' : 'getrennt');
+  pill.textContent = 'OpenDeck ' + tr(st.connected ? 'connected' : 'disconnected');
   const sel = $('#model');
   if (!sel.options.length) for (const [k, v] of Object.entries(st.models)) sel.add(new Option(v, k));
   if (!cur()) current = st.devices[0]?.id;
@@ -20,15 +36,15 @@ function render() {
   for (const d of st.devices) {
     const t = el('div', 'tab' + (d.id === current ? ' on' : ''), `<span>${d.name}</span>`);
     t.onclick = () => { current = d.id; render(); };
-    const x = el('button', 'x', '✕'); x.title = 'Gerät entfernen';
+    const x = el('button', 'x', '✕'); x.title = tr('remove');
     x.onclick = (e) => { e.stopPropagation(); post('/api/devices/remove', { id: d.id }); };
     t.append(x); tabs.append(t);
   }
   const stage = $('#stage'); stage.replaceChildren();
   const d = cur();
-  if (!d) { stage.append(el('p', 'empty', 'Noch kein Gerät.<br>Modell oben wählen und „Hinzufügen“ klicken.')); return; }
+  if (!d) { stage.append(el('p', 'empty', tr('empty'))); return; }
   const wrap = el('div', 'zoomwrap');
-  wrap.append(deckEl(d), el('div', 'caption', d.encoders ? 'Drehregler: Ring ziehen oder Mausrad = drehen · Kappe klicken = drücken' : 'Tasten klicken oder gedrückt halten'));
+  wrap.append(deckEl(d), el('div', 'caption', tr(d.encoders ? 'dials' : 'keys')));
   stage.append(wrap);
 }
 
@@ -54,7 +70,7 @@ function deckEl(d) {
   for (let p = 0; p < d.rows * d.cols; p++) {
     const lcd = p < d.lcdKeys;
     const b = el('button', 'key' + (lcd ? '' : ' btn'));
-    b.dataset.pos = p; b.title = `Taste ${p}`;
+    b.dataset.pos = p; b.title = tr('key', p);
     b.innerHTML = lcd ? `<span class="lcd"${d.images[p] ? ` style="background-image:url('${d.images[p]}')"` : ''}></span><span class="n">${p}</span>` : `<span class="n">${p}</span>`;
     bindPress(b, () => input(d.id, 'keyDown', p), () => input(d.id, 'keyUp', p));
     grid.append(b);
@@ -76,8 +92,8 @@ function deckEl(d) {
 
 function encoderEl(d, i) {
   const wrap = el('div', 'enc');
-  const knob = el('div', 'knob'); knob.title = `Encoder ${i}`;
-  const ring = el('div', 'ring'); const cap = el('button', 'cap'); cap.title = `Encoder ${i} drücken`;
+  const knob = el('div', 'knob'); knob.title = tr('dial', i);
+  const ring = el('div', 'ring'); const cap = el('button', 'cap'); cap.title = tr('press', i);
   knob.append(ring, cap);
   let angle = 0;
   const turn = (t) => { angle += t * 18; ring.style.transform = `rotate(${angle}deg)`; input(d.id, 'encoderChange', i, { ticks: t }); };
