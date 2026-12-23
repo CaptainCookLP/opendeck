@@ -7,6 +7,7 @@ Sammlung von Plugins für [OpenDeck](https://github.com/nekename/OpenDeck), als 
 | [`virtualopendeck/`](virtualopendeck/) | VirtualOpenDeck: virtuelle Geräte im Browser | [`virtualopendeck-vX.Y.Z`](https://github.com/CaptainCookLP/opendeck/releases?q=virtualopendeck) |
 | [`steamvolume/`](steamvolume/) | SteamVolume: Drehregler steuert die Lautstärke des laufenden Steam-Spiels | [`steamvolume-vX.Y.Z`](https://github.com/CaptainCookLP/opendeck/releases?q=steamvolume) |
 | [`blbattery/`](blbattery/) | BLBattery: Akkustand verbundener Bluetooth-Geräte auf einem Button | [`blbattery-vX.Y.Z`](https://github.com/CaptainCookLP/opendeck/releases?q=blbattery) |
+| [`infoscreen/`](infoscreen/) | InfoScreen: Drehregler blättert durch CPU, RAM, GPU, Uhrzeit und Stromverbrauch (Home Assistant) | [`infoscreen-vX.Y.Z`](https://github.com/CaptainCookLP/opendeck/releases?q=infoscreen) |
 
 ## Branches
 

@@ -1,0 +1,51 @@
+{
+  "Name": "InfoScreen",
+  "Version": "0.0.1.0",
+  "Author": "CaptainCookLP",
+  "Description": "Drehregler blättert durch CPU, RAM, GPU, Uhrzeit und den Stromverbrauch aus Home Assistant.",
+  "UUID": "com.captaincooklp.infoscreen",
+  "Icon": "icons/plugin",
+  "Category": "InfoScreen",
+  "CategoryIcon": "icons/plugin",
+  "CodePath": "infoscreen.exe",
+  "CodePathWin": "infoscreen.exe",
+  "CodePathLin": "infoscreen",
+  "SDKVersion": 2,
+  "Software": {
+    "MinimumVersion": "6.4"
+  },
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    },
+    {
+      "Platform": "linux"
+    }
+  ],
+  "Actions": [
+    {
+      "UUID": "com.captaincooklp.infoscreen.info",
+      "Name": "Info-Seiten",
+      "Tooltip": "Drehen: Seite wechseln. Drücken: automatischer Wechsel an/aus.",
+      "Icon": "icons/action",
+      "Controllers": [
+        "Encoder"
+      ],
+      "Encoder": {
+        "layout": "layouts/info.json",
+        "Icon": "icons/action",
+        "TriggerDescription": {
+          "Rotate": "Seite wechseln",
+          "Push": "Automatischer Wechsel an/aus"
+        }
+      },
+      "PropertyInspectorPath": "pi/index.html",
+      "States": [
+        {
+          "Image": "icons/action"
+        }
+      ]
+    }
+  ]
+}

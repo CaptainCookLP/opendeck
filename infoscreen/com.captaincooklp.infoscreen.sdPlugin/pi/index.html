@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>InfoScreen</title>
+<style>
+  body { font: 13px sans-serif; background: #2d2d2d; color: #d8d8d8; margin: 0; padding: 12px; }
+  label, .label { display: block; margin: 12px 0 4px; }
+  h2 { font-size: 13px; margin: 20px 0 0; padding-top: 12px; border-top: 1px solid #4a4a4a; color: #eee; }
+  input[type=text], input[type=password], select, button { width: 100%; box-sizing: border-box; padding: 6px; background: #3d3d3d; color: #eee; border: 1px solid #555; border-radius: 4px; }
+  button { margin-top: 8px; cursor: pointer; }
+  .hint { color: #a8a8a8; font-size: 12px; margin-top: 4px; }
+  .hint.ok { color: #7ee787; }
+  .hint.fail { color: #ff938c; }
+  .check { display: flex; align-items: center; gap: 6px; margin: 4px 0; }
+  .range { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
+  .range input[type=color] { width: 36px; height: 28px; padding: 2px; background: #3d3d3d; border: 1px solid #555; border-radius: 4px; }
+  .range input[type=number] { width: 60px; padding: 5px; background: #3d3d3d; color: #eee; border: 1px solid #555; border-radius: 4px; }
+</style>
+</head>
+<body>
+  <div class="label" data-i18n="pages"></div>
+  <label class="check"><input type="checkbox" id="cpu"> <span data-i18n="cpu"></span></label>
+  <label class="check"><input type="checkbox" id="ram"> <span data-i18n="ram"></span></label>
+  <label class="check"><input type="checkbox" id="gpu"> <span data-i18n="gpu"></span></label>
+  <label class="check"><input type="checkbox" id="clock"> <span data-i18n="clock"></span></label>
+  <label class="check"><input type="checkbox" id="power"> <span data-i18n="power"></span></label>
+
+  <label for="interval" data-i18n="interval"></label>
+  <select id="interval"></select>
+  <div class="hint" data-i18n="interval_hint"></div>
+
+  <div class="label" data-i18n="ranges"></div>
+  <div class="range"><input type="color" id="colorLow"><span data-i18n="upto"></span><input type="number" id="mid" min="1" max="98"> %</div>
+  <div class="range"><input type="color" id="colorMid"><span data-i18n="upto"></span><input type="number" id="high" min="2" max="99"> %</div>
+  <div class="range"><input type="color" id="colorHigh"><span data-i18n="above"></span></div>
+
+  <h2>Home Assistant</h2>
+  <label for="haUrl" data-i18n="url"></label>
+  <input type="text" id="haUrl" placeholder="http://homeassistant.local:8123" spellcheck="false">
+  <label for="haToken" data-i18n="token"></label>
+  <input type="password" id="haToken" autocomplete="off">
+  <div class="hint" data-i18n="token_hint"></div>
+  <button id="connect" data-i18n="connect"></button>
+  <div id="status" class="hint" role="status"></div>
+  <label for="entity" data-i18n="sensor"></label>
+  <select id="entity"></select>
+
+<script>
+// Sprachen wie in OpenDeck (translations/): en, de, ko, pt_BR, sv, uk. Fallback: en.
+const I18N = {
+  en: { pages: 'Pages', cpu: 'CPU load', ram: 'RAM usage', gpu: 'GPU load', clock: 'Time and date', power: 'Power draw (Home Assistant)',
+        interval: 'Automatic switching', every: 'Every {n} s', interval_hint: 'Press the dial to start or stop it. Turning changes the page by hand and stops it.',
+        ranges: 'Colour ranges for load', upto: 'up to', above: 'above', url: 'Address', token: 'Access token',
+        token_hint: 'Create it in Home Assistant: your profile → Security → Long-lived access tokens. Applies to all dials.',
+        connect: 'Connect and load sensors', sensor: 'Power sensor', none: 'None (page hidden)',
+        st_searching: 'Connecting…', st_ok: 'Connected, {n} power sensors found', st_empty: 'Connected, but no power sensor (W) found',
+        st_not_configured: 'Enter address and token', st_unreachable: 'No Home Assistant reachable at this address', st_unauthorized: 'Token rejected' },
+  de: { pages: 'Seiten', cpu: 'CPU-Auslastung', ram: 'RAM-Auslastung', gpu: 'GPU-Auslastung', clock: 'Uhrzeit und Datum', power: 'Stromverbrauch (Home Assistant)',
+        interval: 'Automatischer Wechsel', every: 'Alle {n} s', interval_hint: 'Drücken startet und stoppt ihn. Drehen wechselt die Seite von Hand und stoppt ihn.',
+        ranges: 'Farbstufen für die Auslastung', upto: 'bis', above: 'darüber', url: 'Adresse', token: 'Zugriffstoken',
+        token_hint: 'In Home Assistant erstellen: eigenes Profil → Sicherheit → Langlebige Zugriffstoken. Gilt für alle Drehregler.',
+        connect: 'Verbinden und Sensoren laden', sensor: 'Leistungssensor', none: 'Keiner (Seite ausgeblendet)',
+        st_searching: 'Verbinde…', st_ok: 'Verbunden, {n} Leistungssensoren gefunden', st_empty: 'Verbunden, aber kein Leistungssensor (W) gefunden',
+        st_not_configured: 'Adresse und Token eintragen', st_unreachable: 'Unter dieser Adresse ist kein Home Assistant erreichbar', st_unauthorized: 'Token ungültig' },
+  ko: { pages: '페이지', cpu: 'CPU 사용률', ram: 'RAM 사용률', gpu: 'GPU 사용률', clock: '시간과 날짜', power: '전력 사용량 (Home Assistant)',
+        interval: '자동 전환', every: '{n}초마다', interval_hint: '다이얼을 누르면 시작하거나 멈춥니다. 돌리면 페이지가 수동으로 바뀌고 자동 전환이 멈춥니다.',
+        ranges: '사용률 색상 범위', upto: '이하', above: '초과', url: '주소', token: '액세스 토큰',
+        token_hint: 'Home Assistant에서 생성: 프로필 → 보안 → 장기 액세스 토큰. 모든 다이얼에 적용됩니다.',
+        connect: '연결하고 센서 불러오기', sensor: '전력 센서', none: '없음 (페이지 숨김)',
+        st_searching: '연결 중…', st_ok: '연결됨, 전력 센서 {n}개 찾음', st_empty: '연결되었지만 전력 센서(W)가 없습니다',
+        st_not_configured: '주소와 토큰을 입력하세요', st_unreachable: '이 주소에서 Home Assistant에 연결할 수 없습니다', st_unauthorized: '토큰이 거부되었습니다' },
+  pt_BR: { pages: 'Páginas', cpu: 'Uso da CPU', ram: 'Uso da RAM', gpu: 'Uso da GPU', clock: 'Hora e data', power: 'Consumo de energia (Home Assistant)',
+        interval: 'Troca automática', every: 'A cada {n} s', interval_hint: 'Pressione para iniciar ou parar. Girar troca a página manualmente e para a troca automática.',
+        ranges: 'Faixas de cor para o uso', upto: 'até', above: 'acima', url: 'Endereço', token: 'Token de acesso',
+        token_hint: 'Crie no Home Assistant: seu perfil → Segurança → Tokens de acesso de longa duração. Vale para todos os botões.',
+        connect: 'Conectar e carregar sensores', sensor: 'Sensor de potência', none: 'Nenhum (página oculta)',
+        st_searching: 'Conectando…', st_ok: 'Conectado, {n} sensores de potência encontrados', st_empty: 'Conectado, mas nenhum sensor de potência (W) encontrado',
+        st_not_configured: 'Informe endereço e token', st_unreachable: 'Nenhum Home Assistant acessível neste endereço', st_unauthorized: 'Token recusado' },
+  sv: { pages: 'Sidor', cpu: 'CPU-belastning', ram: 'RAM-användning', gpu: 'GPU-belastning', clock: 'Tid och datum', power: 'Effekt (Home Assistant)',
+        interval: 'Automatiskt byte', every: 'Var {n}:e s', interval_hint: 'Tryck på vredet för att starta eller stoppa. Vridning byter sida manuellt och stoppar det.',
+        ranges: 'Färgintervall för belastning', upto: 'upp till', above: 'över', url: 'Adress', token: 'Åtkomsttoken',
+        token_hint: 'Skapa i Home Assistant: din profil → Säkerhet → Långlivade åtkomsttoken. Gäller alla vred.',
+        connect: 'Anslut och hämta sensorer', sensor: 'Effektsensor', none: 'Ingen (sidan döljs)',
+        st_searching: 'Ansluter…', st_ok: 'Ansluten, {n} effektsensorer hittades', st_empty: 'Ansluten, men ingen effektsensor (W) hittades',
+        st_not_configured: 'Ange adress och token', st_unreachable: 'Ingen Home Assistant kan nås på adressen', st_unauthorized: 'Token nekad' },
+  uk: { pages: 'Сторінки', cpu: 'Навантаження CPU', ram: 'Використання RAM', gpu: 'Навантаження GPU', clock: 'Час і дата', power: 'Споживання (Home Assistant)',
+        interval: 'Автоматичне перемикання', every: 'Кожні {n} с', interval_hint: 'Натискання запускає або зупиняє його. Обертання змінює сторінку вручну й зупиняє його.',
+        ranges: 'Діапазони кольорів для навантаження', upto: 'до', above: 'вище', url: 'Адреса', token: 'Токен доступу',
+        token_hint: 'Створіть у Home Assistant: ваш профіль → Безпека → Довгострокові токени доступу. Діє для всіх регуляторів.',
+        connect: 'Підключитися й завантажити сенсори', sensor: 'Сенсор потужності', none: 'Немає (сторінку приховано)',
+        st_searching: 'Підключення…', st_ok: 'Підключено, знайдено сенсорів потужності: {n}', st_empty: 'Підключено, але сенсорів потужності (W) не знайдено',
+        st_not_configured: 'Введіть адресу й токен', st_unreachable: 'За цією адресою Home Assistant недоступний', st_unauthorized: 'Токен відхилено' },
+};
+// Wie in src/settings.rs
+const DEFAULTS = { interval: 5, mid: 60, high: 85, colorLow: '#32d583', colorMid: '#fdb022', colorHigh: '#f97066', entity: '' };
+const PAGES = ['cpu', 'ram', 'gpu', 'clock', 'power'];
+const INTERVALS = [3, 5, 10, 15, 30, 60];
+
+function pickLang(code) {
+  const base = String(code || '').toLowerCase().replace('-', '_').split('_')[0];
+  return { de: 'de', ko: 'ko', pt: 'pt_BR', sv: 'sv', uk: 'uk' }[base] || 'en';
+}
+let T = I18N.en;
+const $ = id => document.getElementById(id);
+const tr = (k, vars = {}) => (T[k] || I18N.en[k] || k).replace(/\{(\w+)\}/g, (_, n) => vars[n] ?? '');
+
+let ws, ctx, action, settings = { ...DEFAULTS }, sensors = [], globalsLoaded = false;
+
+function applyLang(code) {
+  const l = pickLang(code);
+  T = I18N[l];
+  document.documentElement.lang = l.replace('_', '-');
+  document.querySelectorAll('[data-i18n]').forEach(e => { e.textContent = tr(e.dataset.i18n); });
+  $('interval').replaceChildren(...INTERVALS.map(n => new Option(tr('every', { n }), n)));
+}
+
+function fill() {
+  for (const p of PAGES) $(p).checked = (settings.pages || {})[p] !== false;
+  for (const k of ['interval', 'mid', 'high', 'colorLow', 'colorMid', 'colorHigh']) $(k).value = settings[k];
+  fillSensors();
+}
+
+function fillSensors() {
+  const options = sensors.map(s => new Option(s.value == null ? s.name : `${s.name} (${s.value} ${s.unit})`, s.id));
+  // Gespeicherten Sensor behalten, auch wenn er gerade nicht in der Liste steht
+  if (settings.entity && !sensors.some(s => s.id === settings.entity)) options.unshift(new Option(settings.entity, settings.entity));
+  $('entity').replaceChildren(new Option(tr('none'), ''), ...options);
+  $('entity').value = settings.entity;
+}
+
+function send(event, payload) {
+  if (ws && ws.readyState === 1) ws.send(JSON.stringify({ event, action, context: ctx, payload }));
+}
+
+function status(key, cls = '', vars = {}) {
+  $('status').textContent = tr('st_' + key, vars);
+  $('status').className = 'hint ' + cls;
+}
+
+function loadSensors() {
+  status('searching');
+  send('sendToPlugin', { cmd: 'sensors', haUrl: $('haUrl').value, haToken: $('haToken').value });
+}
+
+function connectElgatoStreamDeckSocket(port, inUUID, registerEvent, info, actionInfo) {
+  ctx = inUUID;
+  let lang = navigator.language;
+  try { lang = JSON.parse(info).application.language || lang; } catch (e) {}
+  const ai = JSON.parse(actionInfo);
+  action = ai.action;
+  settings = { ...DEFAULTS, ...ai.payload.settings };
+  applyLang(lang);
+  fill();
+  status('not_configured');
+  ws = new WebSocket('ws://127.0.0.1:' + port);
+  ws.onopen = () => {
+    ws.send(JSON.stringify({ event: registerEvent, uuid: ctx }));
+    send('getGlobalSettings');
+  };
+  ws.onmessage = e => handle(JSON.parse(e.data));
+}
+
+function handle(m) {
+  if (m.event === 'didReceiveSettings') {
+    // Ein Druck auf den Drehregler speichert "auto", das darf save() nicht ueberschreiben.
+    if (m.context === ctx) { settings = { ...DEFAULTS, ...m.payload.settings }; fill(); }
+  } else if (m.event === 'didReceiveGlobalSettings') {
+    if (globalsLoaded) return;
+    globalsLoaded = true;
+    $('haUrl').value = m.payload.settings.haUrl || '';
+    $('haToken').value = m.payload.settings.haToken || '';
+    if ($('haUrl').value && $('haToken').value) loadSensors();
+  } else if (m.event === 'sendToPropertyInspector') {
+    const p = m.payload;
+    sensors = p.sensors;
+    fillSensors();
+    if (p.status !== 'ok') status(p.status, p.status === 'not_configured' ? '' : 'fail');
+    else if (sensors.length) status('ok', 'ok', { n: sensors.length });
+    else status('empty');
+  }
+}
+
+function save() {
+  const number = (id, min, max) => Math.min(max, Math.max(min, Math.round(+$(id).value) || DEFAULTS[id]));
+  const mid = number('mid', 1, 98);
+  settings = {
+    ...settings,
+    pages: Object.fromEntries(PAGES.map(p => [p, $(p).checked])),
+    interval: +$('interval').value,
+    mid,
+    high: number('high', mid + 1, 99),
+    colorLow: $('colorLow').value, colorMid: $('colorMid').value, colorHigh: $('colorHigh').value,
+    entity: $('entity').value,
+  };
+  $('mid').value = settings.mid;
+  $('high').value = settings.high;
+  send('setSettings', settings);
+}
+
+function connect() {
+  globalsLoaded = true;
+  send('setGlobalSettings', { haUrl: $('haUrl').value.trim(), haToken: $('haToken').value.trim() });
+  loadSensors();
+}
+
+[...PAGES, 'interval', 'mid', 'high', 'colorLow', 'colorMid', 'colorHigh', 'entity'].forEach(id => $(id).addEventListener('change', save));
+['haUrl', 'haToken'].forEach(id => $(id).addEventListener('change', connect));
+$('connect').addEventListener('click', connect);
+applyLang(navigator.language);
+fill();
+</script>
+</body>
+</html>
