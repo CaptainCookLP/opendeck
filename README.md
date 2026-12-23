@@ -2,6 +2,8 @@
 
 Sammlung von Plugins für [OpenDeck](https://github.com/nekename/OpenDeck), als Monorepo.
 
+**Website mit Downloads und Installationsanleitung:** <https://captaincooklp.github.io/opendeck/>
+
 | Ordner | Plugin |
 |---|---|
 | [`virtualopendeck/`](virtualopendeck/) | VirtualOpenDeck: virtuelle Geräte im Browser |
@@ -16,12 +18,13 @@ Sammlung von Plugins für [OpenDeck](https://github.com/nekename/OpenDeck), als 
 | Plugin | Neueste Version | Datum | Download | Versionen |
 |---|---|---|---|---|
 | [BLBattery](blbattery/) | [v0.2.0](https://github.com/CaptainCookLP/opendeck/releases/tag/blbattery-v0.2.0) | 23.12.2026 | [BLBattery-v0.2.0.zip](https://github.com/CaptainCookLP/opendeck/releases/download/blbattery-v0.2.0/BLBattery-v0.2.0.zip) | [alle](https://github.com/CaptainCookLP/opendeck/releases?q=blbattery) |
+| [Essentials](essentials/) | noch kein Release | | | |
 | [InfoScreen](infoscreen/) | [v0.2.0](https://github.com/CaptainCookLP/opendeck/releases/tag/infoscreen-v0.2.0) | 23.12.2026 | [InfoScreen-v0.2.0.zip](https://github.com/CaptainCookLP/opendeck/releases/download/infoscreen-v0.2.0/InfoScreen-v0.2.0.zip) | [alle](https://github.com/CaptainCookLP/opendeck/releases?q=infoscreen) |
 | [SteamVolume](steamvolume/) | [v0.2.0](https://github.com/CaptainCookLP/opendeck/releases/tag/steamvolume-v0.2.0) | 23.12.2026 | [SteamVolume-v0.2.0.zip](https://github.com/CaptainCookLP/opendeck/releases/download/steamvolume-v0.2.0/SteamVolume-v0.2.0.zip) | [alle](https://github.com/CaptainCookLP/opendeck/releases?q=steamvolume) |
 | [VirtualOpenDeck](virtualopendeck/) | [v0.2.0](https://github.com/CaptainCookLP/opendeck/releases/tag/virtualopendeck-v0.2.0) | 23.12.2026 | [dev.virtualopendeck-0.2.0.zip](https://github.com/CaptainCookLP/opendeck/releases/download/virtualopendeck-v0.2.0/dev.virtualopendeck-0.2.0.zip) | [alle](https://github.com/CaptainCookLP/opendeck/releases?q=virtualopendeck) |
 <!-- releases:end -->
 
-Die Tabelle wird nach jedem Release automatisch aktualisiert, bitte nicht von Hand ändern.
+Die Tabelle und die Downloads auf der Website werden nach jedem Release automatisch aktualisiert, bitte nicht von Hand ändern.
 
 ## Plugins im Überblick
 
@@ -89,7 +92,11 @@ Jedes Plugin hat eigene Workflows unter `.github/workflows/` (`<plugin>-ci.yml`,
 
 Ein Release startest du unter Actions → *&lt;Plugin&gt; Release* → *Run workflow* (Branch `main`) mit der neuen Version. Der Workflow hebt die Version im Plugin-Ordner an, testet, baut das ZIP nur dieses Plugins, committet, setzt den Tag `<plugin>-vX.Y.Z` und veröffentlicht das GitHub-Release mit ZIP und SHA-256. Alle Plugins laufen gleich ab (gemeinsame Schritte in `.github/scripts/release.sh`) und dürfen gleichzeitig gestartet werden. Schlägt ein Lauf fehl, startest du ihn mit derselben Version noch einmal. Alternativ einen passenden Tag pushen, z. B. `git tag steamvolume-v0.2.0 && git push origin steamvolume-v0.2.0`.
 
-Danach trägt der Workflow *README Releases* (`readme-releases.yml`) die neue Version oben in die Tabelle auf `main` ein. Er lässt sich auch von Hand starten. Bei einem neuen Plugin muss der Name seines Release-Workflows dort ergänzt werden.
+Danach trägt der Workflow *README Releases* (`readme-releases.yml`) die neue Version oben in die Tabelle und auf der Website ein (Branch `main`). Er lässt sich auch von Hand starten. Bei einem neuen Plugin muss der Name seines Release-Workflows dort ergänzt werden.
+
+## Website
+
+Die Seite liegt in `index.html` und `website/` und wird über GitHub Pages aus dem Branch `main` veröffentlicht, Änderungen erscheinen also nach dem Merge nach `main`. Bei einem neuen Plugin muss dort ein Abschnitt mit den Markierungen `release:<plugin>` und `version:<plugin>` ergänzt werden. Zum Ansehen reicht es, die `index.html` im Browser zu öffnen.
 
 ## Änderungen aus den alten Plugin-Branches übernehmen
 

@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
-"""Schreibt die Tabelle "Aktuelle Releases" in der README im Wurzelordner neu.
+"""Schreibt die Tabelle "Aktuelle Releases" in der README im Wurzelordner neu und trägt
+Versionen und Downloads auf der Website (index.html) ein.
 
 Aufruf: readme_releases.py RELEASES.json
 RELEASES.json ist die Ausgabe von: gh api --paginate --slurp "repos/OWNER/REPO/releases?per_page=100"
 
 Welche Plugins es gibt, steht in .github/workflows/*-release.yml (PLUGIN und NAME unter env).
-Neue Plugins erscheinen dadurch von selbst.
+Neue Plugins erscheinen in der README dadurch von selbst. Auf der Website brauchen sie einen eigenen
+Abschnitt mit den Markierungen <!-- release:PLUGIN --><!-- /release --> und <!-- version:PLUGIN --><!-- /version -->.
 """
+import html
 import json
 import re
 import sys
@@ -35,17 +38,43 @@ def latest(releases, plugin):
     return max(found, key=lambda entry: entry[:2], default=None)
 
 
+def details(entry):
+    """Versionsnummer, Datum und ZIP eines Eintrags aus latest()."""
+    stable, version, release = entry
+    year, month, day = release["published_at"][:10].split("-")
+    archive = next((a for a in release["assets"] if a["name"].endswith(".zip")), None)
+    label = "v" + ".".join(map(str, version))
+    return label, "" if stable else " (Vorabversion)", f"{day}.{month}.{year}", archive
+
+
 def row(releases, plugin, name):
     all_versions = f"[alle]({REPO_URL}/releases?q={plugin})"
     entry = latest(releases, plugin)
     if entry is None:
         return f"| [{name}]({plugin}/) | noch kein Release | | | |"
-    stable, version, release = entry
-    label = f"[v{'.'.join(map(str, version))}]({release['html_url']})" + ("" if stable else " (Vorabversion)")
-    year, month, day = release["published_at"][:10].split("-")
-    archive = next((a for a in release["assets"] if a["name"].endswith(".zip")), None)
+    version, suffix, date, archive = details(entry)
+    label = f"[{version}]({entry[2]['html_url']}){suffix}"
     download = f"[{archive['name']}]({archive['browser_download_url']})" if archive else ""
-    return f"| [{name}]({plugin}/) | {label} | {day}.{month}.{year} | {download} | {all_versions} |"
+    return f"| [{name}]({plugin}/) | {label} | {date} | {download} | {all_versions} |"
+
+
+def website(text, releases, plugin, name):
+    """Füllt die Markierungen eines Plugins in der index.html."""
+    docs = f'<a href="{REPO_URL}/blob/main/{plugin}/README.md">Alle Details</a>'
+    entry = latest(releases, plugin)
+    if entry is None:
+        button, link = "<span>Der Download folgt mit dem ersten Release.</span>", "Folgt"
+    else:
+        version, suffix, date, archive = details(entry)
+        url = html.escape(archive["browser_download_url"] if archive else entry[2]["html_url"])
+        button = f'<a class="btn" href="{url}">{name} herunterladen</a><span>{version}{suffix} vom {date}</span>'
+        link = f'<a href="{url}">{version}</a>{suffix}'
+    for kind, content in (("release", f'<div class="get">{button}{docs}</div>'), ("version", link)):
+        pattern = rf"(<!-- {kind}:{re.escape(plugin)} -->).*?(<!-- /{kind} -->)"
+        text, count = re.subn(pattern, lambda m: m[1] + content + m[2], text, flags=re.S)
+        if count != 1:
+            print(f"::warning::index.html: Markierung {kind}:{plugin} kommt {count}-mal vor statt einmal")
+    return text
 
 
 def main():
@@ -63,6 +92,12 @@ def main():
     before, rest = text.split(START)
     after = rest.split(END)[1]
     readme.write_text(before + "\n".join([START, *table, END]) + after, encoding="utf-8", newline="\n")
+
+    site = ROOT / "index.html"
+    text = site.read_text(encoding="utf-8")
+    for plugin, name in plugins():
+        text = website(text, releases, plugin, name)
+    site.write_text(text, encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":
