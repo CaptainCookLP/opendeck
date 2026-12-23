@@ -1,0 +1,43 @@
+{
+  "Name": "TokenMeter",
+  "Version": "0.0.1.0",
+  "Author": "CaptainCookLP",
+  "Description": "Zeigt den Verbrauch von Claude Code auf einem Button und öffnet beim Drücken ein Programm.",
+  "UUID": "com.captaincooklp.tokenmeter",
+  "Icon": "icons/plugin",
+  "Category": "TokenMeter",
+  "CategoryIcon": "icons/plugin",
+  "CodePath": "tokenmeter.exe",
+  "CodePathWin": "tokenmeter.exe",
+  "CodePathLin": "tokenmeter",
+  "SDKVersion": 2,
+  "Software": {
+    "MinimumVersion": "6.4"
+  },
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    },
+    {
+      "Platform": "linux"
+    }
+  ],
+  "Actions": [
+    {
+      "UUID": "com.captaincooklp.tokenmeter.usage",
+      "Name": "Claude-Code-Verbrauch",
+      "Tooltip": "Zeigt Limits, Tokens, Kontext oder Kosten. Drücken: Programm öffnen.",
+      "Icon": "icons/action",
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "pi/index.html",
+      "States": [
+        {
+          "Image": "icons/action"
+        }
+      ]
+    }
+  ]
+}

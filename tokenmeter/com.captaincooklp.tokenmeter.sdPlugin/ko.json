@@ -1,0 +1,8 @@
+{
+  "Name": "TokenMeter",
+  "Description": "Claude Code 사용량을 키에 표시하고 누르면 프로그램을 엽니다.",
+  "com.captaincooklp.tokenmeter.usage": {
+    "Name": "Claude Code 사용량",
+    "Tooltip": "한도, 토큰, 컨텍스트 또는 비용을 표시합니다. 누르기: 프로그램 열기."
+  }
+}

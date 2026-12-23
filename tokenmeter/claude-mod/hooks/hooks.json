@@ -1,0 +1,4 @@
+{
+  "description": "TokenMeter: usage figures for OpenDeck",
+  "modules": ["./register.js"]
+}
