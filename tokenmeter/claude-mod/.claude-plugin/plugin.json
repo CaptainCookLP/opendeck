@@ -1,0 +1,8 @@
+{
+  "name": "tokenmeter",
+  "version": "1.0.0",
+  "description": "Writes plan limits, token counts and estimated cost of this session to ~/.tokenmeter for the TokenMeter plugin for OpenDeck",
+  "author": { "name": "CaptainCookLP" },
+  "homepage": "https://github.com/CaptainCookLP/opendeck/tree/main/tokenmeter",
+  "license": "MIT"
+}

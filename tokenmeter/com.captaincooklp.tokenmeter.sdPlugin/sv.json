@@ -1,0 +1,8 @@
+{
+  "Name": "TokenMeter",
+  "Description": "Visar användningen av Claude Code på en knapp och öppnar ett program vid tryck.",
+  "com.captaincooklp.tokenmeter.usage": {
+    "Name": "Claude Code-användning",
+    "Tooltip": "Visar gränser, tokens, kontext eller kostnad. Tryck: öppna program."
+  }
+}

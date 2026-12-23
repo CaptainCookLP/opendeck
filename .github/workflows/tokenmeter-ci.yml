@@ -1,0 +1,116 @@
+name: TokenMeter CI
+on:
+  push:
+    branches: [main, main-dev]
+    paths: ['tokenmeter/**', '.github/workflows/tokenmeter-ci.yml']
+  pull_request:
+    branches: [main, main-dev]
+    paths: ['tokenmeter/**', '.github/workflows/tokenmeter-ci.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: ci-tokenmeter-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: tokenmeter
+
+jobs:
+  validate:
+    name: Plugin-Struktur prüfen
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/validate_plugin.py
+
+  mod:
+    name: Mod für Claude Code prüfen
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Braucht weder Anmeldung noch Sitzung
+      - run: npm install -g @anthropic-ai/claude-code
+      - run: claude plugin validate claude-mod
+      - run: claude plugin test claude-mod
+
+  lint:
+    name: Format & Clippy (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: tokenmeter
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
+
+  test:
+    name: Tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: tokenmeter
+      - name: Unit- und Protokolltests
+        run: cargo test --all-targets
+
+  build-linux:
+    name: Linux-Binary bauen
+    needs: [validate, mod, lint, test]
+    runs-on: ubuntu-22.04 # ältere glibc, läuft so auf mehr Distributionen
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: tokenmeter
+      - run: cargo build --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tokenmeter-linux
+          path: tokenmeter/target/release/tokenmeter
+          retention-days: 1
+
+  build:
+    name: Plugin bauen (Windows + Linux in einem ZIP)
+    needs: [build-linux]
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: tokenmeter
+      - run: cargo build --release
+      - uses: actions/download-artifact@v4
+        with:
+          name: tokenmeter-linux
+          path: tokenmeter/linux-bin
+      - name: Plugin-Paket zusammenstellen
+        shell: pwsh
+        run: |
+          Copy-Item target/release/tokenmeter.exe com.captaincooklp.tokenmeter.sdPlugin/
+          Copy-Item linux-bin/tokenmeter com.captaincooklp.tokenmeter.sdPlugin/
+          python scripts/package_zip.py TokenMeter.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TokenMeter-${{ github.sha }}
+          path: tokenmeter/TokenMeter.zip
+          retention-days: 14
