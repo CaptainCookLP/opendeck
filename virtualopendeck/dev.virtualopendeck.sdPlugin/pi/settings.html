@@ -2,44 +2,67 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<title>Virtual Stream Controller – Einstellungen</title>
+<title>VirtualOpenDeck – Einstellungen</title>
 <style>
-  body { font: 13px sans-serif; background: #2d2d2d; color: #d8d8d8; margin: 0; padding: 12px; }
-  label { display: block; margin: 0 0 4px; }
-  .row { display: flex; gap: 6px; }
-  input, button { box-sizing: border-box; padding: 6px; background: #3d3d3d; color: #eee; border: 1px solid #555; border-radius: 4px; font: inherit; }
-  input { flex: 1; min-width: 0; }
-  button { cursor: pointer; }
+  /* Gemeinsamer Stil der Einstellungen, in allen Plugins gleich */
+  body { font: 13px system-ui, sans-serif; background: #2d2d2d; color: #c3cad6; margin: 0; }
+  section { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+  section + section { border-top: 1px solid #4a4d55; }
+  h2 { margin: 0; font-size: 13px; font-weight: 700; color: #f2f4f7; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  input:not([type=checkbox], [type=color]), select, button { width: 100%; min-height: 34px; box-sizing: border-box; padding: 6px 10px; border: 1px solid #667085; border-radius: 6px; background: #1f2127; color: #f2f4f7; font: inherit; }
+  button { background: #175cd3; border-color: #175cd3; color: #fff; font-weight: 600; cursor: pointer; }
+  button:hover { background: #1f6be8; }
   button:disabled { opacity: .5; cursor: default; }
-  .hint { color: #999; font-size: 12px; margin-top: 8px; word-break: break-word; }
-  .ok { color: #7ee787; }
-  .fail { color: #ff938c; }
-  a { color: #79c0ff; }
+  :focus-visible { outline: 2px solid #84adff; outline-offset: 1px; }
+  a { color: #84adff; }
+  .check { display: flex; align-items: center; gap: 8px; }
+  .check input { width: 16px; height: 16px; margin: 0; accent-color: #84adff; }
+  .range { display: flex; align-items: center; gap: 8px; min-height: 34px; }
+  .range input[type=color] { width: 36px; height: 28px; padding: 2px; box-sizing: border-box; background: #1f2127; border: 1px solid #667085; border-radius: 6px; }
+  .range input[type=number] { width: 64px; }
+  .range span { min-width: 52px; }
+  .hint, .status { font-size: 12px; line-height: 1.45; overflow-wrap: anywhere; }
+  .hint { color: #a9b1bf; }
+  .status { display: flex; align-items: baseline; gap: 8px; }
+  .status::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: #98a2b3; }
+  .status.ok::before { background: #32d583; }
+  .status.fail::before { background: #f97066; }
+  .status:empty { display: none; }
+  ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  ul:empty { display: none; }
+  li { display: flex; justify-content: space-between; gap: 8px; }
+  li .name { overflow-wrap: anywhere; }
+  li b { white-space: nowrap; color: #f2f4f7; }
+  li.none, li.none b { color: #a9b1bf; font-weight: 400; }
 </style>
 </head>
 <body>
-  <label for="port" data-i18n="port"></label>
-  <div class="row">
-    <input type="number" id="port" min="1024" max="65535" step="1" inputmode="numeric">
+  <section>
+    <h2 data-i18n="ui"></h2>
+    <div class="field">
+      <label for="port" data-i18n="port"></label>
+      <input type="number" id="port" min="1024" max="65535" step="1" inputmode="numeric">
+    </div>
     <button id="save" data-i18n="save"></button>
-  </div>
-  <div id="status" class="hint" aria-live="polite"></div>
-  <div class="hint"><span data-i18n="current"></span> <a id="url" href="#"></a></div>
-  <div class="hint" data-i18n="press"></div>
+    <div id="current" class="status"><span><span data-i18n="current"></span> <a id="url" href="#"></a></span></div>
+    <div id="status" class="status" role="status"></div>
+    <div class="hint" data-i18n="press"></div>
+  </section>
 
 <script>
 const I18N = {
-  de: { port: 'Port der Weboberfläche', save: 'Übernehmen', current: 'Aktuelle Adresse:',
+  de: { ui: 'Weboberfläche', port: 'Port', save: 'Übernehmen', current: 'Läuft auf',
         press: 'Taste drücken öffnet die Oberfläche im Browser.', saving: 'Wechsle Port …',
         saved: 'Gespeichert. Die Oberfläche läuft jetzt auf Port {port}.', invalid: 'Bitte einen Port zwischen 1024 und 65535 eingeben.' },
-  en: { port: 'Web UI port', save: 'Apply', current: 'Current address:',
+  en: { ui: 'Web UI', port: 'Port', save: 'Apply', current: 'Running at',
         press: 'Pressing the key opens the UI in the browser.', saving: 'Switching port …',
         saved: 'Saved. The UI now runs on port {port}.', invalid: 'Please enter a port between 1024 and 65535.' },
 };
 let T = I18N.de;
 const $ = (id) => document.getElementById(id);
 const tr = (k, vars = {}) => (T[k] || k).replace(/\{(\w+)\}/g, (_, n) => vars[n] ?? '');
-const status = (text, cls = '') => { $('status').textContent = text; $('status').className = 'hint ' + cls; };
+const status = (text, cls = '') => { $('status').textContent = text; $('status').className = 'status ' + cls; };
 
 let ws, ctx, action;
 function sendToPlugin(payload) {
@@ -51,6 +74,7 @@ function onState(p) {
   if (document.activeElement !== $('port') || p.ok !== undefined) $('port').value = p.port;
   $('url').textContent = p.url;
   $('url').href = p.url;
+  $('current').className = 'status ok';
   if (p.ok === true) status(tr('saved', { port: p.port }), 'ok');
   else if (p.ok === false) status(p.error, 'fail');
 }

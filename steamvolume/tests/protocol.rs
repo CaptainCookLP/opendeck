@@ -79,7 +79,8 @@ fn registers_and_shows_no_game() {
     let fb = recv(&mut ws);
     assert_eq!(fb["event"], "setFeedback");
     assert_eq!(fb["context"], "CTX");
-    assert_eq!(fb["payload"]["title"], "No game");
+    assert_eq!(fb["payload"]["label"], "SteamVolume");
+    assert_eq!(fb["payload"]["message"]["value"], "No game");
 }
 
 #[test]
@@ -113,7 +114,7 @@ fn detects_game_from_log_with_custom_steam_dir() {
         json!({"steamPath": d.to_string_lossy(), "step": 5}),
     );
     let fb = recv(&mut ws);
-    assert_eq!(fb["payload"]["title"], "Test Game");
+    assert_eq!(fb["payload"]["label"], "Test Game");
     assert!(fb["payload"]["icon"]
         .as_str()
         .unwrap()
@@ -176,7 +177,11 @@ fn display_follows_opendeck_language() {
         let (mut ws, _p) = start_with(Some(&empty), info);
         let _ = recv(&mut ws);
         will_appear(&mut ws, json!({}));
-        assert_eq!(recv(&mut ws)["payload"]["title"], title, "{info}");
+        assert_eq!(
+            recv(&mut ws)["payload"]["message"]["value"],
+            title,
+            "{info}"
+        );
     }
 }
 

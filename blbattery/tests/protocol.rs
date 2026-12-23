@@ -220,6 +220,12 @@ mod bluez {
         }
     }
 
+    /// Hervorgehobener Punkt fuer Geraet `n` von `total`.
+    fn active_dot(n: usize, total: usize) -> String {
+        let x = 72.0 + (n as f32 - 1.0 - (total as f32 - 1.0) / 2.0) * 12.0;
+        format!(r#"cx="{x:.1}" cy="136" r="3.5""#)
+    }
+
     fn assert_shows(svg: &str, parts: &[&str]) {
         for p in parts {
             assert!(svg.contains(p), "{p} fehlt in {svg}");
@@ -232,13 +238,22 @@ mod bluez {
         let mut deck = Deck::start(&b.address);
         deck.send("willAppear", json!({"settings":{}}));
         assert_shows(&deck.image(), &["Suche…"]);
-        assert_shows(&deck.image(), &["A Maus", "15%", "#f04438", "1/3"]);
+        assert_shows(
+            &deck.image(),
+            &["A Maus", "15%", "#f97066", &active_dot(1, 3)],
+        );
         deck.send("keyDown", json!({}));
-        assert_shows(&deck.image(), &["B Tasten", "40%", "#fdb022", "2/3"]);
+        assert_shows(
+            &deck.image(),
+            &["B Tasten", "40%", "#fdb022", &active_dot(2, 3)],
+        );
         deck.send("keyDown", json!({}));
-        assert_shows(&deck.image(), &["C Kopf", "90%", "#32d583", "3/3"]);
+        assert_shows(
+            &deck.image(),
+            &["C Kopf", "90%", "#32d583", &active_dot(3, 3)],
+        );
         deck.send("keyDown", json!({}));
-        assert_shows(&deck.image(), &["A Maus", "1/3"]);
+        assert_shows(&deck.image(), &["A Maus", &active_dot(1, 3)]);
 
         deck.send("sendToPlugin", json!({"cmd":"devices"}));
         let p = deck.recv()["payload"].clone();
@@ -274,10 +289,10 @@ mod bluez {
         let mut deck = Deck::start(&b.address);
         deck.send("willAppear", json!({"settings":{}}));
         assert_shows(&deck.image(), &["Suche…"]);
-        assert_shows(&deck.image(), &["A Maus", "1/3"]);
+        assert_shows(&deck.image(), &["A Maus", &active_dot(1, 3)]);
         b.devices.lock().unwrap()[0].connected = false;
         deck.send("sendToPlugin", json!({"cmd":"rescan"}));
-        assert_shows(&deck.image(), &["B Tasten", "1/2"]);
+        assert_shows(&deck.image(), &["B Tasten", &active_dot(1, 2)]);
         for d in b.devices.lock().unwrap().iter_mut() {
             d.connected = false;
         }

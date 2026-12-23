@@ -10,7 +10,7 @@ const cur = () => st.devices.find((d) => d.id === current);
 function render() {
   const pill = $('#status');
   pill.className = 'pill' + (st.connected ? ' on' : '');
-  pill.textContent = 'OpenDeck: ' + (st.connected ? 'verbunden' : 'getrennt');
+  pill.textContent = 'OpenDeck ' + (st.connected ? 'verbunden' : 'getrennt');
   const sel = $('#model');
   if (!sel.options.length) for (const [k, v] of Object.entries(st.models)) sel.add(new Option(v, k));
   if (!cur()) current = st.devices[0]?.id;

@@ -4,74 +4,97 @@
 <meta charset="utf-8">
 <title>BLBattery</title>
 <style>
-  body { font: 13px sans-serif; background: #2d2d2d; color: #d8d8d8; margin: 0; padding: 12px; }
-  label, .label { display: block; margin: 12px 0 4px; }
-  select, button { width: 100%; box-sizing: border-box; padding: 6px; background: #3d3d3d; color: #eee; border: 1px solid #555; border-radius: 4px; }
-  button { margin-top: 6px; cursor: pointer; }
-  .hint { color: #a8a8a8; font-size: 12px; margin-top: 4px; }
-  .check { display: flex; align-items: center; gap: 6px; }
-  .range { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
-  .range input[type=color] { width: 36px; height: 28px; padding: 2px; background: #3d3d3d; border: 1px solid #555; border-radius: 4px; }
-  .range input[type=number] { width: 60px; padding: 5px; background: #3d3d3d; color: #eee; border: 1px solid #555; border-radius: 4px; }
-  ul { list-style: none; margin: 0; padding: 0; }
-  li { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; border-bottom: 1px solid #444; }
+  /* Gemeinsamer Stil der Einstellungen, in allen Plugins gleich */
+  body { font: 13px system-ui, sans-serif; background: #2d2d2d; color: #c3cad6; margin: 0; }
+  section { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+  section + section { border-top: 1px solid #4a4d55; }
+  h2 { margin: 0; font-size: 13px; font-weight: 700; color: #f2f4f7; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  input:not([type=checkbox], [type=color]), select, button { width: 100%; min-height: 34px; box-sizing: border-box; padding: 6px 10px; border: 1px solid #667085; border-radius: 6px; background: #1f2127; color: #f2f4f7; font: inherit; }
+  button { background: #175cd3; border-color: #175cd3; color: #fff; font-weight: 600; cursor: pointer; }
+  button:hover { background: #1f6be8; }
+  button:disabled { opacity: .5; cursor: default; }
+  :focus-visible { outline: 2px solid #84adff; outline-offset: 1px; }
+  a { color: #84adff; }
+  .check { display: flex; align-items: center; gap: 8px; }
+  .check input { width: 16px; height: 16px; margin: 0; accent-color: #84adff; }
+  .range { display: flex; align-items: center; gap: 8px; min-height: 34px; }
+  .range input[type=color] { width: 36px; height: 28px; padding: 2px; box-sizing: border-box; background: #1f2127; border: 1px solid #667085; border-radius: 6px; }
+  .range input[type=number] { width: 64px; }
+  .range span { min-width: 52px; }
+  .hint, .status { font-size: 12px; line-height: 1.45; overflow-wrap: anywhere; }
+  .hint { color: #a9b1bf; }
+  .status { display: flex; align-items: baseline; gap: 8px; }
+  .status::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: #98a2b3; }
+  .status.ok::before { background: #32d583; }
+  .status.fail::before { background: #f97066; }
+  .status:empty { display: none; }
+  ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  ul:empty { display: none; }
+  li { display: flex; justify-content: space-between; gap: 8px; }
   li .name { overflow-wrap: anywhere; }
-  li.none { color: #a8a8a8; }
-  li b { white-space: nowrap; }
+  li b { white-space: nowrap; color: #f2f4f7; }
+  li.none, li.none b { color: #a9b1bf; font-weight: 400; }
 </style>
 </head>
 <body>
-  <label for="interval" data-i18n="interval"></label>
-  <select id="interval"></select>
-
-  <div class="label" data-i18n="ranges"></div>
-  <div class="range"><input type="color" id="colorLow"><span data-i18n="upto"></span><input type="number" id="low" min="1" max="98"> %</div>
-  <div class="range"><input type="color" id="colorMid"><span data-i18n="upto"></span><input type="number" id="mid" min="2" max="99"> %</div>
-  <div class="range"><input type="color" id="colorHigh"><span data-i18n="above"></span></div>
-
-  <label class="check"><input type="checkbox" id="showName"> <span data-i18n="show_name"></span></label>
-
-  <div class="label" data-i18n="devices"></div>
-  <ul id="devices"></ul>
-  <div id="status" class="hint"></div>
-  <button id="rescan" data-i18n="rescan"></button>
+  <section>
+    <h2 data-i18n="display"></h2>
+    <div class="field">
+      <label for="interval" data-i18n="interval"></label>
+      <select id="interval"></select>
+    </div>
+    <label class="check"><input type="checkbox" id="showName"> <span data-i18n="show_name"></span></label>
+  </section>
+  <section>
+    <h2 data-i18n="ranges"></h2>
+    <div class="range"><input type="color" id="colorLow"><span data-i18n="upto"></span><input type="number" id="low" min="1" max="98"> %</div>
+    <div class="range"><input type="color" id="colorMid"><span data-i18n="upto"></span><input type="number" id="mid" min="2" max="99"> %</div>
+    <div class="range"><input type="color" id="colorHigh"><span data-i18n="above"></span></div>
+  </section>
+  <section>
+    <h2 data-i18n="devices"></h2>
+    <ul id="devices"></ul>
+    <button id="rescan" data-i18n="rescan"></button>
+    <div id="status" class="status" role="status"></div>
+  </section>
 
 <script>
 // Sprachen wie in OpenDeck (translations/): en, de, ko, pt_BR, sv, uk. Fallback: en.
 const I18N = {
-  en: { interval: 'Switch automatically', off: 'Off (key press only)', every: 'Every {n} s', ranges: 'Colour ranges', upto: 'up to', above: 'above',
+  en: { display: 'Display', interval: 'Switch automatically', off: 'Off (key press only)', every: 'Every {n} s', ranges: 'Colour ranges', upto: 'up to', above: 'above',
         show_name: 'Show device name', devices: 'Connected devices', rescan: 'Search again', no_battery: 'no readable battery',
         st_searching: 'Searching…', st_error: 'Bluetooth could not be queried', st_empty: 'No connected Bluetooth device',
         st_ok: 'Only devices with a readable battery appear on the key.',
         mouse: 'Mouse', keyboard: 'Keyboard', headset: 'Headset', gamepad: 'Gamepad', speaker: 'Speaker', phone: 'Phone', watch: 'Watch', pen: 'Pen', other: 'Bluetooth' },
-  de: { interval: 'Automatisch umschalten', off: 'Aus (nur per Tastendruck)', every: 'Alle {n} s', ranges: 'Farbbereiche', upto: 'bis', above: 'darüber',
+  de: { display: 'Anzeige', interval: 'Automatisch umschalten', off: 'Aus (nur per Tastendruck)', every: 'Alle {n} s', ranges: 'Farbbereiche', upto: 'bis', above: 'darüber',
         show_name: 'Gerätename anzeigen', devices: 'Verbundene Geräte', rescan: 'Neu suchen', no_battery: 'kein Akku lesbar',
         st_searching: 'Suche…', st_error: 'Bluetooth konnte nicht abgefragt werden', st_empty: 'Kein Bluetooth-Gerät verbunden',
         st_ok: 'Auf dem Button erscheinen nur Geräte mit lesbarem Akku.',
         mouse: 'Maus', keyboard: 'Tastatur', headset: 'Headset', gamepad: 'Gamepad', speaker: 'Lautsprecher', phone: 'Telefon', watch: 'Uhr', pen: 'Stift', other: 'Bluetooth' },
-  ko: { interval: '자동 전환', off: '끄기 (키를 눌러서만)', every: '{n}초마다', ranges: '색상 범위', upto: '이하', above: '초과',
+  ko: { display: '표시', interval: '자동 전환', off: '끄기 (키를 눌러서만)', every: '{n}초마다', ranges: '색상 범위', upto: '이하', above: '초과',
         show_name: '기기 이름 표시', devices: '연결된 기기', rescan: '다시 검색', no_battery: '배터리를 읽을 수 없음',
         st_searching: '검색 중…', st_error: '블루투스를 조회할 수 없습니다', st_empty: '연결된 블루투스 기기가 없습니다',
         st_ok: '배터리를 읽을 수 있는 기기만 키에 표시됩니다.',
         mouse: '마우스', keyboard: '키보드', headset: '헤드셋', gamepad: '게임패드', speaker: '스피커', phone: '전화', watch: '시계', pen: '펜', other: '블루투스' },
-  pt_BR: { interval: 'Alternar automaticamente', off: 'Desligado (só ao pressionar)', every: 'A cada {n} s', ranges: 'Faixas de cor', upto: 'até', above: 'acima',
+  pt_BR: { display: 'Exibição', interval: 'Alternar automaticamente', off: 'Desligado (só ao pressionar)', every: 'A cada {n} s', ranges: 'Faixas de cor', upto: 'até', above: 'acima',
         show_name: 'Mostrar nome do dispositivo', devices: 'Dispositivos conectados', rescan: 'Buscar novamente', no_battery: 'bateria não legível',
         st_searching: 'Buscando…', st_error: 'Não foi possível consultar o Bluetooth', st_empty: 'Nenhum dispositivo Bluetooth conectado',
         st_ok: 'Só dispositivos com bateria legível aparecem na tecla.',
         mouse: 'Mouse', keyboard: 'Teclado', headset: 'Headset', gamepad: 'Controle', speaker: 'Alto-falante', phone: 'Telefone', watch: 'Relógio', pen: 'Caneta', other: 'Bluetooth' },
-  sv: { interval: 'Växla automatiskt', off: 'Av (endast knapptryck)', every: 'Var {n}:e s', ranges: 'Färgintervall', upto: 'upp till', above: 'över',
+  sv: { display: 'Visning', interval: 'Växla automatiskt', off: 'Av (endast knapptryck)', every: 'Var {n}:e s', ranges: 'Färgintervall', upto: 'upp till', above: 'över',
         show_name: 'Visa enhetsnamn', devices: 'Anslutna enheter', rescan: 'Sök igen', no_battery: 'inget läsbart batteri',
         st_searching: 'Söker…', st_error: 'Bluetooth kunde inte läsas', st_empty: 'Ingen Bluetooth-enhet ansluten',
         st_ok: 'Endast enheter med läsbart batteri visas på knappen.',
         mouse: 'Mus', keyboard: 'Tangentbord', headset: 'Headset', gamepad: 'Handkontroll', speaker: 'Högtalare', phone: 'Telefon', watch: 'Klocka', pen: 'Penna', other: 'Bluetooth' },
-  uk: { interval: 'Перемикати автоматично', off: 'Вимкнено (лише натисканням)', every: 'Кожні {n} с', ranges: 'Діапазони кольорів', upto: 'до', above: 'вище',
+  uk: { display: 'Відображення', interval: 'Перемикати автоматично', off: 'Вимкнено (лише натисканням)', every: 'Кожні {n} с', ranges: 'Діапазони кольорів', upto: 'до', above: 'вище',
         show_name: 'Показувати назву пристрою', devices: 'Підключені пристрої', rescan: 'Шукати знову', no_battery: 'заряд недоступний',
         st_searching: 'Пошук…', st_error: 'Не вдалося опитати Bluetooth', st_empty: 'Немає підключених пристроїв Bluetooth',
         st_ok: 'На кнопці з’являються лише пристрої з доступним рівнем заряду.',
         mouse: 'Миша', keyboard: 'Клавіатура', headset: 'Гарнітура', gamepad: 'Геймпад', speaker: 'Динамік', phone: 'Телефон', watch: 'Годинник', pen: 'Перо', other: 'Bluetooth' },
 };
 // Wie in src/settings.rs
-const DEFAULTS = { interval: 0, low: 20, mid: 50, colorLow: '#f04438', colorMid: '#fdb022', colorHigh: '#32d583', showName: true };
+const DEFAULTS = { interval: 0, low: 20, mid: 50, colorLow: '#f97066', colorMid: '#fdb022', colorHigh: '#32d583', showName: true };
 const INTERVALS = [3, 5, 10, 15, 30, 60];
 
 function pickLang(code) {
@@ -136,6 +159,7 @@ function showDevices(p) {
     li.append(name, value);
     return li;
   }));
+  $('status').className = 'status ' + (p.status === 'error' ? 'fail' : p.status === 'ok' && p.devices.length ? 'ok' : '');
   $('status').textContent = tr('st_' + (p.status === 'ok' && !p.devices.length ? 'empty' : p.status));
 }
 

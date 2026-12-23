@@ -1,5 +1,5 @@
 'use strict';
-// Virtual Stream Controller – OpenDeck-Geräteplugin.
+// VirtualOpenDeck – OpenDeck-Geräteplugin.
 // Registriert virtuelle Ajazz-Controller bei OpenDeck und stellt sie über eine
 // lokale Weboberfläche (http://127.0.0.1:8765) dar und bedienbar.
 const fs = require('fs');
@@ -119,8 +119,21 @@ const settingsKeys = new Set();
 const uiUrl = () => `http://127.0.0.1:${uiPort}/`;
 const piState = (extra = {}) => ({ type: 'state', port: uiPort, saved: validPort(settings.port) ? settings.port : null, url: uiUrl(), ...extra });
 function toPI(context, payload) { send({ event: 'sendToPropertyInspector', action: SETTINGS_ACTION, context, payload }); }
+const DECK_ICON = '<rect x="2" y="3" width="20" height="18" rx="3"/><path d="M7 8h.01M12 8h.01M17 8h.01" stroke-width="3.2"/><circle cx="8" cy="15.3" r="2.2"/><circle cx="16" cy="15.3" r="2.2"/>';
+/** Tastenbild im gemeinsamen Design der Plugins: Icon, Wert, Bezeichnung. */
+function keyImage() {
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144"><rect width="144" height="144" fill="#14161b"/>'
+    + `<g transform="translate(12 12) scale(1.4167)" fill="none" stroke="#84adff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${DECK_ICON}</g>`
+    + `<g font-family="sans-serif"><text x="12" y="86" font-size="${uiPort > 9999 ? 36 : 38}" font-weight="700" fill="#f2f4f7">${uiPort}</text>`
+    + '<text x="12" y="110" font-size="15" font-weight="500" fill="#c3cad6">Port</text></g></svg>';
+  return `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`;
+}
 function updateSettingsKeys() {
-  for (const context of settingsKeys) send({ event: 'setTitle', context, payload: { title: `Port\n${uiPort}`, target: 0 } });
+  const image = keyImage();
+  for (const context of settingsKeys) {
+    send({ event: 'setTitle', context, payload: { title: '', target: 0 } }); // frühere Versionen schrieben den Port in den Titel
+    send({ event: 'setImage', context, payload: { image, target: 0 } });
+  }
 }
 function onSettingsAction(e) {
   switch (e.event) {
@@ -247,7 +260,7 @@ async function listen(port) {
     }
   }
   uiPort = port;
-  console.log(`Virtual Stream Controller UI: ${uiUrl()}`);
+  console.log(`VirtualOpenDeck UI: ${uiUrl()}`);
 }
 
 /** Wechselt die Weboberfläche auf einen neuen Port und speichert ihn. */
@@ -265,7 +278,7 @@ async function changePort(port) {
     for (const c of clients) c.end();
     clients.clear();
     old.close(); old.closeAllConnections?.();
-    console.log(`Virtual Stream Controller UI: ${uiUrl()}`);
+    console.log(`VirtualOpenDeck UI: ${uiUrl()}`);
   }
   settings.port = port; saveSettings();
   updateSettingsKeys();

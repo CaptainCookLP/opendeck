@@ -9,6 +9,48 @@ Sammlung von Plugins für [OpenDeck](https://github.com/nekename/OpenDeck), als 
 | [`blbattery/`](blbattery/) | BLBattery: Akkustand verbundener Bluetooth-Geräte auf einem Button | [`blbattery-vX.Y.Z`](https://github.com/CaptainCookLP/opendeck/releases?q=blbattery) |
 | [`infoscreen/`](infoscreen/) | InfoScreen: Drehregler blättert durch CPU, RAM, GPU, Uhrzeit und Stromverbrauch (Home Assistant) | [`infoscreen-vX.Y.Z`](https://github.com/CaptainCookLP/opendeck/releases?q=infoscreen) |
 
+## Plugins im Überblick
+
+Alle Plugins teilen sich ein Design: dunkler Hintergrund, blaue Liniensymbole, Ampelfarben für Auslastung und Akku und gleich aufgebaute Einstellungen. Die Bilder sind Vorschauen, Schrift und Abstände können auf dem Gerät leicht abweichen. Ein Klick auf ein Bild öffnet die ausführliche Doku.
+
+### [SteamVolume](steamvolume/README.md)
+
+Ein Drehregler steuert die Lautstärke des Steam-Spiels, das gerade läuft. Das Spiel wird automatisch erkannt.
+
+- **Drehen:** Lautstärke ändern
+- **Drücken:** stumm an/aus
+- **Läuft auf:** Windows und Linux
+
+[![SteamVolume](steamvolume/docs/vorschau.png)](steamvolume/README.md)
+
+### [BLBattery](blbattery/README.md)
+
+Ein Button zeigt den Akkustand der verbundenen Bluetooth-Geräte, von rot über gelb bis grün.
+
+- **Drücken:** nächstes Gerät, auf Wunsch auch automatisch
+- **Läuft auf:** Windows und Linux
+
+[![BLBattery](blbattery/docs/vorschau.png)](blbattery/README.md)
+
+### [InfoScreen](infoscreen/README.md)
+
+Ein Drehregler blättert durch CPU, RAM, GPU, Uhrzeit und den Stromverbrauch aus Home Assistant.
+
+- **Drehen:** Seite wechseln
+- **Drücken:** automatischen Wechsel starten oder stoppen
+- **Läuft auf:** Windows und Linux
+
+[![InfoScreen](infoscreen/docs/vorschau.png)](infoscreen/README.md)
+
+### [VirtualOpenDeck](virtualopendeck/README.md)
+
+Stellt virtuelle Ajazz-Controller (AKP03, AKP05, AKP153) bereit, die du im Browser bedienst. OpenDeck behandelt sie wie echte Geräte.
+
+- **Weboberfläche:** <http://127.0.0.1:8765/>, der Port ist über die Einstellungs-Taste änderbar
+- **Läuft auf:** Windows, Linux und macOS, benötigt Node.js ab Version 20
+
+[![VirtualOpenDeck](virtualopendeck/docs/vorschau.png)](virtualopendeck/README.md)
+
 ## Branches
 
 - `main-dev`: Entwicklung, PRs gehen hierhin.

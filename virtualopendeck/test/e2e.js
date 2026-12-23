@@ -67,14 +67,18 @@ const waitFor = async (f) => { for (let i = 0; i < 50; i++) { const r = f(); if 
     await api('/api/devices/remove', { id: a05 });
     await waitFor(() => inbox.find((m) => m.event === 'deregisterDevice' && m.payload === a05));
 
-    // Einstellungs-Taste: Titel zeigt den Port, Property Inspector ändert ihn
+    // Einstellungs-Taste: Bild zeigt den Port, Property Inspector ändert ihn
     const ACTION = 'dev.virtualopendeck.settings', ctx = 'ctx-settings';
     const ev = (event, payload) => sock.send(JSON.stringify({ event, action: ACTION, context: ctx, device: 'x', payload }));
     const toPI = () => waitFor(() => { const i = inbox.findIndex((m) => m.event === 'sendToPropertyInspector'); return i >= 0 && inbox.splice(i, 1)[0]; });
     inbox.length = 0;
     ev('willAppear', { settings: {} });
-    const title = await waitFor(() => inbox.find((m) => m.event === 'setTitle' && m.context === ctx));
-    assert.equal(title.payload.title, `Port\n${UI_PORT}`);
+    const keySvg = () => {
+      const m = inbox.find((x) => x.event === 'setImage' && x.context === ctx);
+      return m && Buffer.from(m.payload.image.replace('data:image/svg+xml;base64,', ''), 'base64').toString();
+    };
+    assert((await waitFor(keySvg)).includes(`>${UI_PORT}</text>`));
+    assert.equal(inbox.find((m) => m.event === 'setTitle').payload.title, ''); // alter Titel wird geleert
     ev('sendToPlugin', { type: 'getState' });
     assert.equal((await toPI()).payload.port, UI_PORT);
 
@@ -96,7 +100,7 @@ const waitFor = async (f) => { for (let i = 0; i < 50; i++) { const r = f(); if 
     assert.equal(moved.ok, true); assert.equal(moved.port, UI_PORT2); assert.equal(moved.saved, UI_PORT2);
     let sse = ''; for (let r; !(r = await reader.read()).done;) sse += Buffer.from(r.value).toString();
     assert.match(sse, new RegExp(`event: moved\ndata: \\{"url":"http://127.0.0.1:${UI_PORT2}/"\\}`));
-    assert.equal(inbox.find((m) => m.event === 'setTitle').payload.title, `Port\n${UI_PORT2}`);
+    assert(keySvg().includes(`>${UI_PORT2}</text>`));
     assert.equal((await fetch(`http://127.0.0.1:${UI_PORT2}/api/state`)).status, 200);
     await assert.rejects(fetch(`http://127.0.0.1:${UI_PORT}/api/state`)); // alter Port geschlossen
     assert.equal(JSON.parse(fs.readFileSync(path.join(path.dirname(CONFIG), 'settings.json'), 'utf8')).port, UI_PORT2);
