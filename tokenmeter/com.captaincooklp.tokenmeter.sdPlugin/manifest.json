@@ -1,6 +1,6 @@
 {
   "Name": "TokenMeter",
-  "Version": "0.0.1.0",
+  "Version": "0.2.0.0",
   "Author": "CaptainCookLP",
   "Description": "Zeigt den Verbrauch von Claude Code auf einem Button und öffnet beim Drücken ein Programm.",
   "UUID": "com.captaincooklp.tokenmeter",
