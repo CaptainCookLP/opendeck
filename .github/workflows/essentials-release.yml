@@ -22,7 +22,7 @@ on:
     tags: ['essentials-v*.*.*']
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency: release-essentials
 
@@ -40,22 +40,24 @@ jobs:
   test-linux:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - run: rustup toolchain install stable --profile minimal --no-self-update
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: essentials
       - run: cargo test --all-targets
 
   release:
+    permissions:
+      contents: write # Versions-Commit, Tag und Release
     needs: [test-linux]
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: '3.x'
 
@@ -78,8 +80,8 @@ jobs:
 
       - run: python scripts/validate_plugin.py
 
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
+      - run: rustup toolchain install stable --profile minimal --no-self-update
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: essentials
       - run: cargo test --all-targets
@@ -94,7 +96,7 @@ jobs:
           python scripts/package_zip.py "dist/$zip"
           (cd dist && sha256sum "$zip" > "$zip.sha256")
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: Essentials-v${{ steps.v.outputs.version }}
           path: essentials/dist/*

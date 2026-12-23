@@ -1,0 +1,12 @@
+# Die Actions in den Workflows sind auf feste Commits gesetzt. Dependabot schlägt neue Versionen
+# einmal im Monat gesammelt in einem Pull Request nach main-dev vor.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: main-dev
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']
