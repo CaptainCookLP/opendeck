@@ -49,7 +49,7 @@ cargo build --release   # essentials.exe
 Ordner `com.captaincooklp.essentials.sdPlugin` + `essentials.exe` ergibt das Plugin. Unter Linux baut und testet das Projekt mit einem Ersatz für Windows (`src/platform/fake.rs`).
 
 ## Status
-Alpha, noch nicht auf echter Hardware getestet. Die CI prüft unter Windows eine echte Mediensitzung, Screenshots sowie das Öffnen und Schließen eines Programms. Lautstärke und Mikrofon kann sie nicht prüfen, weil dort Audiogeräte fehlen.
+Alpha, unter Windows mit OpenDeck getestet. Die CI prüft unter Windows eine echte Mediensitzung, Screenshots sowie das Öffnen und Schließen eines Programms. Lautstärke und Mikrofon kann sie nicht prüfen, weil dort Audiogeräte fehlen.
 
 ## CI & Releases
 - **CI** (`essentials-ci.yml`): Plugin-Struktur, `cargo fmt`/`clippy`, Tests unter Linux und Windows, Windows-Build als ZIP-Artefakt.
