@@ -7,12 +7,15 @@ use crate::settings::{Kind, MediaKey, OpenMode, Target};
 use serde_json::{json, Value};
 use std::collections::{HashMap, HashSet};
 use std::sync::mpsc::{channel, Receiver, RecvTimeoutError, Sender};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 const MEDIA_INTERVAL: Duration = Duration::from_millis(500);
 const OPEN_INTERVAL: Duration = Duration::from_secs(1);
 /// Nach einem Befehl braucht die App einen Moment, bis Windows den neuen Stand meldet.
 const SETTLE: Duration = Duration::from_millis(150);
+
+/// So lange darf ein Programm brauchen, bis sein Fenster erscheint.
+const STARTING: Duration = Duration::from_secs(5);
 
 pub enum Event {
     Media(Vec<Session>),
@@ -90,6 +93,7 @@ pub fn open(events: Sender<Event>) -> Sender<OpenCmd> {
     let (tx, rx) = channel();
     std::thread::spawn(move || {
         let mut client = open::Client::new();
+        let mut opened = HashMap::new(); // Ziel -> zuletzt geoeffnet
         let mut targets = HashSet::new();
         let mut last = None;
         let mut wait = OPEN_INTERVAL;
@@ -98,7 +102,7 @@ pub fn open(events: Sender<Event>) -> Sender<OpenCmd> {
             match cmd {
                 Some(OpenCmd::Watch(new)) => targets = new,
                 Some(OpenCmd::Press { ctx, target, mode }) => {
-                    if !press(&mut client, &target, mode) {
+                    if !press(&mut client, &mut opened, &target, mode) {
                         let _ = events.send(Event::Alert(ctx));
                     }
                     wait = SETTLE;
@@ -119,15 +123,28 @@ pub fn open(events: Sender<Event>) -> Sender<OpenCmd> {
     tx
 }
 
-fn press(client: &mut open::Client, t: &Target, mode: OpenMode) -> bool {
-    // Ein Programm kann laufen, ohne ein Fenster zu zeigen (Infobereich). Dann wird es geoeffnet.
+fn press(
+    client: &mut open::Client,
+    opened: &mut HashMap<Target, Instant>,
+    t: &Target,
+    mode: OpenMode,
+) -> bool {
     match mode {
-        OpenMode::Open => client.open(t),
-        OpenMode::Close => client.close(t),
-        OpenMode::Toggle if client.is_open(t) => client.close(t),
-        OpenMode::Focus if client.is_open(t) => client.focus(t),
-        OpenMode::Toggle | OpenMode::Focus => client.open(t),
+        OpenMode::Close => return client.close(t),
+        OpenMode::Toggle if client.is_open(t) => return client.close(t),
+        OpenMode::Focus if client.is_open(t) => return client.focus(t),
+        // Startet noch und zeigt kein Fenster: nicht ein zweites Mal starten.
+        OpenMode::Toggle | OpenMode::Focus
+            if opened.get(t).is_some_and(|at| at.elapsed() < STARTING)
+                && client.info(t).running =>
+        {
+            return true
+        }
+        // Sonst oeffnen, auch wenn das Programm ohne Fenster im Infobereich laeuft.
+        _ => {}
     }
+    opened.insert(t.clone(), Instant::now());
+    client.open(t)
 }
 
 pub fn screenshot(events: Sender<Event>, ctx: String, shot: Shot) {

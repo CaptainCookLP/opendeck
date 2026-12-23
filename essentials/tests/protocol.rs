@@ -254,6 +254,21 @@ mod real {
         std::fs::remove_dir_all(&d).unwrap();
     }
 
+    /// Alle Angaben von Windows zum Testprogramm, auch der Fenstertitel.
+    fn tasklist() -> String {
+        let out = Command::new("tasklist")
+            .args([
+                "/v",
+                "/fo",
+                "list",
+                "/fi",
+                "imagename eq EssentialsTest.exe",
+            ])
+            .output()
+            .unwrap();
+        String::from_utf8_lossy(&out.stdout).into_owned()
+    }
+
     #[test]
     fn program_opens_and_closes() {
         // Eigene Kopie, damit keine anderen Fenster des Programms betroffen sind
@@ -265,11 +280,33 @@ mod real {
         let mut p = Plugin::start();
         p.appear("open", "Keypad", json!({"path": exe}));
         assert!(p.image("Geschlossen").contains("data:image/png"));
-        p.press("open");
-        p.image("Läuft");
-        std::thread::sleep(Duration::from_secs(3)); // Fenster aufbauen
-        p.press("open");
-        p.image("Geschlossen");
+        // Mehrmals, weil Fenster unterschiedlich schnell erscheinen
+        for round in 1..=3 {
+            p.press("open");
+            p.image("Läuft");
+            let start = Instant::now();
+            while !tasklist().contains("Window Title:") || tasklist().contains("Window Title: N/A")
+            {
+                assert!(
+                    start.elapsed() < Duration::from_secs(20),
+                    "Runde {round}: kein Fenster\n{}",
+                    tasklist()
+                );
+                std::thread::sleep(Duration::from_millis(200));
+            }
+            println!("Runde {round}: Fenster nach {:?}", start.elapsed());
+            p.press("open");
+            let start = Instant::now();
+            while tasklist().contains("EssentialsTest") {
+                assert!(
+                    start.elapsed() < Duration::from_secs(10),
+                    "Runde {round}: nicht geschlossen\n{}",
+                    tasklist()
+                );
+                std::thread::sleep(Duration::from_millis(200));
+            }
+            p.image("Geschlossen");
+        }
         let _ = std::fs::remove_dir_all(&d);
     }
 
