@@ -1,8 +1,0 @@
-{
-  "Name": "TokenMeter",
-  "Description": "Zeigt den Verbrauch von Claude Code auf einem Button und öffnet beim Drücken ein Programm.",
-  "com.captaincooklp.tokenmeter.usage": {
-    "Name": "Claude-Code-Verbrauch",
-    "Tooltip": "Zeigt Limits, Tokens, Kontext oder Kosten. Drücken: Programm öffnen."
-  }
-}

@@ -1,8 +1,0 @@
-{
-  "Name": "TokenMeter",
-  "Description": "Shows Claude Code usage on a key and opens an app when pressed.",
-  "com.captaincooklp.tokenmeter.usage": {
-    "Name": "Claude Code usage",
-    "Tooltip": "Shows limits, tokens, context or cost. Press: open an app."
-  }
-}
