@@ -6,5 +6,5 @@ version=$(node -p "require('./dev.virtualopendeck.sdPlugin/manifest.json').Versi
 mkdir -p dist
 out="dist/VirtualOpenDeck-v${version}.zip"
 rm -f "$out"
-zip -qr "$out" dev.virtualopendeck.sdPlugin -x '*/devices.json' -x '*/settings.json' -x '*/.DS_Store'
+zip -qr "$out" dev.virtualopendeck.sdPlugin -x '*/devices.json' -x '*/settings.json' -x '*/*.imported' -x '*/.DS_Store'
 echo "$out"

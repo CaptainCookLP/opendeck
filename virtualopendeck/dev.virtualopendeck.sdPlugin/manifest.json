@@ -1,6 +1,6 @@
 {
   "Name": "VirtualOpenDeck",
-  "Description": "Virtuelle Ajazz AKP03 / AKP05 / AKP153 Controller (Browser-UI) für OpenDeck",
+  "Description": "Virtual Ajazz AKP03 / AKP05 / AKP153 controllers for OpenDeck, operated in the browser",
   "Author": "VirtualOpenDeck",
   "Version": "0.2.0",
   "Icon": "icon",
@@ -20,8 +20,8 @@
   "Actions": [
     {
       "UUID": "dev.virtualopendeck.settings",
-      "Name": "Einstellungen",
-      "Tooltip": "Port der Weboberfläche ändern. Drücken öffnet die Oberfläche.",
+      "Name": "Settings",
+      "Tooltip": "Change the port of the web interface. Press to open it.",
       "Icon": "icons/settings",
       "Controllers": [
         "Keypad"

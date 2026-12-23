@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<title>VirtualOpenDeck – Einstellungen</title>
+<title>VirtualOpenDeck – Settings</title>
 <style>
   /* Gemeinsamer Stil der Einstellungen, in allen Plugins gleich */
   body { font: 13px system-ui, sans-serif; background: #2d2d2d; color: #c3cad6; margin: 0; }
@@ -54,12 +54,12 @@
 const I18N = {
   de: { ui: 'Weboberfläche', port: 'Port', save: 'Übernehmen', current: 'Läuft auf',
         press: 'Taste drücken öffnet die Oberfläche im Browser.', saving: 'Wechsle Port …',
-        saved: 'Gespeichert. Die Oberfläche läuft jetzt auf Port {port}.', invalid: 'Bitte einen Port zwischen 1024 und 65535 eingeben.' },
+        saved: 'Gespeichert. Die Oberfläche läuft jetzt auf Port {port}.', invalid: 'Bitte einen Port zwischen 1024 und 65535 eingeben.', busy: 'Port {port} ist bereits belegt.' },
   en: { ui: 'Web UI', port: 'Port', save: 'Apply', current: 'Running at',
         press: 'Pressing the key opens the UI in the browser.', saving: 'Switching port …',
-        saved: 'Saved. The UI now runs on port {port}.', invalid: 'Please enter a port between 1024 and 65535.' },
+        saved: 'Saved. The UI now runs on port {port}.', invalid: 'Please enter a port between 1024 and 65535.', busy: 'Port {port} is already in use.' },
 };
-let T = I18N.de;
+let T = I18N.en;
 const $ = (id) => document.getElementById(id);
 const tr = (k, vars = {}) => (T[k] || k).replace(/\{(\w+)\}/g, (_, n) => vars[n] ?? '');
 const status = (text, cls = '') => { $('status').textContent = text; $('status').className = 'status ' + cls; };
@@ -76,7 +76,7 @@ function onState(p) {
   $('url').href = p.url;
   $('current').className = 'status ok';
   if (p.ok === true) status(tr('saved', { port: p.port }), 'ok');
-  else if (p.ok === false) status(p.error, 'fail');
+  else if (p.ok === false) status(T[p.code] ? tr(p.code, { port: p.wanted }) : p.error, 'fail');
 }
 
 function save() {

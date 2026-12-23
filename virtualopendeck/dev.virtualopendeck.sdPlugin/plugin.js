@@ -9,9 +9,13 @@ const { MODELS } = require('./lib/models');
 const { WsClient } = require('./lib/ws-client');
 
 const NAMESPACE = 'vd'; // muss DeviceNamespace im Manifest entsprechen
+// Geräte und Port liegen in den globalen Einstellungen des Plugins bei OpenDeck (settings/<Plugin>.json im
+// Konfigurationsordner). Den Plugin-Ordner ersetzt OpenDeck bei jedem Update. Die beiden Dateien dort nutzt
+// nur noch --standalone, Dateien aus Version 0.2.0 und älter werden einmalig übernommen.
 const CONFIG = process.env.VIRTUAL_DECK_CONFIG || path.join(__dirname, 'devices.json');
 const SETTINGS = path.join(path.dirname(CONFIG), 'settings.json'); // { port }
-const SETTINGS_ACTION = 'dev.virtualopendeck.settings';             // Taste „Einstellungen“
+const PROFILES = path.join(__dirname, '..', '..', 'profiles'); // Profile von OpenDeck
+const SETTINGS_ACTION = 'dev.virtualopendeck.settings'; // Taste „Settings“
 const UI_DIR = path.join(__dirname, 'ui');
 
 // ---- Argumente (OpenDeck: -port N -pluginUUID X -registerEvent Y -info Z) ----
@@ -19,35 +23,58 @@ const argv = process.argv.slice(2);
 const arg = (n) => { const i = argv.indexOf('-' + n); return i >= 0 ? argv[i + 1] : undefined; };
 const standalone = argv.includes('--standalone');
 const validPort = (p) => Number.isInteger(p) && p >= 1024 && p <= 65535;
-function loadSettings() {
-  try { return JSON.parse(fs.readFileSync(SETTINGS, 'utf8')) || {}; } catch { return {}; }
-}
-const settings = loadSettings();
+const settings = {}; // { port }, nur wenn über die Einstellungs-Taste gesetzt
 // Reihenfolge: über die Einstellungs-Taste gespeicherter Port > VIRTUAL_DECK_PORT > -uiPort > 8765
-let uiPort = validPort(settings.port) ? settings.port : Number(process.env.VIRTUAL_DECK_PORT || arg('uiPort') || 8765);
+let uiPort = Number(process.env.VIRTUAL_DECK_PORT || arg('uiPort') || 8765);
 
 // ---- Zustand ----
 /** id -> { id, model, images: {pos: dataUrl}, brightness } */
 const devices = new Map();
 let counter = 0;
 let ws = null;
+let onGlobalSettings = null;
 let connected = standalone;
 
-function loadConfig() {
-  try {
-    const list = JSON.parse(fs.readFileSync(CONFIG, 'utf8'));
-    for (const m of list) if (MODELS[m.model]) addDevice(m.model, m.id, false);
-  } catch { /* erster Start */ }
-}
-function saveConfig() {
-  try {
-    fs.writeFileSync(CONFIG, JSON.stringify([...devices.values()].map((d) => ({ id: d.id, model: d.model })), null, 2));
-  } catch (e) { console.error('Konfiguration nicht speicherbar:', e.message); }
+const readFile = (file) => { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return null; } };
+
+/** Geräte anhand der Profile, die OpenDeck je Geräte-ID (vd-<Modell>-<Nr>) auch nach einem Update behält. */
+function devicesFromProfiles() {
+  let names; try { names = fs.readdirSync(PROFILES); } catch { return []; }
+  const found = new Map();
+  for (const name of names) {
+    const [, id, model, n] = /^(vd-([a-z0-9]+)-(\d+))(?:\.json)?$/.exec(name) || [];
+    if (id && MODELS[model]) found.set(id, { id, model, n: Number(n) });
+  }
+  return [...found.values()].sort((a, b) => a.n - b.n).map(({ id, model }) => ({ id, model }));
 }
 
-function saveSettings() {
-  try { fs.writeFileSync(SETTINGS, JSON.stringify(settings, null, 2)); }
-  catch (e) { console.error('Einstellungen nicht speicherbar:', e.message); }
+/** Übernimmt den gespeicherten Stand und startet die Weboberfläche. `stored`: globale Einstellungen, sonst null. */
+async function start(stored) {
+  const fileDevices = readFile(CONFIG), filePort = readFile(SETTINGS)?.port;
+  // Dateien im Plugin-Ordner gehen vor: Sie stammen von einer alten Version oder wurden von Hand zurückgelegt.
+  const imported = !standalone && (Array.isArray(fileDevices) || validPort(filePort));
+  const known = Array.isArray(fileDevices) ? fileDevices : stored?.devices;
+  const list = Array.isArray(known) ? known : standalone ? [] : devicesFromProfiles();
+  const port = validPort(filePort) ? filePort : stored?.port;
+  if (validPort(port)) uiPort = settings.port = port;
+  await listen(uiPort);
+  for (const m of list) if (m && MODELS[m.model] && typeof m.id === 'string') addDevice(m.model, m.id, false);
+  if (stored && (imported || !Array.isArray(stored.devices))) save();
+  if (stored && imported) {
+    // Nur einmal übernehmen, sonst würden spätere Änderungen beim nächsten Start überschrieben.
+    for (const f of [CONFIG, SETTINGS]) try { fs.renameSync(f, f + '.imported'); } catch { /* nicht vorhanden */ }
+  }
+  if (!standalone && devices.size === 0) send({ event: 'openUrl', payload: { url: uiUrl() } });
+  updateSettingsKeys();
+}
+
+function save() {
+  const list = [...devices.values()].map((d) => ({ id: d.id, model: d.model }));
+  if (!standalone) return send({ event: 'setGlobalSettings', context: arg('pluginUUID'), payload: { ...settings, devices: list } });
+  try {
+    fs.writeFileSync(CONFIG, JSON.stringify(list, null, 2));
+    if (settings.port) fs.writeFileSync(SETTINGS, JSON.stringify(settings, null, 2));
+  } catch (e) { console.error('Could not save devices and port:', e.message); }
 }
 
 function describe(d) {
@@ -72,13 +99,13 @@ function addDevice(model, id, persist = true) {
   const d = { id, model, images: {}, encImages: {}, brightness: 100 };
   devices.set(id, d);
   registerWithOpenDeck(d);
-  if (persist) saveConfig();
+  if (persist) save();
   return d;
 }
 function removeDevice(id) {
   if (!devices.delete(id)) return false;
   send({ event: 'deregisterDevice', payload: id });
-  saveConfig();
+  save();
   return true;
 }
 function registerWithOpenDeck(d) {
@@ -108,12 +135,15 @@ function onOpenDeckMessage(text) {
       d.brightness = e.brightness;
       broadcast('brightness', { device: d.id, brightness: d.brightness });
       break;
+    case 'didReceiveGlobalSettings':
+      onGlobalSettings?.(e.payload?.settings || {});
+      break;
     default:
       if (e.action === SETTINGS_ACTION) onSettingsAction(e);
   }
 }
 
-// ---- Taste „Einstellungen“ (Aktion im OpenDeck-Aktionsmenü) ----
+// ---- Taste „Settings“ (Aktion im OpenDeck-Aktionsmenü) ----
 /** context -> true; alle sichtbaren Einstellungs-Tasten */
 const settingsKeys = new Set();
 const uiUrl = () => `http://127.0.0.1:${uiPort}/`;
@@ -129,6 +159,7 @@ function keyImage() {
   return `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`;
 }
 function updateSettingsKeys() {
+  if (!server) return; // Port steht noch nicht fest, start() holt es nach
   const image = keyImage();
   for (const context of settingsKeys) {
     send({ event: 'setTitle', context, payload: { title: '', target: 0 } }); // frühere Versionen schrieben den Port in den Titel
@@ -147,7 +178,7 @@ function onSettingsAction(e) {
       else if (p.type === 'setPort') {
         changePort(Number(p.port)).then(
           () => toPI(e.context, piState({ ok: true })),
-          (err) => toPI(e.context, piState({ ok: false, error: err.message })));
+          (err) => toPI(e.context, piState({ ok: false, error: err.message, code: err.code, wanted: Number(p.port) })));
       }
       break;
     }
@@ -160,12 +191,16 @@ function connectOpenDeck() {
   ws.on('open', () => {
     send({ event: arg('registerEvent') || 'registerPlugin', uuid: arg('pluginUUID') });
     connected = true;
-    for (const d of devices.values()) registerWithOpenDeck(d);
-    if (devices.size === 0) send({ event: 'openUrl', payload: { url: `http://127.0.0.1:${uiPort}/` } });
-    broadcast('state', state());
+    // Erst mit der Antwort (didReceiveGlobalSettings) stehen Port und Geräte fest. Bei einer unlesbaren
+    // Einstellungsdatei antwortet OpenDeck nicht, dann startet das Plugin ohne den gespeicherten Stand.
+    let started = false;
+    const once = (stored) => { if (!started) { started = true; clearTimeout(timer); start(stored); } };
+    const timer = setTimeout(() => { console.error('OpenDeck did not return the saved settings'); once(null); }, 10000);
+    onGlobalSettings = once;
+    send({ event: 'getGlobalSettings', context: arg('pluginUUID') });
   });
   ws.on('message', onOpenDeckMessage);
-  ws.on('error', (e) => { console.error('OpenDeck-Verbindung:', e.message); });
+  ws.on('error', (e) => { console.error('OpenDeck connection:', e.message); });
   ws.on('close', () => process.exit(0)); // OpenDeck startet das Plugin bei Bedarf neu
 }
 
@@ -220,12 +255,12 @@ async function handleRequest(req, res) {
     return;
   }
   if (req.method === 'POST') {
-    if (req.headers['content-type'] !== 'application/json') return json(res, 415, { error: 'json erwartet' });
+    if (req.headers['content-type'] !== 'application/json') return json(res, 415, { error: 'expected JSON' });
     const body = await readJson(req);
-    if (!body) return json(res, 400, { error: 'ungültiges JSON' });
+    if (!body) return json(res, 400, { error: 'invalid JSON' });
     if (url.pathname === '/api/input') return json(res, handleInput(body) ? 200 : 400, { ok: true });
     if (url.pathname === '/api/devices/add') {
-      if (!MODELS[body.model]) return json(res, 400, { error: 'unbekanntes Modell' });
+      if (!MODELS[body.model]) return json(res, 400, { error: 'unknown model' });
       addDevice(body.model); broadcast('state', state()); return json(res, 200, { ok: true });
     }
     if (url.pathname === '/api/devices/remove') {
@@ -265,11 +300,12 @@ async function listen(port) {
 
 /** Wechselt die Weboberfläche auf einen neuen Port und speichert ihn. */
 async function changePort(port) {
-  if (!validPort(port)) throw new Error('Port muss zwischen 1024 und 65535 liegen');
+  if (!server) throw new Error('The plugin is still starting');
+  if (!validPort(port)) throw Object.assign(new Error('The port must be between 1024 and 65535'), { code: 'invalid' });
   if (port !== uiPort) {
     let next;
     try { next = await bind(port); } catch (e) {
-      throw new Error(e.code === 'EADDRINUSE' ? `Port ${port} ist bereits belegt` : e.message);
+      throw e.code === 'EADDRINUSE' ? Object.assign(new Error(`Port ${port} is already in use`), { code: 'busy' }) : e;
     }
     const old = server;
     server = next; uiPort = port;
@@ -280,9 +316,8 @@ async function changePort(port) {
     old.close(); old.closeAllConnections?.();
     console.log(`VirtualOpenDeck UI: ${uiUrl()}`);
   }
-  settings.port = port; saveSettings();
+  settings.port = port; save();
   updateSettingsKeys();
 }
 
-loadConfig();
-listen(uiPort).then(() => { if (!standalone) connectOpenDeck(); });
+if (standalone) start(null); else connectOpenDeck();
