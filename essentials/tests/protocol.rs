@@ -93,6 +93,7 @@ impl Plugin {
                     return svg;
                 }
             }
+            assert!(m["event"] != "showAlert", "Warnung statt {text}");
             assert!(start.elapsed() < Duration::from_secs(20), "fehlt: {text}");
         }
     }
@@ -283,6 +284,31 @@ mod real {
         let exe = d.join("EssentialsTest.exe");
         let system = std::env::var("SystemRoot").unwrap();
         std::fs::copy(format!(r"{system}\System32\charmap.exe"), &exe).unwrap();
+        // Ohne die Sprachdatei daneben beendet sich das Programm sofort wieder.
+        let mut texts = 0;
+        for lang in std::fs::read_dir(format!(r"{system}\System32"))
+            .unwrap()
+            .flatten()
+        {
+            let mui = lang.path().join("charmap.exe.mui");
+            if mui.is_file() {
+                let to = d.join(lang.file_name());
+                std::fs::create_dir_all(&to).unwrap();
+                std::fs::copy(mui, to.join("EssentialsTest.exe.mui")).unwrap();
+                texts += 1;
+            }
+        }
+        println!("Sprachdateien: {texts}");
+        // Startet das Programm ohne das Plugin? Sonst liegt ein Fehler nicht am Plugin.
+        let mut direct = Command::new(&exe).spawn().unwrap();
+        std::thread::sleep(Duration::from_secs(2));
+        let ended = direct.try_wait().unwrap();
+        let _ = direct.kill();
+        let _ = direct.wait();
+        assert!(
+            ended.is_none(),
+            "Testprogramm beendet sich selbst: {ended:?}"
+        );
         // Mehrmals, weil Programme und Fenster unterschiedlich schnell erscheinen
         for round in 1..=3 {
             let mut p = Plugin::start();
