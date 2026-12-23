@@ -36,6 +36,12 @@ for a in m.get("Actions", []):
     need(a["Icon"], "Action-Icon")
     if "PropertyInspectorPath" in a and not (plugin / a["PropertyInspectorPath"]).is_file():
         errors.append("Property Inspector fehlt: " + a["PropertyInspectorPath"])
+    layout = a.get("Encoder", {}).get("layout", "$")
+    if not layout.startswith("$"):
+        try:
+            json.loads((plugin / layout).read_text(encoding="utf-8"))
+        except Exception as e:
+            errors.append(f"Layout {layout}: {e}")
     for s in a.get("States", []):
         need(s["Image"], "State-Image")
 

@@ -5,7 +5,13 @@ use crate::settings::Settings;
 use base64::Engine;
 
 const FOREGROUND: &str = "#f2f4f7";
+const LABEL: &str = "#c3cad6";
 const MUTED: &str = "#98a2b3";
+const ACCENT: &str = "#84adff";
+const DOT: &str = "#667085";
+/// Linker und rechter Rand; Inhalt ist 120 breit.
+const MARGIN: u32 = 12;
+const WIDTH: u32 = 120;
 const NAME_CHARS: usize = 14;
 
 /// Icon im Raster 48 x 48; Strichfarbe kommt von der umgebenden Gruppe.
@@ -56,17 +62,47 @@ fn shorten(s: &str) -> String {
 
 fn text(y: u32, size: u32, weight: u32, color: &str, s: &str) -> String {
     format!(
-        r#"<text x="72" y="{y}" text-anchor="middle" font-family="sans-serif" font-size="{size}" font-weight="{weight}" fill="{color}">{}</text>"#,
+        r#"<text x="{MARGIN}" y="{y}" font-family="sans-serif" font-size="{size}" font-weight="{weight}" fill="{color}">{}</text>"#,
         escape(s)
     )
 }
 
-fn icon_group(kind: Kind, y: u32, scale: f32, color: &str) -> String {
-    let x = 72.0 - 24.0 * scale;
+/// Leerraum links vom Icon im 48er-Raster, damit schmale Icons buendig am Rand stehen.
+fn inset(kind: Kind) -> f32 {
+    match kind {
+        Kind::Keyboard => 0.0,
+        Kind::Headset | Kind::Gamepad => 2.0,
+        Kind::Pen => 5.0,
+        Kind::Speaker | Kind::Watch => 9.0,
+        Kind::Mouse => 10.0,
+        Kind::Phone | Kind::Other => 11.0,
+    }
+}
+
+fn icon_group(kind: Kind, y: u32, color: &str) -> String {
+    const SCALE: f32 = 34.0 / 48.0;
+    let x = MARGIN as f32 - inset(kind) * SCALE;
     format!(
-        r#"<g transform="translate({x} {y}) scale({scale})" fill="none" stroke="{color}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">{}</g>"#,
+        r#"<g transform="translate({x:.2} {y}) scale({SCALE:.4})" fill="none" stroke="{color}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">{}</g>"#,
         icon(kind)
     )
+}
+
+/// Punkte am unteren Rand: welches Geraet von wie vielen.
+fn dots(index: usize, count: usize) -> String {
+    let gaps = count as f32 - 1.0;
+    let gap = (WIDTH as f32 / gaps).min(12.0);
+    (0..count)
+        .map(|i| {
+            let x = 72.0 + (i as f32 - gaps / 2.0) * gap;
+            let (r, color) = if i == index {
+                (3.5, FOREGROUND)
+            } else {
+                (2.5, DOT)
+            };
+            format!(r#"<circle cx="{x:.1}" cy="136" r="{r}" fill="{color}"/>"#)
+        })
+        .collect()
 }
 
 fn document(body: &str) -> String {
@@ -79,31 +115,33 @@ fn document(body: &str) -> String {
 pub fn device(d: &Device, percent: u8, position: (usize, usize), s: &Settings) -> String {
     let color = s.color_for(percent);
     // Ohne Namen ruecken Icon und Wert in die frei werdende Flaeche.
-    let shift = if s.show_name { 0 } else { 12 };
-    let mut b = icon_group(d.kind, 8 + shift, 1.0, FOREGROUND);
-    b += &text(94 + shift, 36, 700, color, &format!("{percent}%"));
-    let y = 103 + shift;
-    b += &format!(r##"<rect x="22" y="{y}" width="100" height="9" rx="4.5" fill="#344054"/>"##);
+    let shift = if s.show_name { 0 } else { 8 };
+    let mut b = icon_group(d.kind, 12 + shift, ACCENT);
+    b += &text(86 + shift, 38, 700, color, &format!("{percent}%"));
+    let y = 97 + shift;
+    b += &format!(
+        r##"<rect x="{MARGIN}" y="{y}" width="{WIDTH}" height="9" rx="4.5" fill="#344054"/>"##
+    );
     if percent > 0 {
         // Mindestbreite, damit die runden Enden auch bei wenig Prozent sauber aussehen
-        let w = percent.max(9);
-        b += &format!(r#"<rect x="22" y="{y}" width="{w}" height="9" rx="4.5" fill="{color}"/>"#);
+        let w = (f32::from(percent) * WIDTH as f32 / 100.0).max(9.0);
+        b += &format!(
+            r#"<rect x="{MARGIN}" y="{y}" width="{w:.1}" height="9" rx="4.5" fill="{color}"/>"#
+        );
     }
     if s.show_name {
-        b += &text(133, 16, 400, FOREGROUND, &shorten(&d.name));
+        b += &text(124, 15, 500, LABEL, &shorten(&d.name));
     }
     let (n, total) = position;
     if total > 1 {
-        b += &format!(
-            r#"<text x="136" y="21" text-anchor="end" font-family="sans-serif" font-size="14" fill="{MUTED}">{n}/{total}</text>"#
-        );
+        b += &dots(n - 1, total);
     }
     document(&b)
 }
 
 /// Hinweis ohne Geraet ("Kein Geraet", "Suche...").
 pub fn message(s: &str) -> String {
-    document(&(icon_group(Kind::Other, 28, 1.2, MUTED) + &text(118, 17, 400, MUTED, s)))
+    document(&(icon_group(Kind::Other, 12, MUTED) + &text(86, 16, 600, LABEL, s)))
 }
 
 pub fn data_uri(svg: &str) -> String {
@@ -129,11 +167,13 @@ mod tests {
     fn shows_value_color_icon_and_position() {
         let s = Settings::from(&json!({}));
         let svg = device(&dev("Maus", Kind::Mouse), 15, (2, 3), &s);
-        for part in ["15%", "#f04438", icon(Kind::Mouse), "2/3", "Maus"] {
+        for part in ["15%", "#f97066", icon(Kind::Mouse), "Maus"] {
             assert!(svg.contains(part), "{part}");
         }
+        assert_eq!(svg.matches("<circle").count(), 3);
+        assert!(svg.contains(r#"cx="72.0" cy="136" r="3.5""#));
         let one = device(&dev("Maus", Kind::Mouse), 80, (1, 1), &s);
-        assert!(one.contains("#32d583") && !one.contains("1/1"));
+        assert!(one.contains("#32d583") && !one.contains("<circle"));
     }
 
     #[test]

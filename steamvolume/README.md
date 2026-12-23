@@ -3,22 +3,26 @@
 OpenDeck-Plugin: Ein Drehregler steuert die Lautstärke des **aktuell laufenden Steam-Spiels**.
 Entwickelt für den STREONOR Stream Controller S10 (Pro), funktioniert mit jedem Gerät, das OpenDeck als Encoder meldet.
 
+![SteamVolume: Display-Zustände und Einstellungen](docs/vorschau.png)
+
 ## Funktionen
 - **Drehen:** Lautstärke des Spiels ± Schrittweite (1/2/5/10 %).
 - **Drücken:** Stumm an/aus (abschaltbar).
-- **Display:** Spiel-Icon (aus dem Steam-Bibliothekscache, abschaltbar), Spielname, Prozent und Balken; „Kein Spiel“, wenn nichts läuft.
+- **Display:** Spiel-Icon (aus dem Steam-Bibliothekscache, abschaltbar, sonst ein Gamepad-Symbol), Spielname, Prozent und Balken. Bei „Stumm“ bleibt die eingestellte Lautstärke als grauer Balken sichtbar. Hinweise: „Kein Spiel“, „Kein Ton“.
 - **Plattformen:** Windows und Linux in **einem** Plugin-Paket (OpenDeck wählt `steamvolume.exe` bzw. `steamvolume` automatisch).
 - **Kategorie:** Die Aktion erscheint in OpenDeck unter **SteamVolume** (nicht mehr unter „Custom“).
 - **Spielerkennung:**
   1. `<Steam>/logs/gameprocess_log.txt` (AppID, PID; Kindprozesse werden mitgenommen, unter Linux also auch Proton/Wine-Prozesse)
   2. Fallback: `RunningAppID` aus der Registry (`HKCU\Software\Valve\Steam`, Windows) bzw. `~/.steam/registry.vdf` (Linux) + Prozesse im Installationsordner des Spiels
 - **Audio:** Windows über die Audiositzungen (Core Audio), Linux über die Wiedergabeströme von PulseAudio/PipeWire (`pactl`).
-- **Steam-Ordner:** Der erkannte Standardordner (Registry/Standardpfade, inkl. weiterer Bibliotheken aus `libraryfolders.vdf`) wird automatisch ins Textfeld eingetragen, ein eigener Pfad ist möglich. Der Prüfen-Button zeigt ✓ (grün) oder ✗ (rot).
+- **Steam-Ordner:** Der erkannte Standardordner (Registry/Standardpfade, inkl. weiterer Bibliotheken aus `libraryfolders.vdf`) wird automatisch ins Textfeld eingetragen, ein eigener Pfad ist möglich. „Prüfen“ zeigt darunter das Ergebnis mit grünem oder rotem Punkt.
 
 ## Sprachen
 Wie OpenDeck selbst: Englisch, Deutsch, Koreanisch, Portugiesisch (Brasilien), Schwedisch, Ukrainisch (Fallback: Englisch). Das Display und der Property Inspector folgen der Sprache, die OpenDeck meldet. Zusätzlich liegen Sprachdateien (`de.json` usw.) für Name und Tooltip im Plugin-Ordner.
 
 ## Installation (Windows und Linux)
+Benötigt wegen des eigenen Display-Layouts OpenDeck ab 2.14 (Geräte aus Geräte-Plugins, z. B. Ajazz), für das Stream Deck + ab 2.13.
+
 1. `SteamVolume-vX.Y.Z.zip` aus den [Releases](https://github.com/CaptainCookLP/opendeck/releases?q=steamvolume) herunterladen (Tags `steamvolume-vX.Y.Z`) (Test-Builds: Actions → Artefakte).
 2. OpenDeck → Plugins → *Aus Datei installieren* (alternativ den Ordner `com.captaincooklp.steamvolume.sdPlugin` in den OpenDeck-Plugin-Ordner kopieren).
 3. Die Aktion **Spiel-Lautstärke** auf einen Drehregler legen.

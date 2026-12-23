@@ -36,9 +36,17 @@ fn data_uri(svg: &str) -> String {
     format!("data:image/svg+xml;base64,{b64}")
 }
 
-fn stroke_icon(color: &str, paths: &str) -> String {
+/// Gemeinsamer Hintergrund aller Plugins; ohne ihn waere das Display schwarz.
+fn background() -> String {
+    data_uri(
+        r##"<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100" viewBox="0 0 200 100"><rect width="200" height="100" fill="#14161b"/></svg>"##,
+    )
+}
+
+/// `inset`: Leerraum links im 24er-Raster, damit schmale Icons buendig am Rand stehen.
+fn stroke_icon(paths: &str, inset: f32) -> String {
     data_uri(&format!(
-        r#"<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="{color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{paths}</svg>"#
+        r#"<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="{inset} 0 24 24" fill="none" stroke="{ACCENT}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{paths}</svg>"#
     ))
 }
 
@@ -149,10 +157,13 @@ pub fn feedback(s: &Settings, index: usize, data: &Data, lang: Lang) -> Value {
         Some(p) => content(p, data, lang),
         None => ("InfoScreen".into(), Body::Message(Text::NoPages)),
     };
+    let page = page.unwrap_or(Page::Cpu);
+    let inset = if page == Page::Power { 3.5 } else { 0.0 };
     let hidden = || json!({"enabled": false});
     // Immer alle Felder senden: Das Layout merkt sich sonst den Stand der vorigen Seite.
     let mut f = json!({
-        "icon": stroke_icon(ACCENT, icon(page.unwrap_or(Page::Cpu))),
+        "background": background(),
+        "icon": stroke_icon(icon(page), inset),
         "label": label,
         "auto": hidden(), "value": hidden(), "detail": hidden(), "wide": hidden(),
         "message": hidden(), "bar": hidden(), "dots": hidden(),
@@ -161,7 +172,7 @@ pub fn feedback(s: &Settings, index: usize, data: &Data, lang: Lang) -> Value {
         f["dots"] = json!({"enabled": true, "value": dots(index, s.pages.len())});
         if s.auto {
             let arrows = r#"<path d="M4 11a8 8 0 0 1 14-5l2 2M20 3v5h-5M20 13a8 8 0 0 1-14 5l-2-2M4 21v-5h5"/>"#;
-            f["auto"] = json!({"enabled": true, "value": stroke_icon(ACCENT, arrows)});
+            f["auto"] = json!({"enabled": true, "value": stroke_icon(arrows, 0.0)});
         }
     }
     match body {

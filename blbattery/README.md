@@ -2,9 +2,11 @@
 
 OpenDeck-Plugin für Windows und Linux: Ein Button zeigt den Akkustand deiner verbundenen Bluetooth-Geräte, mit passendem Icon, Prozentwert in Ampelfarbe, Balken und Gerätename.
 
+![BLBattery: Button-Zustände und Einstellungen](docs/vorschau.png)
+
 ## Funktionen
 - **Nur Geräte mit lesbarem Akku:** Ein Gerät erscheint erst auf dem Button, wenn ein gültiger Wert (0 bis 100 %) gelesen wurde. Die Einstellungen listen alle verbundenen Geräte auf, auch die ohne lesbaren Akku.
-- **Umschalten:** Ein Tastendruck zeigt das nächste Gerät. Oben rechts steht die Position, z. B. `2/3`.
+- **Umschalten:** Ein Tastendruck zeigt das nächste Gerät. Die Punkte am unteren Rand zeigen, welches Gerät gerade zu sehen ist.
 - **Timer:** Auf Wunsch schaltet der Button alle 3, 5, 10, 15, 30 oder 60 Sekunden weiter. Ein Tastendruck startet die Zeit neu.
 - **Drei Farbbereiche:** Standard ist rot bis 20 %, gelb bis 50 %, darüber grün. Grenzen und Farben sind pro Button einstellbar.
 - **Icons:** Maus, Tastatur, Headset, Gamepad, Lautsprecher, Telefon, Uhr und Stift, sonst das Bluetooth-Symbol. Der Typ kommt aus den Bluetooth-Angaben des Geräts, ersatzweise aus dem Namen.

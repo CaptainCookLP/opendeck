@@ -24,7 +24,7 @@
       "Icon": "icons/action",
       "Controllers": ["Encoder"],
       "Encoder": {
-        "layout": "$B1",
+        "layout": "layouts/volume.json",
         "Icon": "icons/action",
         "TriggerDescription": { "Rotate": "Lautstärke", "Push": "Stumm" }
       },

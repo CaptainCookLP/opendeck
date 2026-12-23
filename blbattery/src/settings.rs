@@ -38,7 +38,7 @@ impl Settings {
                 .map(|s| Duration::from_secs(s.min(3600))),
             low,
             mid,
-            color_low: color(&v["colorLow"], "#f04438"),
+            color_low: color(&v["colorLow"], "#f97066"),
             color_mid: color(&v["colorMid"], "#fdb022"),
             color_high: color(&v["colorHigh"], "#32d583"),
             show_name: v["showName"].as_bool().unwrap_or(true),
@@ -84,7 +84,7 @@ mod tests {
             "colorLow": "\"/><script>", "colorMid": "#12345G", "colorHigh": "#ABCDEF"}));
         assert_eq!((s.low, s.mid), (60, 61));
         assert_eq!(s.interval, None);
-        assert_eq!(s.color_low, "#f04438");
+        assert_eq!(s.color_low, "#f97066");
         assert_eq!(s.color_mid, "#fdb022");
         assert_eq!(s.color_high, "#ABCDEF");
         let s = Settings::from(&json!({"low": 500, "mid": 500, "interval": 5}));

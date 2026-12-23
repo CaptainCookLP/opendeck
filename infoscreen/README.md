@@ -2,6 +2,8 @@
 
 OpenDeck-Plugin für Windows und Linux: Ein Drehregler mit Display blättert durch Info-Seiten.
 
+![InfoScreen: Display-Seiten und Einstellungen](docs/vorschau.png)
+
 ## Seiten
 - **CPU**, **RAM** und **GPU:** Auslastung in Prozent mit Balken. Standard ist grün bis 60 %, gelb bis 85 %, darüber rot. Grenzen und Farben sind einstellbar.
 - **Uhrzeit** mit Datum.

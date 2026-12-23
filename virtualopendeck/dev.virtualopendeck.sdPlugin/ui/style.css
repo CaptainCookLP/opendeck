@@ -1,84 +1,79 @@
 :root {
   color-scheme: dark;
-  --bg:#0b0c10; --text:#e9ebf2; --dim:#8b90a3; --edge:#262a36; --accent:#6c8cff; --accent2:#a56cff;
+  /* gemeinsame Farben aller Plugins */
+  --bg:#14161b; --field:#1f2127; --text:#f2f4f7; --label:#c3cad6; --dim:#98a2b3; --edge:#344054; --line:#667085; --accent:#84adff; --blue:#175cd3; --ok:#32d583; --bad:#f97066;
   --k:72px; --gap:12px;
 }
 * { box-sizing:border-box; }
-body { margin:0; min-height:100vh; font:14px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--text);
-  background:radial-gradient(1200px 700px at 50% -10%,#1b2038 0%,transparent 60%),radial-gradient(900px 600px at 90% 110%,#231a3a 0%,transparent 55%),var(--bg); }
+body { margin:0; min-height:100vh; font:14px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--text); background:var(--bg); }
 button,select,input { font:inherit; color:inherit; }
+:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 
 /* ---------- Kopfleiste ---------- */
 header { position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; align-items:center; gap:14px; padding:10px 20px;
-  background:#0b0c10aa; backdrop-filter:blur(14px); border-bottom:1px solid var(--edge); }
-.brand { display:flex; align-items:center; gap:10px; font-weight:650; letter-spacing:.01em; }
-.logo { width:18px; height:18px; border-radius:5px; background:linear-gradient(135deg,var(--accent),var(--accent2)); box-shadow:0 0 14px #6c8cff66; }
+  background:var(--bg); border-bottom:1px solid var(--edge); }
+.brand { display:flex; align-items:center; gap:10px; font-weight:700; font-size:15px; }
+.logo { width:32px; height:32px; box-sizing:border-box; padding:6px; border-radius:8px; background:var(--blue); fill:none; stroke:#fff; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
 #tabs { display:flex; gap:6px; flex:1; flex-wrap:wrap; }
-.tab { display:flex; align-items:center; gap:8px; padding:6px 8px 6px 12px; border-radius:999px; border:1px solid var(--edge); background:#ffffff08; cursor:pointer; color:var(--dim); }
-.tab:hover { color:var(--text); border-color:#3a4052; }
-.tab.on { color:var(--text); background:linear-gradient(135deg,#6c8cff33,#a56cff26); border-color:#6c8cff88; }
+.tab { display:flex; align-items:center; gap:8px; padding:6px 8px 6px 12px; border-radius:6px; border:1px solid var(--edge); cursor:pointer; color:var(--label); font-size:13px; }
+.tab:hover { color:var(--text); border-color:var(--line); }
+.tab.on { color:var(--text); background:var(--field); border-color:var(--accent); font-weight:600; }
 .tab .x { border:0; background:none; color:inherit; width:20px; height:20px; border-radius:50%; cursor:pointer; line-height:1; opacity:.6; }
 .tab .x:hover { background:#ffffff1c; opacity:1; }
 .tools { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
-select,button.primary { background:#ffffff0c; border:1px solid var(--edge); border-radius:9px; padding:6px 10px; }
-button.primary { cursor:pointer; background:linear-gradient(135deg,#6c8cff,#8a6cff); border-color:transparent; font-weight:600; }
-button.primary:hover { filter:brightness(1.1); }
-.chk,.zoom { display:flex; align-items:center; gap:6px; color:var(--dim); font-size:12px; user-select:none; }
+select,button.primary { min-height:34px; background:var(--field); border:1px solid var(--line); border-radius:6px; padding:6px 12px; font-size:13px; }
+button.primary { cursor:pointer; background:var(--blue); border-color:var(--blue); font-weight:600; }
+button.primary:hover { background:#1f6be8; }
+.chk,.zoom { display:flex; align-items:center; gap:6px; color:var(--label); font-size:13px; user-select:none; }
+.chk input { width:16px; height:16px; margin:0; accent-color:var(--accent); }
 .zoom input { width:90px; accent-color:var(--accent); }
-.pill { font-size:12px; color:var(--dim); padding:4px 10px; border-radius:999px; border:1px solid var(--edge); }
-.pill::before { content:""; display:inline-block; width:7px; height:7px; border-radius:50%; background:#e5534b; margin-right:7px; }
-.pill.on::before { background:#3ecf6e; box-shadow:0 0 8px #3ecf6e; }
+.pill { font-size:13px; color:var(--label); }
+.pill::before { content:""; display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--bad); margin-right:8px; }
+.pill.on::before { background:var(--ok); }
 
 /* ---------- Bühne ---------- */
 main { display:flex; justify-content:center; padding:48px 24px 80px; }
 .empty { color:var(--dim); text-align:center; margin-top:14vh; line-height:1.8; }
 .zoomwrap { zoom:var(--zoom,1); }
-.caption { text-align:center; margin-top:22px; color:var(--dim); font-size:12px; }
+.caption { text-align:center; margin-top:22px; color:var(--dim); font-size:13px; }
 
 /* ---------- Gerät ---------- */
-.deck { position:relative; padding:30px 34px 34px; border-radius:34px;
-  background:linear-gradient(160deg,#2b2e3a 0%,#1a1c24 45%,#14151b 100%);
-  box-shadow:0 40px 80px -20px #000d,0 0 0 1px #000,inset 0 1px 0 #ffffff2a,inset 0 -2px 0 #0008,inset 0 0 0 5px #0c0d12; }
-.deck::before { content:""; position:absolute; inset:5px; border-radius:30px; pointer-events:none; background:repeating-linear-gradient(90deg,#ffffff05 0 1px,transparent 1px 3px); opacity:.6; }
-.deck .label { display:flex; justify-content:space-between; align-items:baseline; margin:0 4px 18px; font-size:11px; letter-spacing:.22em; text-transform:uppercase; color:#6f7488; }
-.deck .label b { color:#aab0c6; letter-spacing:.3em; }
+.deck { position:relative; padding:30px 34px 34px; border-radius:28px; background:var(--field); border:1px solid #3a4150; }
+.deck .label { display:flex; justify-content:space-between; align-items:baseline; margin:0 0 16px; font-size:13px; font-weight:600; color:var(--dim); }
 .screen { transition:opacity .25s, filter .25s; }
 
 .keys { display:grid; gap:var(--gap); grid-template-columns:repeat(var(--cols),var(--k)); grid-auto-rows:var(--k); justify-content:center; }
 .key { position:relative; padding:0; border:0; cursor:pointer; border-radius:calc(var(--k)*.17); touch-action:none; user-select:none; -webkit-user-select:none;
-  background:linear-gradient(#0a0a0d,#15161b); box-shadow:0 0 0 2px #050507,0 6px 10px #0009,inset 0 1px 0 #ffffff1c; transition:transform .06s, box-shadow .06s; }
-.key .lcd { position:absolute; inset:5px; border-radius:calc(var(--k)*.12); background:#000 center/cover no-repeat; box-shadow:inset 0 0 0 1px #ffffff10; overflow:hidden; }
-.key .lcd::after { content:""; position:absolute; inset:0; background:linear-gradient(135deg,#ffffff18 0%,transparent 42%); pointer-events:none; }
-.key.down { transform:translateY(2px) scale(.965); box-shadow:0 0 0 2px #050507,0 2px 4px #000a,inset 0 0 0 2px var(--accent); }
+  background:#0c0d11; box-shadow:0 0 0 1px #3a4150; transition:transform .06s, box-shadow .06s; }
+.key .lcd { position:absolute; inset:5px; border-radius:calc(var(--k)*.12); background:var(--bg) center/cover no-repeat; }
+.key.down { transform:translateY(2px) scale(.965); box-shadow:0 0 0 2px var(--accent); }
 .key .n { position:absolute; left:6px; top:4px; font-size:10px; color:#fff9; text-shadow:0 1px 2px #000; display:none; pointer-events:none; z-index:2; }
 .nums .key .n,.nums .btn .n { display:block; }
 
 /* Hardware-Taste ohne Display */
 .key.btn { border-radius:50%; width:calc(var(--k)*.62); height:calc(var(--k)*.62); justify-self:center; align-self:center;
-  background:radial-gradient(circle at 35% 28%,#585d6e,#2a2d38 60%,#1d1f27); box-shadow:0 0 0 2px #07080b,0 5px 8px #000a,inset 0 1px 1px #ffffff40; }
+  background:#4a505e; box-shadow:0 0 0 2px #0c0d11; }
 .key.btn .n { left:50%; top:50%; transform:translate(-50%,-50%); }
-.key.btn.down { box-shadow:0 0 0 2px #07080b,0 1px 3px #000a,inset 0 0 0 2px var(--accent); }
+.key.btn.down { box-shadow:0 0 0 2px var(--accent); }
 
 /* ---------- Touch-Streifen: EIN durchgehendes Display ---------- */
 .strip { position:relative; display:grid; grid-template-columns:repeat(var(--enc),1fr); margin:calc(var(--gap) + 4px) auto 0; height:calc(var(--k)*.82);
-  border-radius:calc(var(--k)*.16); background:#000; box-shadow:0 0 0 2px #050507,0 6px 10px #0009,inset 0 0 0 1px #ffffff12; overflow:hidden; }
-.strip::after { content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(120deg,#ffffff14 0%,transparent 35%); }
+  border-radius:calc(var(--k)*.16); background:var(--bg); box-shadow:0 0 0 1px #3a4150; overflow:hidden; }
 .strip .seg { background:center/contain no-repeat; }
-.strip .seg + .seg { box-shadow:inset 1px 0 0 #ffffff0d; }
 
 /* ---------- Drehregler ---------- */
 .knobs { display:grid; grid-template-columns:repeat(var(--enc),1fr); margin:22px auto 0; }
 .knobs.top { margin:0 auto 24px; }
 .enc { display:flex; flex-direction:column; align-items:center; gap:8px; }
 .knob { position:relative; width:calc(var(--k)*.86); height:calc(var(--k)*.86); border-radius:50%; touch-action:none; user-select:none; cursor:grab;
-  background:repeating-conic-gradient(from 0deg,#40444f 0 3deg,#262831 3deg 6deg); box-shadow:0 0 0 2px #06070a,0 10px 16px #000b,inset 0 0 0 1px #ffffff22; }
+  background:#343842; box-shadow:0 0 0 2px #0c0d11; }
 .knob:active { cursor:grabbing; }
 .knob .ring { position:absolute; inset:0; border-radius:50%; transition:transform .1s ease-out; }
-.knob .ring::after { content:""; position:absolute; left:50%; top:6px; width:4px; height:10px; margin-left:-2px; border-radius:2px; background:var(--accent); box-shadow:0 0 8px var(--accent); }
+.knob .ring::after { content:""; position:absolute; left:50%; top:6px; width:4px; height:10px; margin-left:-2px; border-radius:2px; background:var(--accent); }
 .knob .cap { position:absolute; inset:24%; border-radius:50%; cursor:pointer; border:0; padding:0;
-  background:radial-gradient(circle at 35% 28%,#6a6f82,#2f323d 65%,#23252d); box-shadow:inset 0 1px 1px #ffffff55,0 2px 5px #000b; transition:transform .06s; }
-.knob .cap.down { transform:scale(.93); box-shadow:inset 0 0 0 2px var(--accent),0 1px 2px #000b; }
-.step { display:flex; gap:4px; opacity:.35; transition:opacity .15s; }
-.enc:hover .step { opacity:1; }
-.step button { border:1px solid var(--edge); background:#ffffff0a; border-radius:6px; width:26px; height:20px; padding:0; cursor:pointer; font-size:10px; color:var(--dim); }
+  background:#4a505e; transition:transform .06s; }
+.knob .cap.down { transform:scale(.93); box-shadow:0 0 0 2px var(--accent); }
+.step { display:flex; gap:4px; opacity:.6; transition:opacity .15s; }
+.enc:hover .step,.enc:focus-within .step { opacity:1; }
+.step button { border:1px solid var(--edge); background:var(--bg); border-radius:6px; width:26px; height:20px; padding:0; cursor:pointer; font-size:10px; color:var(--dim); }
 .step button:hover { color:var(--text); border-color:var(--accent); }

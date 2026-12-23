@@ -5,10 +5,11 @@ mod audio;
 mod game;
 mod i18n;
 mod icon;
+mod render;
 mod steam;
 
 use game::{Detector, Game};
-use i18n::{Lang, Text};
+use i18n::Lang;
 use serde_json::{json, Value};
 use std::collections::HashMap;
 use std::net::TcpStream;
@@ -44,10 +45,9 @@ struct App {
     actions: HashMap<String, Cfg>, // context -> Einstellungen
     det: Detector,
     game: Option<Game>,
-    last_shown: HashMap<String, String>,
+    last_shown: HashMap<String, Value>, // context -> zuletzt gesendete Anzeige
     lang: Lang,
     icons: HashMap<u32, Option<String>>, // AppID -> Data-URI (einmal geladen)
-    last_icon: HashMap<String, u32>,     // context -> zuletzt gesendete AppID (0 = keins)
 }
 
 impl App {
@@ -70,40 +70,26 @@ impl App {
     }
 
     fn feedback(&mut self, ctx: &str) {
-        let (title, value, pct) = match &self.game {
-            None => (self.lang.t(Text::NoGame).to_string(), "--".to_string(), 0),
-            Some(g) => {
-                let t: String = g.name.chars().take(18).collect();
-                match audio::get(&g.pids) {
-                    Some(v) if v.muted => (t, self.lang.t(Text::Muted).into(), 0),
-                    Some(v) => {
-                        let p = (v.level * 100.0).round() as u32;
-                        (t, format!("{p}%"), p)
-                    }
-                    None => (t, self.lang.t(Text::NoAudio).into(), 0),
-                }
-            }
-        };
         let show_icon = self.actions.get(ctx).is_none_or(|c| c.show_icon);
-        let app_id = match (&self.game, show_icon) {
-            (Some(g), true) => g.app_id,
-            _ => 0,
+        let icon = match &self.game {
+            Some(g) if show_icon && g.app_id != 0 => self.icon_for(g.app_id),
+            _ => None,
         };
-        let key = format!("{title}|{value}|{pct}|{app_id}");
-        if self.last_shown.get(ctx) == Some(&key) {
+        let playing = self.game.as_ref().map(|g| render::Playing {
+            name: &g.name,
+            icon,
+            volume: audio::get(&g.pids).map(|v| ((v.level * 100.0).round() as u32, v.muted)),
+        });
+        let mut payload = render::feedback(playing, self.lang);
+        let last = self.last_shown.insert(ctx.to_string(), payload.clone());
+        if last.as_ref() == Some(&payload) {
             return;
         }
-        self.last_shown.insert(ctx.to_string(), key);
-        let mut payload = json!({"title":title,"value":value,"indicator":{"value":pct}});
-        // Icon nur senden, wenn sich das Spiel geaendert hat ("" loescht es).
-        if self.last_icon.get(ctx) != Some(&app_id) {
-            self.last_icon.insert(ctx.to_string(), app_id);
-            let uri = if app_id == 0 {
-                None
-            } else {
-                self.icon_for(app_id)
-            };
-            payload["icon"] = json!(uri.unwrap_or_default());
+        // Das Icon ist das groesste Feld, beim Drehen aendert es sich nicht.
+        if last.is_some_and(|l| l["icon"] == payload["icon"]) {
+            if let Some(p) = payload.as_object_mut() {
+                p.remove("icon");
+            }
         }
         self.send(json!({"event":"setFeedback","context":ctx,"payload":payload}));
     }
@@ -176,7 +162,6 @@ impl App {
                 self.apply_steam_dir();
                 self.refresh_game();
                 self.last_shown.remove(&ctx);
-                self.last_icon.remove(&ctx);
                 self.feedback(&ctx);
             }
             "willDisappear" => {
@@ -257,7 +242,6 @@ fn main() {
         game: None,
         last_shown: HashMap::new(),
         icons: HashMap::new(),
-        last_icon: HashMap::new(),
     };
     let mut last_tick = Instant::now();
     loop {
