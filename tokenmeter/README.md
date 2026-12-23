@@ -42,6 +42,6 @@ claude plugin test claude-mod
 Releases: Actions → *TokenMeter Release* auf `main` mit Versionsnummer starten, siehe [README im Wurzelordner](../README.md).
 
 ## Status
-Alpha. Getestet gegen ein nachgebautes OpenDeck und mit simulierten Claude-Code-Ereignissen, noch nicht mit einer echten Sitzung unter Windows.
+Alpha. Unter Windows mit einer echten Claude-Code-Sitzung ausprobiert, unter Linux nur gegen ein nachgebautes OpenDeck getestet.
 
 *Hinweis: Dieses Plugin wurde KI-unterstützt (Claude) entwickelt. Es ist kein Produkt von Anthropic.*
