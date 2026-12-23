@@ -22,7 +22,7 @@ Du brauchst [OpenDeck](https://github.com/nekename/OpenDeck/releases/latest) ab 
 
 Bei VirtualOpenDeck fügst du statt Schritt 3 zuerst unter <http://127.0.0.1:8765/> ein Gerät hinzu.
 
-Die ausführliche Anleitung mit Einrichtung, Aktualisieren und Hilfe bei Problemen steht auf der [Website](https://captaincooklp.github.io/opendeck/).
+Die ausführliche Anleitung mit Einrichtung, Aktualisieren und Hilfe bei Problemen steht auf der [Website](https://captaincooklp.github.io/opendeck/de/).
 
 ## Aktuelle Releases
 
@@ -110,7 +110,7 @@ npm run dev               # nur die Weboberfläche, ohne OpenDeck
 <plugin>/             Quellcode, Doku und Skripte eines Plugins
 <plugin>/*.sdPlugin/  Plugin-Ordner für OpenDeck (Manifest, Icons, Einstellungen)
 .github/              CI und Releases
-index.html, website/  Website
+index.html, de/, website/  Website
 ```
 
 ### Mitmachen
@@ -129,12 +129,12 @@ Danach trägt der Workflow *README Releases* (`readme-releases.yml`) die Version
 
 ### Website
 
-Die Seite liegt in `index.html` und `website/`. GitHub Pages veröffentlicht sie aus `main`, Änderungen erscheinen also erst nach dem Merge. Zum Ansehen reicht es, die `index.html` im Browser zu öffnen.
+Die Seite gibt es auf Englisch (`index.html`, Standard) und Deutsch (`de/index.html`). Änderungen am Text gehören in beide Dateien. Stile, Skript und Bilder liegen in `website/`. GitHub Pages veröffentlicht sie aus `main`, Änderungen erscheinen also erst nach dem Merge. Zum Ansehen reicht es, die `index.html` im Browser zu öffnen.
 
 ### Neues Plugin ergänzen
 
 - In `readme-releases.yml` den Namen des neuen Release-Workflows unter `workflows` eintragen. Die Zeile in der Release-Tabelle entsteht dann von selbst.
-- In `index.html` einen Abschnitt mit den Markierungen `release:<plugin>` und `version:<plugin>` anlegen.
+- In `index.html` und `de/index.html` je einen Abschnitt mit den Markierungen `release:<plugin>` und `version:<plugin>` anlegen.
 - In dieser README die Übersicht und den Abschnitt [Die Plugins](#die-plugins) erweitern.
 
 ## Lizenz

@@ -2,8 +2,11 @@
 // Alles nur nachgestellt: Die Seite greift weder auf OpenDeck noch auf den Rechner zu.
 'use strict';
 (() => {
+  const de = document.documentElement.lang === 'de';
+  const L = (german, english) => (de ? german : english);
   const BG = '#14161b', FG = '#f2f4f7', LAB = '#c3cad6', MUT = '#98a2b3', TRK = '#344054', ACC = '#84adff', OFFBAR = '#667085';
   const OK = '#32d583', MID = '#fdb022', BAD = '#f97066';
+  const MUTED = L('Stumm', 'Muted'), VOLUME = L('Lautstärke', 'Volume');
   // Symbole im 24er-Raster, wie in den Plugins
   const I = {
     cpu: '<rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/>',
@@ -66,30 +69,30 @@
   const load = (p) => (p <= 60 ? OK : p <= 85 ? MID : BAD);
   const charge = (p) => (p <= 20 ? BAD : p <= 50 ? MID : OK);
   const BATTERY = [['mouse', 'MX Master 3S', 15], ['keyboard', 'Keychron K3', 42], ['headset', 'WH-1000XM5', 88], ['gamepad', 'DualSense', 100]];
-  const SONGS = [['Nachtfahrt', 'Polarkreis', '#1f2a5a', '#fdb022'], ['Morgenrot', 'Polarkreis', '#7a2e4a', '#ffd27a'], ['Mondsee', 'Polarkreis', '#12343b', '#e4edff']];
+  const SONGS = [[L('Nachtfahrt', 'Night Drive'), L('Polarkreis', 'Arctic Circle'), '#1f2a5a', '#fdb022'], [L('Morgenrot', 'Red Dawn'), L('Polarkreis', 'Arctic Circle'), '#7a2e4a', '#ffd27a'], [L('Mondsee', 'Moon Lake'), L('Polarkreis', 'Arctic Circle'), '#12343b', '#e4edff']];
 
   const battery = (i, dotted = true) => { const [ic, name, p] = BATTERY[i]; return key({ ic, name, val: `${p}%`, col: charge(p), p, dot: dotted && [i, BATTERY.length] }); };
-  const volume = (ic, label, v, muted) => dial({ ic, label, val: muted ? 'Stumm' : `${v}%`, col: muted ? MUT : FG, p: v, pc: muted ? OFFBAR : ACC, right: ic === 'gamepad' && (muted ? 'mute' : 'speaker') });
+  const volume = (ic, label, v, muted) => dial({ ic, label, val: muted ? MUTED : `${v}%`, col: muted ? MUT : FG, p: v, pc: muted ? OFFBAR : ACC, right: ic === 'gamepad' && (muted ? 'mute' : 'speaker') });
   const page = (i, auto) => {
     const now = new Date(), two = (n) => String(n).padStart(2, '0');
     const more = { dot: [i, 5], right: auto && 'auto' };
     const usage = (ic, label, p, detail) => dial({ ic, label, val: `${p}%`, col: load(p), p, detail, ...more });
     return [
-      () => usage('cpu', 'CPU', 23), () => usage('ram', 'RAM', 71, '22,7 / 32 GB'), () => usage('gpu', 'GPU', 96),
-      () => dial({ ic: 'clock', label: `${two(now.getDate())}.${two(now.getMonth() + 1)}.${now.getFullYear()}`, val: `${two(now.getHours())}:${two(now.getMinutes())}`, big: true, ...more }),
-      () => dial({ ic: 'power', label: 'PC-Steckdose', val: '143 W', big: true, ...more }),
+      () => usage('cpu', 'CPU', 23), () => usage('ram', 'RAM', 71, L('22,7 / 32 GB', '22.7 / 32 GB')), () => usage('gpu', 'GPU', 96),
+      () => dial({ ic: 'clock', label: de ? `${two(now.getDate())}.${two(now.getMonth() + 1)}.${now.getFullYear()}` : `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`, val: `${two(now.getHours())}:${two(now.getMinutes())}`, big: true, ...more }),
+      () => dial({ ic: 'power', label: L('PC-Steckdose', 'PC smart plug'), val: '143 W', big: true, ...more }),
     ][i]();
   };
-  const mic = (on) => key({ ic: on ? 'mic' : 'micoff', name: 'Mikrofon', val: on ? 'An' : 'Stumm', col: on ? OK : BAD, icol: on ? OK : BAD });
-  const calc = (runs) => face({ raw: CALC, label: 'Rechner', sub: runs ? 'Läuft' : 'Geschlossen', led: runs ? OK : OFFBAR });
+  const mic = (on) => key({ ic: on ? 'mic' : 'micoff', name: L('Mikrofon', 'Microphone'), val: on ? L('An', 'On') : MUTED, col: on ? OK : BAD, icol: on ? OK : BAD });
+  const calc = (runs) => face({ raw: CALC, label: L('Rechner', 'Calculator'), sub: runs ? L('Läuft', 'Running') : L('Geschlossen', 'Closed'), led: runs ? OK : OFFBAR });
 
   // ---------- Bilder bei den Plugins ----------
   const FACES = {
     steam: () => volume('gamepad', 'Portal 2', 65, false), steamMute: () => volume('gamepad', 'Portal 2', 65, true),
     bat0: () => battery(0), bat1: () => battery(1), bat2: () => battery(2),
     page0: () => page(0), page1: () => page(1), page2: () => page(2, true), page4: () => page(4),
-    media: () => cover(SONGS[0]), vol: () => key({ ic: 'speaker', name: 'Lautstärke', val: '65%', p: 65, pc: ACC }),
-    open: () => calc(true), mic: () => mic(false), shot: () => face({ ic: 'camera', label: 'Screenshot', sub: 'Vollbild' }),
+    media: () => cover(SONGS[0]), vol: () => key({ ic: 'speaker', name: VOLUME, val: '65%', p: 65, pc: ACC }),
+    open: () => calc(true), mic: () => mic(false), shot: () => face({ ic: 'camera', label: 'Screenshot', sub: L('Vollbild', 'Full screen') }),
   };
   for (const el of document.querySelectorAll('[data-face]')) el.innerHTML = FACES[el.dataset.face]();
 
@@ -97,6 +100,10 @@
   const openTarget = () => { const t = location.hash && document.getElementById(location.hash.slice(1)); if (t && t.tagName === 'DETAILS') t.open = true; };
   addEventListener('hashchange', openTarget);
   openTarget();
+
+  // Beim Wechsel der Sprache an derselben Stelle bleiben
+  const other = document.querySelector('.lang');
+  other.addEventListener('click', () => { other.hash = location.hash; });
 
   // ---------- Bedienbares Gerät ----------
   const clamp = (v) => Math.min(100, Math.max(0, v));
@@ -112,30 +119,30 @@
     }, 3000);
   };
   const setVol = (d) => { s.vol = clamp(s.vol + d); if (d > 0) s.volMute = false; };
-  const volText = () => `Essentials: Lautstärke ${s.volMute ? 'stumm' : `${s.vol} %`}.`;
+  const volText = () => L(`Essentials: Lautstärke ${s.volMute ? 'stumm' : `${s.vol} %`}.`, `Essentials: volume ${s.volMute ? 'muted' : `${s.vol}%`}.`);
 
   const KEYS = [
-    ['Bluetooth-Akku, nächstes Gerät', () => battery(s.bat), () => { s.bat = (s.bat + 1) % 4; return `BLBattery: ${BATTERY[s.bat][1]} hat noch ${BATTERY[s.bat][2]} %.`; }],
-    ['Wiedergabe starten oder pausieren', () => cover(SONGS[s.song], s.paused), () => { s.paused = !s.paused; return `Essentials: Wiedergabe ${s.paused ? 'pausiert' : 'läuft'}.`; }],
-    ['Nächster Titel', () => face({ ic: 'next', label: 'Vor' }), () => { s.song = (s.song + 1) % 3; s.paused = false; return `Essentials: Jetzt läuft „${SONGS[s.song][0]}“.`; }],
-    ['Rechner öffnen oder schließen', () => calc(s.calc), () => { s.calc = !s.calc; return `Essentials: Rechner ${s.calc ? 'geöffnet' : 'geschlossen'}.`; }],
-    ['Mikrofon umschalten', () => mic(s.mic), () => { s.mic = !s.mic; return `Essentials: Mikrofon ${s.mic ? 'an' : 'stumm'}.`; }],
-    ['Screenshot aufnehmen', () => (s.saved ? face({ ic: 'check', label: 'Gespeichert', col: OK }) : FACES.shot()), () => { s.saved = true; clearTimeout(saved); saved = setTimeout(() => { s.saved = false; draw(); }, 1500); return 'Essentials: Screenshot gespeichert (hier natürlich nur gespielt).'; }],
-    ['Leiser', () => key({ ic: 'voldown', name: 'Lautstärke', val: `${s.vol}%`, p: s.vol, pc: ACC }), () => { setVol(-5); return volText(); }],
-    ['Lauter', () => key({ ic: 'volup', name: 'Lautstärke', val: `${s.vol}%`, p: s.vol, pc: ACC }), () => { setVol(5); return volText(); }],
-    ['Ton stumm schalten', () => key({ ic: 'mute', name: 'Lautstärke', val: s.volMute ? 'Stumm' : `${s.vol}%`, col: s.volMute ? MUT : FG, icol: s.volMute ? MUT : ACC, p: s.vol, pc: s.volMute ? OFFBAR : ACC }), () => { s.volMute = !s.volMute; return volText(); }],
-    ['Port der Weboberfläche', () => key({ ic: 'deck', name: 'Port', val: '8765' }), () => 'VirtualOpenDeck: Diese Taste öffnet die Weboberfläche und zeigt ihren Port.'],
+    [L('Bluetooth-Akku, nächstes Gerät', 'Bluetooth battery, next device'), () => battery(s.bat), () => { s.bat = (s.bat + 1) % 4; return L(`BLBattery: ${BATTERY[s.bat][1]} hat noch ${BATTERY[s.bat][2]} %.`, `BLBattery: ${BATTERY[s.bat][1]} is at ${BATTERY[s.bat][2]}%.`); }],
+    [L('Wiedergabe starten oder pausieren', 'Play or pause'), () => cover(SONGS[s.song], s.paused), () => { s.paused = !s.paused; return L(`Essentials: Wiedergabe ${s.paused ? 'pausiert' : 'läuft'}.`, `Essentials: ${s.paused ? 'paused' : 'playing'}.`); }],
+    [L('Nächster Titel', 'Next track'), () => face({ ic: 'next', label: L('Vor', 'Next') }), () => { s.song = (s.song + 1) % 3; s.paused = false; return L(`Essentials: Jetzt läuft „${SONGS[s.song][0]}“.`, `Essentials: now playing “${SONGS[s.song][0]}”.`); }],
+    [L('Rechner öffnen oder schließen', 'Open or close the calculator'), () => calc(s.calc), () => { s.calc = !s.calc; return L(`Essentials: Rechner ${s.calc ? 'geöffnet' : 'geschlossen'}.`, `Essentials: calculator ${s.calc ? 'opened' : 'closed'}.`); }],
+    [L('Mikrofon umschalten', 'Toggle microphone'), () => mic(s.mic), () => { s.mic = !s.mic; return L(`Essentials: Mikrofon ${s.mic ? 'an' : 'stumm'}.`, `Essentials: microphone ${s.mic ? 'on' : 'muted'}.`); }],
+    [L('Screenshot aufnehmen', 'Take a screenshot'), () => (s.saved ? face({ ic: 'check', label: L('Gespeichert', 'Saved'), col: OK }) : FACES.shot()), () => { s.saved = true; clearTimeout(saved); saved = setTimeout(() => { s.saved = false; draw(); }, 1500); return L('Essentials: Screenshot gespeichert (hier natürlich nur gespielt).', 'Essentials: screenshot saved (just pretending here, of course).'); }],
+    [L('Leiser', 'Volume down'), () => key({ ic: 'voldown', name: VOLUME, val: `${s.vol}%`, p: s.vol, pc: ACC }), () => { setVol(-5); return volText(); }],
+    [L('Lauter', 'Volume up'), () => key({ ic: 'volup', name: VOLUME, val: `${s.vol}%`, p: s.vol, pc: ACC }), () => { setVol(5); return volText(); }],
+    [L('Ton stumm schalten', 'Mute'), () => key({ ic: 'mute', name: VOLUME, val: s.volMute ? MUTED : `${s.vol}%`, col: s.volMute ? MUT : FG, icol: s.volMute ? MUT : ACC, p: s.vol, pc: s.volMute ? OFFBAR : ACC }), () => { s.volMute = !s.volMute; return volText(); }],
+    [L('Port der Weboberfläche', 'Port of the web interface'), () => key({ ic: 'deck', name: 'Port', val: '8765' }), () => L('VirtualOpenDeck: Diese Taste öffnet die Weboberfläche und zeigt ihren Port.', 'VirtualOpenDeck: this key opens the web interface and shows its port.')],
   ];
   const infoKnob = (name, pos, auto) => [name, () => page(s[pos], s[auto]),
-    (d) => { s[pos] = (s[pos] + d + 5) % 5; s[auto] = false; runAuto(); return 'InfoScreen: Drehen wechselt die Seite.'; },
-    () => { s[auto] = !s[auto]; runAuto(); return s[auto] ? 'InfoScreen: Die Seiten wechseln jetzt von selbst.' : 'InfoScreen: Der automatische Wechsel ist aus.'; }];
+    (d) => { s[pos] = (s[pos] + d + 5) % 5; s[auto] = false; runAuto(); return L('InfoScreen: Drehen wechselt die Seite.', 'InfoScreen: turning changes the page.'); },
+    () => { s[auto] = !s[auto]; runAuto(); return s[auto] ? L('InfoScreen: Die Seiten wechseln jetzt von selbst.', 'InfoScreen: the pages now switch by themselves.') : L('InfoScreen: Der automatische Wechsel ist aus.', 'InfoScreen: automatic switching is off.'); }];
   const KNOBS = [
-    ['Spiel-Lautstärke', () => volume('gamepad', 'Portal 2', s.game, s.gameMute),
-      (d) => { s.game = clamp(s.game + d * 5); if (d > 0) s.gameMute = false; return `SteamVolume: Portal 2 steht auf ${s.game} %.`; },
-      () => { s.gameMute = !s.gameMute; return `SteamVolume: Portal 2 ist ${s.gameMute ? 'stumm' : 'wieder zu hören'}.`; }],
-    infoKnob('Info-Seiten', 'info', 'auto'),
-    ['Gesamtlautstärke', () => volume('speaker', 'Lautstärke', s.vol, s.volMute), (d) => { setVol(d * 5); return volText(); }, () => { s.volMute = !s.volMute; return volText(); }],
-    infoKnob('Uhr und weitere Info-Seiten', 'clock', 'clockAuto'),
+    [L('Spiel-Lautstärke', 'Game volume'), () => volume('gamepad', 'Portal 2', s.game, s.gameMute),
+      (d) => { s.game = clamp(s.game + d * 5); if (d > 0) s.gameMute = false; return L(`SteamVolume: Portal 2 steht auf ${s.game} %.`, `SteamVolume: Portal 2 is at ${s.game}%.`); },
+      () => { s.gameMute = !s.gameMute; return L(`SteamVolume: Portal 2 ist ${s.gameMute ? 'stumm' : 'wieder zu hören'}.`, `SteamVolume: Portal 2 is ${s.gameMute ? 'muted' : 'no longer muted'}.`); }],
+    infoKnob(L('Info-Seiten', 'Info pages'), 'info', 'auto'),
+    [L('Gesamtlautstärke', 'System volume'), () => volume('speaker', VOLUME, s.vol, s.volMute), (d) => { setVol(d * 5); return volText(); }, () => { s.volMute = !s.volMute; return volText(); }],
+    infoKnob(L('Uhr und weitere Info-Seiten', 'Clock and more info pages'), 'clock', 'clockAuto'),
   ];
 
   const make = (parent, tag, props = {}) => parent.appendChild(Object.assign(document.createElement(tag), props));
@@ -157,11 +164,11 @@
       b.setAttribute('aria-label', `${name}: ${label}`);
       b.addEventListener('click', () => rotate(d));
     };
-    step('nach links drehen', -1);
+    step(L('nach links drehen', 'turn left'), -1);
     const knob = make(cell, 'button', { type: 'button', className: 'knob' });
-    knob.setAttribute('aria-label', `${name}: Regler drücken, mit den Pfeiltasten drehen`);
+    knob.setAttribute('aria-label', `${name}: ${L('Regler drücken, mit den Pfeiltasten drehen', 'press the dial, turn it with the arrow keys')}`);
     const ring = make(knob, 'i');
-    step('nach rechts drehen', 1);
+    step(L('nach rechts drehen', 'turn right'), 1);
     const show = () => { ring.style.transform = `rotate(${angle}deg)`; };
     const rotate = (d) => { angle += d * 24; show(); act(turn(d)); };
     show();
