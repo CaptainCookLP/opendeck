@@ -1,48 +1,57 @@
 # VirtualOpenDeck
 
-OpenDeck-Geräteplugin, das **virtuelle Stream-Controller** bereitstellt. Die Geräte erscheinen in OpenDeck wie echte Hardware; bedient werden sie in einer Weboberfläche im Browser (Tasten, Drehregler, Display-Bilder, Helligkeit).
+OpenDeck device plugin that provides **virtual stream controllers**. The devices appear in OpenDeck like real hardware, and you operate them in a web interface in the browser (keys, dials, display images, brightness).
 
-![VirtualOpenDeck: Weboberfläche, Einstellungs-Taste und Einstellungen](docs/vorschau.png)
+The web interface and the name of the action are only available in German so far. This README gives the German labels with a translation.
 
-| Modelle | Tasten | Drehregler | Layout in OpenDeck |
+![VirtualOpenDeck: web interface, settings key and settings](docs/vorschau.png)
+
+| Models | Keys | Dials | Layout in OpenDeck |
 |---|---|---|---|
-| Ajazz AKP03 / AKP03E / AKP03R | 6 LCD + 3 Hardware-Tasten | 3 | 3 Zeilen × 3 Spalten |
-| Ajazz AKP05 / AKP05E / AKP05E Pro | 10 LCD + Touch-Streifen mit 4 Displays | 4 | 2 × 5 (+ 4 Drehregler, OpenDeck-Typ „StreamDeck Plus“) |
+| Ajazz AKP03 / AKP03E / AKP03R | 6 LCD + 3 hardware keys | 3 | 3 rows × 3 columns |
+| Ajazz AKP05 / AKP05E / AKP05E Pro | 10 LCD + touch strip with 4 displays | 4 | 2 × 5 (+ 4 dials, OpenDeck type “StreamDeck Plus”) |
 | Ajazz AKP153 / AKP153E / AKP153R | 18 LCD | – | 3 × 6 |
 
-Die Layouts entsprechen den echten OpenDeck-Plugins (`opendeck-akp03`, `opendeck-akp05`, `opendeck-akp153`). Anpassen: `dev.virtualopendeck.sdPlugin/lib/models.js`.
+The layouts match the real OpenDeck plugins (`opendeck-akp03`, `opendeck-akp05`, `opendeck-akp153`). To change them, edit `dev.virtualopendeck.sdPlugin/lib/models.js`.
 
 ## Installation
 
-Ordner `dev.virtualopendeck.sdPlugin` in das OpenDeck-Plugin-Verzeichnis kopieren (Linux: `~/.config/opendeck/plugins/`, Windows: `%appdata%\opendeck\plugins\`, macOS: `~/Library/Application Support/opendeck/plugins/`) und OpenDeck neu starten. Voraussetzung: Node.js ≥ 20. Keine npm-Abhängigkeiten.
+Requires Node.js 20 or later. There are no npm dependencies.
 
-Beim ersten Start öffnet das Plugin die Oberfläche selbst, sonst: <http://127.0.0.1:8765/> (bei belegtem Port der nächste freie, oder `VIRTUAL_DECK_PORT`). Dort Modell wählen → „Hinzufügen“. Geräte bleiben über Neustarts erhalten (`devices.json` im Plugin-Ordner).
+1. Download the ZIP file from the [releases](https://github.com/CaptainCookLP/opendeck/releases?q=virtualopendeck).
+2. OpenDeck → Plugins → *Install from file*.
 
-## Port ändern (Einstellungs-Taste)
+Alternatively, copy the folder `dev.virtualopendeck.sdPlugin` into the OpenDeck plugin directory (Linux: `~/.config/opendeck/plugins/`, Windows: `%appdata%\opendeck\plugins\`, macOS: `~/Library/Application Support/opendeck/plugins/`) and restart OpenDeck.
 
-In OpenDeck unter *Hardware → VirtualOpenDeck* die Aktion **Einstellungen** auf eine Taste ziehen. Die Taste zeigt den aktuellen Port; im Eigenschaften-Bereich der Taste lässt sich ein neuer Port (1024–65535) eintragen und mit „Übernehmen“ setzen. Die Oberfläche wechselt sofort auf den neuen Port, offene Browser-Tabs werden umgeleitet. Ist der Port belegt, bleibt der alte aktiv und es erscheint ein Hinweis. Der Port wird in `settings.json` im Plugin-Ordner gespeichert und hat Vorrang vor `VIRTUAL_DECK_PORT`. Drücken der Taste öffnet die Oberfläche im Browser.
+On first start, the plugin opens the interface by itself. Otherwise go to <http://127.0.0.1:8765/> (if the port is taken, the next free one, or `VIRTUAL_DECK_PORT`). Choose a model there and click **Hinzufügen** (Add). Devices are kept across restarts (`devices.json` in the plugin folder).
 
-## Bedienung
+**Updating:** Installing a new version replaces the plugin folder, including your virtual devices and the port. Before updating, copy `devices.json` and, if present, `settings.json` from the plugin folder, put them back afterwards and restart OpenDeck.
 
-- Taste: Klick (gedrückt halten = langer Druck)
-- Drehregler: Ring ziehen, Mausrad oder ◀ ▶ = drehen; Klick auf die Kappe = Drücken
-- Pro Gerät ein Tab, Zoom und Tastennummern oben einstellbar
-- Bilder/Titel, die OpenDeck setzt, werden live angezeigt; Helligkeit dimmt die Anzeige
+## Changing the port (settings key)
+
+In OpenDeck, drag the **Einstellungen** (Settings) action from *Hardware → VirtualOpenDeck* onto a key. The key shows the current port. In the key's settings you can enter a new port (1024–65535) and confirm it with **Apply**. The interface switches to the new port immediately and open browser tabs are redirected. If the port is taken, the old one stays active and a message appears. The port is stored in `settings.json` in the plugin folder and takes precedence over `VIRTUAL_DECK_PORT`. Pressing the key opens the interface in the browser.
+
+## Controls
+
+- Key: click (hold = long press)
+- Dial: drag the ring, use the mouse wheel or ◀ ▶ to rotate; click the cap to press
+- One tab per device, zoom and key numbers can be set at the top
+- Images and titles set by OpenDeck are shown live; brightness dims the display
 
 ## Release
 
-Das Plugin liegt im Monorepo [CaptainCookLP/opendeck](https://github.com/CaptainCookLP/opendeck) im Ordner `virtualopendeck/`. Downloads: [Releases mit Tag `virtualopendeck-vX.Y.Z`](https://github.com/CaptainCookLP/opendeck/releases?q=virtualopendeck).
+The plugin lives in the monorepo [CaptainCookLP/opendeck](https://github.com/CaptainCookLP/opendeck) in the `virtualopendeck/` folder. Downloads: [releases tagged `virtualopendeck-vX.Y.Z`](https://github.com/CaptainCookLP/opendeck/releases?q=virtualopendeck).
 
-Actions → **VirtualOpenDeck Release** → *Run workflow* auf `main` → Version eingeben (z. B. `0.2.0`). Der Workflow setzt die Version in `manifest.json` und `package.json`, baut `VirtualOpenDeck-v0.2.0.zip` samt SHA-256, committet, taggt `virtualopendeck-v0.2.0` und veröffentlicht das GitHub-Release mit generierten Notizen. Alternativ einen Tag `virtualopendeck-vX.Y.Z` pushen (Version muss zu den Dateien passen). Ist `main` geschützt, muss der Bot dort pushen dürfen. Die CI (`virtualopendeck-ci.yml`) testet bei jedem Push/PR mit Änderungen in `virtualopendeck/` auf Node 20 und 22.
+Actions → **VirtualOpenDeck Release** → *Run workflow* on `main` → enter a version (e.g. `0.2.0`). The workflow sets the version in `manifest.json` and `package.json`, builds `VirtualOpenDeck-v0.2.0.zip` with its SHA-256, commits, tags `virtualopendeck-v0.2.0` and publishes the GitHub release with generated notes. Alternatively, push a tag `virtualopendeck-vX.Y.Z` (the version must match the files). If `main` is protected, the bot must be allowed to push there. The CI (`virtualopendeck-ci.yml`) tests every push/PR with changes in `virtualopendeck/` on Node 20 and 22.
 
-Lokal (im Ordner `virtualopendeck/`): `scripts/package.sh` erzeugt das ZIP in `dist/`.
+Locally (in the `virtualopendeck/` folder): `scripts/package.sh` builds the ZIP in `dist/`.
 
-## Entwicklung
+## Development
 
 ```bash
 npm install
-npm test        # E2E-Test mit Mock-OpenDeck
-npm run dev     # nur die UI, ohne OpenDeck
+npm test        # E2E test with a mock OpenDeck
+npm run dev     # UI only, without OpenDeck
 ```
 
-Die Oberfläche lauscht nur auf `127.0.0.1`. Hinweis zum Protokoll: Geräte-IDs beginnen mit dem Namespace `vd` (Manifest `DeviceNamespace`).
+The interface only listens on `127.0.0.1`. Note on the protocol: device IDs start with the namespace `vd` (manifest `DeviceNamespace`).

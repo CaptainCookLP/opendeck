@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Schreibt die Tabelle "Aktuelle Releases" in der README im Wurzelordner neu und trägt
+"""Schreibt die Tabelle "Latest releases" in der README im Wurzelordner neu und trägt
 Versionen und Downloads auf der Website (index.html und de/index.html) ein.
 
 Aufruf: readme_releases.py RELEASES.json
@@ -39,33 +39,32 @@ def latest(releases, plugin):
 
 
 def details(entry):
-    """Versionsnummer, Datum und ZIP eines Eintrags aus latest()."""
+    """Versionsnummer, Datum (JJJJ-MM-TT) und ZIP eines Eintrags aus latest()."""
     stable, version, release = entry
-    year, month, day = release["published_at"][:10].split("-")
     archive = next((a for a in release["assets"] if a["name"].endswith(".zip")), None)
     label = "v" + ".".join(map(str, version))
-    return label, "" if stable else " (Vorabversion)", f"{day}.{month}.{year}", archive
+    return label, "" if stable else " (pre-release)", release["published_at"][:10], archive
 
 
 def row(releases, plugin, name):
-    all_versions = f"[alle]({REPO_URL}/releases?q={plugin})"
+    all_versions = f"[all]({REPO_URL}/releases?q={plugin})"
     entry = latest(releases, plugin)
     if entry is None:
-        return f"| [{name}]({plugin}/) | noch kein Release | | | |"
+        return f"| [{name}]({plugin}/) | no release yet | | | |"
     version, suffix, date, archive = details(entry)
     label = f"[{version}]({entry[2]['html_url']}){suffix}"
     download = f"[{archive['name']}]({archive['browser_download_url']})" if archive else ""
     return f"| [{name}]({plugin}/) | {label} | {date} | {download} | {all_versions} |"
 
 
-# Texte der Website je Sprache. Die READMEs der Plugins gibt es nur auf Deutsch.
+# Texte der Website je Sprache. Die READMEs der Plugins gibt es nur auf Englisch.
 SITE = {
     "index.html": {
-        "docs": "Full docs (German)", "none": "The download will follow with the first release.", "soon": "Coming soon",
+        "docs": "Full docs", "none": "The download will follow with the first release.", "soon": "Coming soon",
         "download": "Download {name}", "released": "{version}{suffix}, {date}", "prerelease": " (pre-release)",
     },
     "de/index.html": {
-        "docs": "Alle Details", "none": "Der Download folgt mit dem ersten Release.", "soon": "Folgt",
+        "docs": "Alle Details (Englisch)", "none": "Der Download folgt mit dem ersten Release.", "soon": "Folgt",
         "download": "{name} herunterladen", "released": "{version}{suffix} vom {date}", "prerelease": " (Vorabversion)",
     },
 }
@@ -82,8 +81,8 @@ def website(page, text, releases, plugin, name):
         version, suffix, date, archive = details(entry)
         if suffix:
             suffix = words["prerelease"]
-        if page == "index.html":
-            date = "-".join(reversed(date.split(".")))
+        if page == "de/index.html":
+            date = ".".join(reversed(date.split("-")))
         url = html.escape(archive["browser_download_url"] if archive else entry[2]["html_url"])
         button = f'<a class="btn" href="{url}">{words["download"].format(name=name)}</a>'
         button += f'<span>{words["released"].format(version=version, suffix=suffix, date=date)}</span>'
@@ -100,7 +99,7 @@ def main():
     pages = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
     releases = [release for page in pages for release in page]
     table = [
-        "| Plugin | Neueste Version | Datum | Download | Versionen |",
+        "| Plugin | Latest version | Date | Download | Versions |",
         "|---|---|---|---|---|",
         *(row(releases, plugin, name) for plugin, name in plugins()),
     ]

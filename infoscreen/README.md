@@ -1,50 +1,50 @@
 # InfoScreen
 
-OpenDeck-Plugin für Windows und Linux: Ein Drehregler mit Display blättert durch Info-Seiten.
+OpenDeck plugin for Windows and Linux: a dial with a display flips through info pages.
 
-![InfoScreen: Display-Seiten und Einstellungen](docs/vorschau.png)
+![InfoScreen: display pages and settings](docs/vorschau.png)
 
-## Seiten
-- **CPU**, **RAM** und **GPU:** Auslastung in Prozent mit Balken. Standard ist grün bis 60 %, gelb bis 85 %, darüber rot. Grenzen und Farben sind einstellbar.
-- **Uhrzeit** mit Datum.
-- **Stromverbrauch** einer smarten Steckdose über Home Assistant. Die Seite erscheint, sobald ein Sensor ausgewählt ist.
+## Pages
+- **CPU**, **RAM** and **GPU:** Usage in percent with a bar. By default, green up to 60%, yellow up to 85% and red above that. Limits and colors can be changed.
+- **Time** with date.
+- **Power draw** of a smart plug through Home Assistant. The page appears once a sensor has been selected.
 
-Jede Seite lässt sich in den Einstellungen abschalten. Die Punkte am unteren Rand zeigen, auf welcher Seite man ist.
+Each page can be turned off in the settings. The dots at the bottom show which page you are on.
 
-## Bedienung
-- **Drehen:** Seite von Hand wechseln. Ein laufender automatischer Wechsel stoppt dabei.
-- **Drücken:** automatischen Wechsel starten oder stoppen (alle 3 bis 60 Sekunden, Standard 5). Solange er läuft, stehen oben rechts zwei Pfeile. Der Zustand bleibt nach einem Neustart erhalten.
+## Controls
+- **Rotate:** Change the page by hand. This stops automatic switching if it is running.
+- **Press:** Start or stop automatic switching (every 3 to 60 seconds, 5 by default). While it is running, two arrows are shown at the top right. The state is kept after a restart.
 
-## Woher die Werte kommen
-Zusätzlich installiert werden muss nichts.
-- **GPU unter Windows:** Leistungsindikatoren von Windows, wie im Task-Manager (NVIDIA, AMD und Intel, ab Windows 10 1709).
-- **GPU unter Linux:** AMD über den Kernel, NVIDIA über den proprietären Treiber. Intel-GPUs werden unter Linux nicht unterstützt, die Seite zeigt dann „Nicht lesbar“.
-- Bei mehreren Grafikkarten zählt die am stärksten ausgelastete.
-- Auslastung jede Sekunde, Stromverbrauch alle 5 Sekunden.
+## Where the values come from
+You don't need to install anything else.
+- **GPU on Windows:** Windows performance counters, as in Task Manager (NVIDIA, AMD and Intel, Windows 10 version 1709 or later).
+- **GPU on Linux:** AMD through the kernel, NVIDIA through the proprietary driver. Intel GPUs are not supported on Linux, the page then shows “Not readable”.
+- With several graphics cards, the one with the highest load counts.
+- Usage is refreshed every second, power draw every 5 seconds.
 
-## Home Assistant einrichten
-1. In Home Assistant: eigenes Profil → Sicherheit → Langlebige Zugriffstoken → Token erstellen.
-2. In den Einstellungen der Aktion Adresse (z. B. `http://homeassistant.local:8123`) und Token eintragen und **Verbinden und Sensoren laden** drücken.
-3. Leistungssensor der Steckdose auswählen (Einheit W oder kW).
+## Setting up Home Assistant
+1. In Home Assistant: your profile → Security → Long-lived access tokens → Create token.
+2. In the action's settings, enter the address (e.g. `http://homeassistant.local:8123`) and the token, then click **Connect and load sensors**.
+3. Select the power sensor of the smart plug (unit W or kW).
 
-Adresse und Token gelten für alle Drehregler. OpenDeck speichert sie unverschlüsselt in seinem Konfigurationsordner.
+The address and token apply to all dials. OpenDeck stores them unencrypted in its configuration folder.
 
 ## Installation
-Benötigt OpenDeck ab 2.14 (ab da erscheinen Encoder-Layouts auch auf Geräten aus Geräte-Plugins, z. B. Ajazz), für das Stream Deck + ab 2.13.
+Requires OpenDeck 2.14 or later (the first version that also shows encoder layouts on devices from device plugins, e.g. Ajazz), or 2.13 or later for the Stream Deck +.
 
-1. `InfoScreen-vX.Y.Z.zip` aus den [Releases](https://github.com/CaptainCookLP/opendeck/releases?q=infoscreen) herunterladen (Test-Builds: Actions → *InfoScreen CI* → Artefakte).
-2. OpenDeck → Plugins → *Aus Datei installieren*.
-3. Die Aktion **Info-Seiten** (Kategorie InfoScreen) auf einen Drehregler legen.
+1. Download `InfoScreen-vX.Y.Z.zip` from the [releases](https://github.com/CaptainCookLP/opendeck/releases?q=infoscreen) (test builds: Actions → *InfoScreen CI* → Artifacts).
+2. OpenDeck → Plugins → *Install from file*.
+3. Drag the **Info pages** action (category InfoScreen) onto a dial.
 
-## Entwicklung
-```
+## Development
+```bash
 cargo test
 cargo build --release
 python3 scripts/validate_plugin.py
 ```
-Releases: Actions → *InfoScreen Release* auf `main` mit Versionsnummer starten, siehe [README im Wurzelordner](../README.md).
+Releases: start Actions → *InfoScreen Release* on `main` with a version number, see the [main README](../README.md#publishing-a-release).
 
 ## Status
-Alpha. Getestet gegen ein nachgebautes OpenDeck und Home Assistant, noch nicht mit echter Hardware.
+Alpha. Tested against a simulated OpenDeck and Home Assistant, not yet with real hardware.
 
-*Hinweis: Dieses Plugin wurde KI-unterstützt (Claude) entwickelt.*
+*Note: This plugin was developed with the help of AI (Claude).*
