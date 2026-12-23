@@ -139,6 +139,21 @@ pub fn device(d: &Device, percent: u8, position: (usize, usize), s: &Settings) -
     document(&b)
 }
 
+/// Angepinntes Geraet ohne Akkustand: graues Icon, Hinweis statt Prozentwert, leerer Balken.
+pub fn unavailable(d: &Device, hint: &str, s: &Settings) -> String {
+    let shift = if s.show_name { 0 } else { 8 };
+    let mut b = icon_group(d.kind, 12 + shift, MUTED);
+    b += &text(82 + shift, 16, 600, LABEL, hint);
+    b += &format!(
+        r##"<rect x="{MARGIN}" y="{}" width="{WIDTH}" height="9" rx="4.5" fill="#344054"/>"##,
+        97 + shift
+    );
+    if s.show_name {
+        b += &text(124, 15, 500, LABEL, &shorten(&d.name));
+    }
+    document(&b)
+}
+
 /// Hinweis ohne Geraet ("Kein Geraet", "Suche...").
 pub fn message(s: &str) -> String {
     document(&(icon_group(Kind::Other, 12, MUTED) + &text(86, 16, 600, LABEL, s)))
@@ -174,6 +189,16 @@ mod tests {
         assert!(svg.contains(r#"cx="72.0" cy="136" r="3.5""#));
         let one = device(&dev("Maus", Kind::Mouse), 80, (1, 1), &s);
         assert!(one.contains("#32d583") && !one.contains("<circle"));
+    }
+
+    #[test]
+    fn unavailable_keeps_icon_and_name() {
+        let s = Settings::from(&json!({}));
+        let svg = unavailable(&dev("Maus", Kind::Mouse), "Getrennt", &s);
+        for part in ["Getrennt", MUTED, icon(Kind::Mouse), "Maus"] {
+            assert!(svg.contains(part), "{part}");
+        }
+        assert!(!svg.contains('%'));
     }
 
     #[test]

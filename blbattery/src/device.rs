@@ -28,6 +28,23 @@ impl Kind {
             Kind::Other => "other",
         }
     }
+
+    /// Umkehrung von `code`; Unbekanntes wird `Other`.
+    pub fn from_code(code: &str) -> Kind {
+        [
+            Kind::Mouse,
+            Kind::Keyboard,
+            Kind::Headset,
+            Kind::Gamepad,
+            Kind::Speaker,
+            Kind::Phone,
+            Kind::Watch,
+            Kind::Pen,
+        ]
+        .into_iter()
+        .find(|k| k.code() == code)
+        .unwrap_or(Kind::Other)
+    }
 }
 
 /// Verbundenes Bluetooth-Geraet. `battery` ist nur gesetzt, wenn wirklich ein Wert gelesen wurde.
@@ -215,6 +232,14 @@ mod tests {
         assert_eq!(classify("XY", &icon), Kind::Headset);
         assert_eq!(classify("MX Master 3", &Hints::default()), Kind::Mouse);
         assert_eq!(classify("Irgendwas", &Hints::default()), Kind::Other);
+    }
+
+    #[test]
+    fn kind_codes_round_trip() {
+        for k in [Kind::Mouse, Kind::Headset, Kind::Pen, Kind::Other] {
+            assert_eq!(Kind::from_code(k.code()), k);
+        }
+        assert_eq!(Kind::from_code("quatsch"), Kind::Other);
     }
 
     #[test]

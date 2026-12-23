@@ -1,10 +1,14 @@
 //! Einstellungen eines Buttons (aus dem Property Inspector).
 
+use crate::device::{Device, Kind};
 use serde_json::Value;
 use std::time::Duration;
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Settings {
+    /// Fest angepinntes Geraet; `None` = alle Geraete durchschalten. Name und Typ sind
+    /// mitgespeichert, damit der Button es auch ohne Verbindung anzeigen kann.
+    pub pinned: Option<Device>,
     /// Automatisch weiterschalten; `None` = nur per Tastendruck.
     pub interval: Option<Duration>,
     /// Bis einschliesslich `low` Prozent gilt die erste Farbe, bis `mid` die zweite, darueber die dritte.
@@ -31,7 +35,17 @@ impl Settings {
         let percent = |key: &str, default: u64| v[key].as_u64().unwrap_or(default);
         let low = percent("low", 20).clamp(1, 98) as u8;
         let mid = percent("mid", 50).clamp(u64::from(low) + 1, 99) as u8;
+        let text = |key: &str| v[key].as_str().unwrap_or("").to_string();
+        let pinned = Some(text("device"))
+            .filter(|id| !id.is_empty())
+            .map(|id| Device {
+                id,
+                name: text("deviceName"),
+                kind: Kind::from_code(&text("deviceKind")),
+                battery: None,
+            });
         Settings {
+            pinned,
             interval: v["interval"]
                 .as_u64()
                 .filter(|s| *s > 0)
@@ -65,6 +79,7 @@ mod tests {
     fn defaults_and_ranges() {
         let s = Settings::from(&json!({}));
         assert_eq!(s.interval, None);
+        assert_eq!(s.pinned, None);
         assert!(s.show_name);
         for (p, c) in [
             (0, &s.color_low),
@@ -76,6 +91,16 @@ mod tests {
         ] {
             assert_eq!(s.color_for(p), c, "{p}");
         }
+    }
+
+    #[test]
+    fn pinned_device() {
+        let s = Settings::from(&json!({"device": "aa0000000001", "deviceName": "Maus",
+            "deviceKind": "mouse"}));
+        let p = s.pinned.unwrap();
+        assert_eq!((p.id.as_str(), p.name.as_str()), ("aa0000000001", "Maus"));
+        assert_eq!((p.kind, p.battery), (Kind::Mouse, None));
+        assert_eq!(Settings::from(&json!({"device": ""})).pinned, None);
     }
 
     #[test]

@@ -5,8 +5,9 @@ OpenDeck plugin for Windows and Linux: a key shows the battery level of your con
 ![BLBattery: key states and settings](docs/vorschau.png)
 
 ## Features
-- **Only devices with a readable battery:** A device appears on the key only once a valid value (0 to 100%) has been read. The settings list all connected devices, including those without a readable battery level.
+- **Only devices with a readable battery:** Unless you pin a device, it appears on the key only once a valid value (0 to 100%) has been read. The settings list all connected devices, including those without a readable battery level.
 - **Switching:** Pressing the key shows the next device. The dots at the bottom show which device is currently displayed.
+- **Pin a device:** Under *Device* in the settings you can assign one device to a key. The key then always shows that device, even while it is disconnected (gray icon and "Disconnected"). Pressing the key refreshes the battery level. Use several keys to see several devices at once.
 - **Timer:** If you like, the key switches automatically every 3, 5, 10, 15, 30 or 60 seconds. Pressing the key restarts the timer.
 - **Three color ranges:** By default, red up to 20%, yellow up to 50% and green above that. Limits and colors can be set for each key.
 - **Icons:** Mouse, keyboard, headset, gamepad, speaker, phone, watch and pen, otherwise the Bluetooth symbol. The type comes from the device's Bluetooth information or, failing that, from its name.

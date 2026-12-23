@@ -284,6 +284,44 @@ mod bluez {
     }
 
     #[test]
+    fn pinned_device_stays_on_its_key() {
+        let b = bluez();
+        let mut deck = Deck::start(&b.address);
+        let settings = json!({"device":"aa0000000002","deviceName":"Alter Name",
+            "deviceKind":"keyboard","interval":1});
+        deck.send("willAppear", json!({"settings":settings}));
+        assert_shows(&deck.image(), &["Suche…", "Alter Name"]);
+        let svg = deck.image();
+        assert_shows(&svg, &["B Tasten", "40%"]);
+        assert!(!svg.contains("<circle"), "keine Punkte: {svg}");
+
+        // Weder Timer noch Tastendruck wechseln das Geraet, der Druck liest neu ein.
+        std::thread::sleep(Duration::from_millis(1500));
+        b.devices.lock().unwrap()[1].battery = Some(39);
+        deck.send("keyDown", json!({}));
+        assert_shows(&deck.image(), &["B Tasten", "39%"]);
+
+        b.devices.lock().unwrap()[1].battery = None;
+        deck.send("keyDown", json!({}));
+        assert_shows(&deck.image(), &["B Tasten", "Kein Wert"]);
+
+        b.devices.lock().unwrap()[1].connected = false;
+        deck.send("keyDown", json!({}));
+        assert_shows(&deck.image(), &["Alter Name", "Getrennt"]);
+
+        b.devices.lock().unwrap()[1].connected = true;
+        b.devices.lock().unwrap()[1].battery = Some(80);
+        deck.send("keyDown", json!({}));
+        assert_shows(&deck.image(), &["B Tasten", "80%"]);
+
+        // Pin geloest: wieder alle Geraete.
+        deck.send("didReceiveSettings", json!({"settings":{"device":""}}));
+        assert_shows(&deck.image(), &["A Maus", &active_dot(1, 3)]);
+        deck.send("sendToPlugin", json!({"cmd":"devices"}));
+        assert_eq!(deck.recv()["payload"]["devices"][0]["id"], "aa0000000001");
+    }
+
+    #[test]
     fn disconnected_device_disappears_after_rescan() {
         let b = bluez();
         let mut deck = Deck::start(&b.address);

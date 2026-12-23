@@ -60,6 +60,22 @@ fn with_battery(scan: &Option<Scan>) -> Vec<&Device> {
     }
 }
 
+/// Bild fuer ein angepinntes Geraet, auch wenn es gerade fehlt.
+fn pinned(p: &Device, scan: &Option<Scan>, s: &Settings, lang: Lang) -> String {
+    let (d, hint) = match scan {
+        None => (p, Text::Searching),
+        Some(Err(_)) => (p, Text::NoBluetooth),
+        Some(Ok(all)) => match all.iter().find(|d| d.id == p.id) {
+            None => (p, Text::Disconnected),
+            Some(d) => match d.battery {
+                Some(percent) => return render::device(d, percent, (1, 1), s),
+                None => (d, Text::NoValue),
+            },
+        },
+    };
+    render::unavailable(d, lang.t(hint), s)
+}
+
 impl App {
     fn send(&mut self, v: Value) {
         let _ = self.ws.send(Message::text(v.to_string()));
@@ -76,13 +92,14 @@ impl App {
             return;
         };
         let i = b.index(&list);
-        let svg = match list.get(i) {
-            Some(d) => {
+        let svg = match (&b.settings.pinned, list.get(i)) {
+            (Some(p), _) => pinned(p, &self.scan, &b.settings, self.lang),
+            (None, Some(d)) => {
                 b.current = Some(d.id.clone());
                 let percent = d.battery.unwrap_or_default();
                 render::device(d, percent, (i + 1, list.len()), &b.settings)
             }
-            None => render::message(self.lang.t(match &self.scan {
+            (None, None) => render::message(self.lang.t(match &self.scan {
                 None => Text::Searching,
                 Some(Ok(_)) => Text::NoDevice,
                 Some(Err(_)) => Text::NoBluetooth,
@@ -118,9 +135,10 @@ impl App {
         }
         let list = with_battery(&self.scan);
         for b in self.buttons.values_mut() {
-            if b.settings
-                .interval
-                .is_some_and(|i| b.switched.elapsed() >= i)
+            if b.settings.pinned.is_none()
+                && b.settings
+                    .interval
+                    .is_some_and(|i| b.switched.elapsed() >= i)
             {
                 b.next(&list);
             }
@@ -136,7 +154,7 @@ impl App {
             Some(Ok(all)) => (
                 "ok",
                 all.iter()
-                    .map(|d| json!({"name":d.name,"kind":d.kind.code(),"battery":d.battery}))
+                    .map(|d| json!({"id":d.id,"name":d.name,"kind":d.kind.code(),"battery":d.battery}))
                     .collect(),
             ),
         };
@@ -171,8 +189,11 @@ impl App {
             }
             "keyDown" => {
                 let list = with_battery(&self.scan);
-                if let Some(b) = self.buttons.get_mut(&ctx) {
-                    b.next(&list);
+                match self.buttons.get_mut(&ctx) {
+                    // Angepinnt gibt es nichts umzuschalten, dafuer neu einlesen.
+                    Some(b) if b.settings.pinned.is_some() => self.request_scan(),
+                    Some(b) => b.next(&list),
+                    None => {}
                 }
                 self.show(&ctx);
             }
