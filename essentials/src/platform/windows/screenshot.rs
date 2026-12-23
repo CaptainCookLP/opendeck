@@ -181,7 +181,7 @@ fn capture(r: RECT) -> Option<RgbaImage> {
         px
     };
     let mut px = px?;
-    for p in px.chunks_exact_mut(4) {
+    for p in px.as_chunks_mut::<4>().0 {
         p.swap(0, 2);
         p[3] = 255;
     }

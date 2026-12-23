@@ -348,8 +348,8 @@ fn icon(path: &str) -> Option<String> {
         let pixels = bitmap_pixels(bitmap);
         let _ = DeleteObject(bitmap.into());
         let (w, h, mut px) = pixels?;
-        let opaque = px.chunks_exact(4).all(|p| p[3] == 0);
-        for p in px.chunks_exact_mut(4) {
+        let opaque = px.as_chunks::<4>().0.iter().all(|p| p[3] == 0);
+        for p in px.as_chunks_mut::<4>().0 {
             p.swap(0, 2); // BGRA -> RGBA
             if opaque {
                 p[3] = 255;
