@@ -1,7 +1,0 @@
-"com.captaincooklp.tokenmeter": {
-  "name": "TokenMeter",
-  "author": "CaptainCookLP",
-  "repository": "https://github.com/CaptainCookLP/opendeck",
-  "description": "Shows Claude Code usage on a key: plan limits, tokens, context and estimated cost. A press opens an app of your choice (Windows and Linux)",
-  "flags": { "ai_assisted": true }
-}

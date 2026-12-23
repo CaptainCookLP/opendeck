@@ -8,7 +8,6 @@ Sammlung von Plugins für [OpenDeck](https://github.com/nekename/OpenDeck), als 
 | [`steamvolume/`](steamvolume/) | SteamVolume: Drehregler steuert die Lautstärke des laufenden Steam-Spiels |
 | [`blbattery/`](blbattery/) | BLBattery: Akkustand verbundener Bluetooth-Geräte auf einem Button |
 | [`infoscreen/`](infoscreen/) | InfoScreen: Drehregler blättert durch CPU, RAM, GPU, Uhrzeit und Stromverbrauch (Home Assistant) |
-| [`tokenmeter/`](tokenmeter/) | TokenMeter: Verbrauch von Claude Code auf einem Button, Drücken öffnet ein Programm |
 
 ## Aktuelle Releases
 
@@ -18,7 +17,6 @@ Sammlung von Plugins für [OpenDeck](https://github.com/nekename/OpenDeck), als 
 | [BLBattery](blbattery/) | [v0.2.0](https://github.com/CaptainCookLP/opendeck/releases/tag/blbattery-v0.2.0) | 23.12.2026 | [BLBattery-v0.2.0.zip](https://github.com/CaptainCookLP/opendeck/releases/download/blbattery-v0.2.0/BLBattery-v0.2.0.zip) | [alle](https://github.com/CaptainCookLP/opendeck/releases?q=blbattery) |
 | [InfoScreen](infoscreen/) | [v0.2.0](https://github.com/CaptainCookLP/opendeck/releases/tag/infoscreen-v0.2.0) | 23.12.2026 | [InfoScreen-v0.2.0.zip](https://github.com/CaptainCookLP/opendeck/releases/download/infoscreen-v0.2.0/InfoScreen-v0.2.0.zip) | [alle](https://github.com/CaptainCookLP/opendeck/releases?q=infoscreen) |
 | [SteamVolume](steamvolume/) | [v0.2.0](https://github.com/CaptainCookLP/opendeck/releases/tag/steamvolume-v0.2.0) | 23.12.2026 | [SteamVolume-v0.2.0.zip](https://github.com/CaptainCookLP/opendeck/releases/download/steamvolume-v0.2.0/SteamVolume-v0.2.0.zip) | [alle](https://github.com/CaptainCookLP/opendeck/releases?q=steamvolume) |
-| [TokenMeter](tokenmeter/) | noch kein Release | | | |
 | [VirtualOpenDeck](virtualopendeck/) | [v0.2.0](https://github.com/CaptainCookLP/opendeck/releases/tag/virtualopendeck-v0.2.0) | 23.12.2026 | [dev.virtualopendeck-0.2.0.zip](https://github.com/CaptainCookLP/opendeck/releases/download/virtualopendeck-v0.2.0/dev.virtualopendeck-0.2.0.zip) | [alle](https://github.com/CaptainCookLP/opendeck/releases?q=virtualopendeck) |
 <!-- releases:end -->
 
@@ -56,15 +54,6 @@ Ein Drehregler blättert durch CPU, RAM, GPU, Uhrzeit und den Stromverbrauch aus
 - **Läuft auf:** Windows und Linux
 
 [![InfoScreen](infoscreen/docs/vorschau.png)](infoscreen/README.md)
-
-### [TokenMeter](tokenmeter/README.md)
-
-Ein Button zeigt, wie viel du von deinem Claude-Code-Limit verbraucht hast, wahlweise auch Tokens, Kontext oder geschätzte Kosten.
-
-- **Drücken:** Claude-App, Terminal, VS Code oder ein eigenes Programm öffnen
-- **Läuft auf:** Windows und Linux, benötigt Claude Code ab Version 2.1.287
-
-[![TokenMeter](tokenmeter/docs/vorschau.png)](tokenmeter/README.md)
 
 ### [VirtualOpenDeck](virtualopendeck/README.md)
 
