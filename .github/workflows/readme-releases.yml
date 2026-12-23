@@ -1,0 +1,54 @@
+name: README Releases
+# Trägt die neueste Version jedes Plugins in die README im Wurzelordner ein (Branch main).
+#
+# Releases, die ein Workflow mit dem GITHUB_TOKEN veröffentlicht, lösen kein "release"-Ereignis aus.
+# Deshalb startet dieser Workflow nach den Release-Workflows (workflow_run). "release" deckt nur
+# Änderungen von Hand ab, z. B. ein gelöschtes Release.
+# Neues Plugin: den Namen seines Release-Workflows unter "workflows" ergänzen.
+on:
+  workflow_run:
+    workflows: [BLBattery Release, InfoScreen Release, SteamVolume Release, VirtualOpenDeck Release]
+    types: [completed]
+  release:
+    types: [published, edited, deleted, unpublished]
+  push:
+    branches: [main]
+    paths: [README.md, .github/workflows/readme-releases.yml, .github/scripts/readme_releases.py]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Jeder Lauf liest alle Releases neu, ein wartender Lauf darf also durch einen neueren ersetzt werden.
+concurrency: readme-releases
+
+jobs:
+  update:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - name: README aktualisieren und pushen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Release-Workflows pushen auf denselben Branch: bei Konflikt auf dem neuesten Stand neu erzeugen
+          for i in 1 2 3 4 5 6 7 8; do
+            if git fetch -q origin "$BRANCH" && git reset -q --hard FETCH_HEAD \
+              && gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" > "$RUNNER_TEMP/releases.json"; then
+              python3 .github/scripts/readme_releases.py "$RUNNER_TEMP/releases.json" || exit 1
+              if git diff --quiet; then echo "README ist aktuell"; exit 0; fi
+              git commit -qam "README: aktuelle Releases"
+              if git push origin "HEAD:refs/heads/$BRANCH"; then exit 0; fi
+            fi
+            echo "Versuch $i fehlgeschlagen, neuer Versuch"
+            sleep $((RANDOM % 5 + i * 2))
+          done
+          echo "::error::README konnte nicht aktualisiert werden"
+          exit 1
