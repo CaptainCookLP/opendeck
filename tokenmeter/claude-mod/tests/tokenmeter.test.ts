@@ -90,10 +90,14 @@ test('setzt eine gespeicherte Sitzung fort und wechselt nach /clear die Datei', 
 
 test('ein Schreibfehler stört die Sitzung nicht', async ($, on) => {
   mock.clock(on, { now: NOW })
-  on('fs.write', () => {
+  const files = new Map<string, string>()
+  let attempts = 0
+  files.set = () => {
+    attempts += 1
     throw new Error('Platte voll')
-  })
-  stubs(on, new Map())
+  }
+  stubs(on, files)
   const answer = await $.turn.complete(turn(usage(1, 1)))
   expect(answer.text).toBe('ok')
+  expect(attempts).toBe(1)
 })
