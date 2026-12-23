@@ -18,6 +18,10 @@ pub enum Text {
     Searching,
     NoDevice,
     NoBluetooth,
+    /// Angepinntes Geraet ist nicht verbunden.
+    Disconnected,
+    /// Angepinntes Geraet ist verbunden, der Akku aber nicht lesbar.
+    NoValue,
 }
 
 impl Lang {
@@ -48,21 +52,33 @@ impl Lang {
             (Lang::En, Searching) => "Searching…",
             (Lang::En, NoDevice) => "No device",
             (Lang::En, NoBluetooth) => "No Bluetooth",
+            (Lang::En, Disconnected) => "Disconnected",
+            (Lang::En, NoValue) => "No reading",
             (Lang::De, Searching) => "Suche…",
             (Lang::De, NoDevice) => "Kein Gerät",
             (Lang::De, NoBluetooth) => "Kein Bluetooth",
+            (Lang::De, Disconnected) => "Getrennt",
+            (Lang::De, NoValue) => "Kein Wert",
             (Lang::Ko, Searching) => "검색 중…",
             (Lang::Ko, NoDevice) => "기기 없음",
             (Lang::Ko, NoBluetooth) => "블루투스 없음",
+            (Lang::Ko, Disconnected) => "연결 끊김",
+            (Lang::Ko, NoValue) => "값 없음",
             (Lang::PtBr, Searching) => "Buscando…",
             (Lang::PtBr, NoDevice) => "Sem dispositivo",
             (Lang::PtBr, NoBluetooth) => "Sem Bluetooth",
+            (Lang::PtBr, Disconnected) => "Desconectado",
+            (Lang::PtBr, NoValue) => "Sem leitura",
             (Lang::Sv, Searching) => "Söker…",
             (Lang::Sv, NoDevice) => "Ingen enhet",
             (Lang::Sv, NoBluetooth) => "Ingen Bluetooth",
+            (Lang::Sv, Disconnected) => "Frånkopplad",
+            (Lang::Sv, NoValue) => "Inget värde",
             (Lang::Uk, Searching) => "Пошук…",
             (Lang::Uk, NoDevice) => "Немає пристрою",
             (Lang::Uk, NoBluetooth) => "Немає Bluetooth",
+            (Lang::Uk, Disconnected) => "Відключено",
+            (Lang::Uk, NoValue) => "Немає даних",
         }
     }
 }
