@@ -30,12 +30,12 @@ The full guide, including setup, updating and troubleshooting, is on the [websit
 <!-- releases:start -->
 | Plugin | Latest version | Date | Download | Versions |
 |---|---|---|---|---|
-| [BLBattery](blbattery/) | [v0.2.0](https://github.com/CaptainCookLP/opendeck/releases/tag/blbattery-v0.2.0) | 2026-12-23 | [BLBattery-v0.2.0.zip](https://github.com/CaptainCookLP/opendeck/releases/download/blbattery-v0.2.0/BLBattery-v0.2.0.zip) | [all](https://github.com/CaptainCookLP/opendeck/releases?q=blbattery) |
+| [BLBattery](blbattery/) | [v0.2.1](https://github.com/CaptainCookLP/opendeck/releases/tag/blbattery-v0.2.1) | 2026-12-23 | [BLBattery-v0.2.1.zip](https://github.com/CaptainCookLP/opendeck/releases/download/blbattery-v0.2.1/BLBattery-v0.2.1.zip) | [all](https://github.com/CaptainCookLP/opendeck/releases?q=blbattery) |
 | [Essentials](essentials/) | [v0.2.0](https://github.com/CaptainCookLP/opendeck/releases/tag/essentials-v0.2.0) | 2026-12-23 | [Essentials-v0.2.0.zip](https://github.com/CaptainCookLP/opendeck/releases/download/essentials-v0.2.0/Essentials-v0.2.0.zip) | [all](https://github.com/CaptainCookLP/opendeck/releases?q=essentials) |
 | [InfoScreen](infoscreen/) | [v0.2.0](https://github.com/CaptainCookLP/opendeck/releases/tag/infoscreen-v0.2.0) | 2026-12-23 | [InfoScreen-v0.2.0.zip](https://github.com/CaptainCookLP/opendeck/releases/download/infoscreen-v0.2.0/InfoScreen-v0.2.0.zip) | [all](https://github.com/CaptainCookLP/opendeck/releases?q=infoscreen) |
 | [Shortcuts](shortcuts/) | no release yet | | | |
 | [SteamVolume](steamvolume/) | [v0.2.0](https://github.com/CaptainCookLP/opendeck/releases/tag/steamvolume-v0.2.0) | 2026-12-23 | [SteamVolume-v0.2.0.zip](https://github.com/CaptainCookLP/opendeck/releases/download/steamvolume-v0.2.0/SteamVolume-v0.2.0.zip) | [all](https://github.com/CaptainCookLP/opendeck/releases?q=steamvolume) |
-| [VirtualOpenDeck](virtualopendeck/) | [v0.2.0](https://github.com/CaptainCookLP/opendeck/releases/tag/virtualopendeck-v0.2.0) | 2026-12-23 | [dev.virtualopendeck-0.2.0.zip](https://github.com/CaptainCookLP/opendeck/releases/download/virtualopendeck-v0.2.0/dev.virtualopendeck-0.2.0.zip) | [all](https://github.com/CaptainCookLP/opendeck/releases?q=virtualopendeck) |
+| [VirtualOpenDeck](virtualopendeck/) | [v0.2.1](https://github.com/CaptainCookLP/opendeck/releases/tag/virtualopendeck-v0.2.1) | 2026-12-23 | [VirtualOpenDeck-v0.2.1.zip](https://github.com/CaptainCookLP/opendeck/releases/download/virtualopendeck-v0.2.1/VirtualOpenDeck-v0.2.1.zip) | [all](https://github.com/CaptainCookLP/opendeck/releases?q=virtualopendeck) |
 <!-- releases:end -->
 
 This table is updated automatically after every release, please don't edit it by hand.

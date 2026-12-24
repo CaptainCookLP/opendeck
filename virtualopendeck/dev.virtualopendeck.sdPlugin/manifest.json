@@ -2,7 +2,7 @@
   "Name": "VirtualOpenDeck",
   "Description": "Virtual Ajazz AKP03 / AKP05 / AKP153 controllers for OpenDeck, operated in the browser",
   "Author": "VirtualOpenDeck",
-  "Version": "0.2.0",
+  "Version": "0.2.1",
   "Icon": "icon",
   "Category": "Hardware",
   "CodePath": "plugin.js",
