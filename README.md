@@ -12,7 +12,7 @@ Seven plugins for [OpenDeck](https://github.com/nekename/OpenDeck), the free sof
 | [VoiceDial](#voicedial) | Discord microphone and the volume of every person in the voice chat | Windows, Linux | Your own free Discord application |
 | [GhostDeck](#ghostdeck) | Virtual Ajazz controllers in the browser, no hardware required | Windows, Linux, macOS | Node.js 20 or later |
 
-**Status:** alpha. SwissDeck (on Windows) and HopKey have been tested with OpenDeck. GameFader, JuiceBox and GlanceDial have so far only been checked against a simulated OpenDeck, not with real devices. VoiceDial has only been checked against a simulated OpenDeck and a simulated Discord.
+**Status:** alpha. SwissDeck (on Windows), HopKey and VoiceDial have been tested with OpenDeck. GameFader, JuiceBox and GlanceDial have so far only been checked against a simulated OpenDeck, not with real devices.
 
 ## Installation
 

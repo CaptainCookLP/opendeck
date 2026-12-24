@@ -53,6 +53,6 @@ Releases: start Actions → *VoiceDial Release* on `main` with a version number,
 The entry for the OpenAction catalogue is in `docs/openaction-catalogue-entry.json`.
 
 ## Status
-Alpha. So far only tested automatically against a simulated OpenDeck and a simulated Discord, not yet with the real Discord app.
+Alpha. Tested with OpenDeck and the real Discord app, and automatically against a simulated OpenDeck and a simulated Discord.
 
 *Note: This plugin was developed with the help of AI (Claude) and is not affiliated with Discord.*
