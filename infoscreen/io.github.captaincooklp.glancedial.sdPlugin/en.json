@@ -1,0 +1,8 @@
+{
+  "Name": "GlanceDial",
+  "Description": "Dial flips through CPU, RAM, GPU, time and power draw from Home Assistant.",
+  "io.github.captaincooklp.glancedial.info": {
+    "Name": "Info pages",
+    "Tooltip": "Rotate: change page. Press: automatic switching on/off."
+  }
+}

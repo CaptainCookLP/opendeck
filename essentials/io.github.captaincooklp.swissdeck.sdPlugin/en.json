@@ -1,0 +1,24 @@
+{
+  "Name": "SwissDeck",
+  "Description": "Standard features for Windows: media player, volume, open, microphone and screenshot.",
+  "io.github.captaincooklp.swissdeck.media": {
+    "Name": "Media Player",
+    "Tooltip": "Play/pause with cover and title, next, previous or stop."
+  },
+  "io.github.captaincooklp.swissdeck.volume": {
+    "Name": "Volume",
+    "Tooltip": "Key: up, down or mute. Dial: rotate changes the volume, press toggles mute."
+  },
+  "io.github.captaincooklp.swissdeck.open": {
+    "Name": "Open",
+    "Tooltip": "Opens programs, files, folders and websites. Programs and folders can also be closed."
+  },
+  "io.github.captaincooklp.swissdeck.microphone": {
+    "Name": "Microphone",
+    "Tooltip": "Mutes the microphone for all programs and shows the status in color."
+  },
+  "io.github.captaincooklp.swissdeck.screenshot": {
+    "Name": "Screenshot",
+    "Tooltip": "Captures the screen, a window or a region."
+  }
+}

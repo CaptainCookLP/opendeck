@@ -1,5 +1,7 @@
 # VoiceDial
 
+*The plugin has a new ID since v0.2.0, so OpenDeck treats it as a new plugin: add its actions to your keys again, then remove the old version.*
+
 OpenDeck plugin for Windows and Linux: keys show who is in your Discord voice chat, and a dial controls how loud each person is for you. There is also a key for your own microphone.
 
 ![VoiceDial: keys, dial display and settings](docs/vorschau.png)

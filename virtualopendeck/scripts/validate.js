@@ -2,7 +2,7 @@
 // Prüft Manifest und Plugin-Struktur (läuft in der CI).
 const fs = require('fs');
 const assert = require('assert');
-const dir = 'dev.virtualopendeck.sdPlugin';
+const dir = 'io.github.captaincooklp.ghostdeck.sdPlugin';
 const m = JSON.parse(fs.readFileSync(`${dir}/manifest.json`, 'utf8'));
 for (const k of ['Name', 'Author', 'Version', 'Icon', 'CodePath', 'OS', 'Actions', 'DeviceNamespace']) assert(m[k] !== undefined, `manifest: ${k} fehlt`);
 assert.equal(m.DeviceNamespace.length, 2, 'DeviceNamespace muss 2 Zeichen lang sein');

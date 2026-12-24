@@ -22,11 +22,11 @@ use tungstenite::{stream::MaybeTlsStream, Message, WebSocket};
 use worker::{Event, MediaCmd, OpenCmd};
 
 const ACTIONS: [&str; 5] = [
-    "com.captaincooklp.essentials.media",
-    "com.captaincooklp.essentials.volume",
-    "com.captaincooklp.essentials.open",
-    "com.captaincooklp.essentials.microphone",
-    "com.captaincooklp.essentials.screenshot",
+    "io.github.captaincooklp.swissdeck.media",
+    "io.github.captaincooklp.swissdeck.volume",
+    "io.github.captaincooklp.swissdeck.open",
+    "io.github.captaincooklp.swissdeck.microphone",
+    "io.github.captaincooklp.swissdeck.screenshot",
 ];
 
 /// Lautstaerke und Mikrofon koennen sich auch ausserhalb des Plugins aendern.

@@ -1,6 +1,6 @@
 # GlanceDial
 
-*Formerly InfoScreen. The folder, tags and plugin ID keep the old name.*
+*Formerly InfoScreen. The folder and tags keep the old name. It has a new plugin ID since v0.4.0, so OpenDeck treats it as a new plugin: add its actions to your keys again, then remove the old version.*
 
 OpenDeck plugin for Windows and Linux: a dial with a display flips through info pages.
 

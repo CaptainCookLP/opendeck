@@ -1,5 +1,5 @@
 node_modules/
-dev.virtualopendeck.sdPlugin/devices.json
+io.github.captaincooklp.ghostdeck.sdPlugin/devices.json
 dist/
-dev.virtualopendeck.sdPlugin/settings.json
-dev.virtualopendeck.sdPlugin/*.imported
+io.github.captaincooklp.ghostdeck.sdPlugin/settings.json
+io.github.captaincooklp.ghostdeck.sdPlugin/*.imported

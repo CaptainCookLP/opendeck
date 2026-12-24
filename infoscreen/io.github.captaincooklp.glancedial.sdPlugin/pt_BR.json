@@ -1,0 +1,8 @@
+{
+  "Name": "GlanceDial",
+  "Description": "O botão giratório percorre CPU, RAM, GPU, hora e consumo de energia do Home Assistant.",
+  "io.github.captaincooklp.glancedial.info": {
+    "Name": "Páginas de informação",
+    "Tooltip": "Girar: trocar de página. Pressionar: troca automática liga/desliga."
+  }
+}

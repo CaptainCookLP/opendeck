@@ -1,4 +1,4 @@
 /target
 *.zip
-com.captaincooklp.voicedial.sdPlugin/voicedial.exe
-com.captaincooklp.voicedial.sdPlugin/voicedial
+io.github.captaincooklp.voicedial.sdPlugin/voicedial.exe
+io.github.captaincooklp.voicedial.sdPlugin/voicedial

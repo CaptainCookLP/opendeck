@@ -17,7 +17,7 @@ use std::time::{Duration, Instant};
 use system::Monitor;
 use tungstenite::{stream::MaybeTlsStream, Message, WebSocket};
 
-const ACTION_UUID: &str = "com.captaincooklp.infoscreen.info";
+const ACTION_UUID: &str = "io.github.captaincooklp.glancedial.info";
 const POWER_INTERVAL: Duration = Duration::from_secs(5);
 
 struct Dial {

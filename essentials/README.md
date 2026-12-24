@@ -1,6 +1,6 @@
 # SwissDeck
 
-*Formerly Essentials. The folder, tags and plugin ID keep the old name.*
+*Formerly Essentials. The folder and tags keep the old name. It has a new plugin ID since v0.4.0, so OpenDeck treats it as a new plugin: add its actions to your keys again, then remove the old version.*
 
 OpenDeck plugin with standard features for **Windows** (Windows 10 version 1809 or later): five actions in the **SwissDeck** category.
 
@@ -48,7 +48,7 @@ The dial uses its own display layout and therefore needs OpenDeck 2.14 or later 
 cargo test
 cargo build --release   # essentials.exe
 ```
-The folder `com.captaincooklp.essentials.sdPlugin` plus `essentials.exe` makes up the plugin. On Linux, the project builds and runs its tests with a stand-in for Windows (`src/platform/fake.rs`).
+The folder `io.github.captaincooklp.swissdeck.sdPlugin` plus `essentials.exe` makes up the plugin. On Linux, the project builds and runs its tests with a stand-in for Windows (`src/platform/fake.rs`).
 
 ## Status
 Alpha, tested on Windows with OpenDeck. On Windows, the CI checks a real media session, screenshots, and opening and closing a program. It can't check volume and microphone because there are no audio devices there.

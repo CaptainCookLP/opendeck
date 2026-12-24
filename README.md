@@ -138,7 +138,7 @@ npm run dev               # web interface only, without OpenDeck
 index.html, de/, website/  Website
 ```
 
-Folders, tags, workflow file names and plugin IDs (e.g. `steamvolume`, `com.captaincooklp.steamvolume`) keep the original names. OpenDeck uses the IDs to match existing keys and settings, so please don't change them. The displayed name is set in the manifest, the language files and as `NAME` in the release workflow.
+Folders, tags and workflow file names (e.g. `steamvolume`) keep the original names. Plugin IDs have the form `io.github.captaincooklp.<name>`. OpenDeck uses them to match existing keys and settings, so please don't change them again. The displayed name is set in the manifest, the language files and as `NAME` in the release workflow.
 
 ### Contributing
 

@@ -1,4 +1,4 @@
-"""Packt com.captaincooklp.essentials.sdPlugin in ein ZIP.
+"""Packt io.github.captaincooklp.swissdeck.sdPlugin in ein ZIP.
 
 Ersetzt Compress-Archive: Windows PowerShell schreibt Backslashes in die
 Pfade, das entspricht nicht dem ZIP-Standard.
@@ -10,7 +10,7 @@ import sys
 import zipfile
 
 root = pathlib.Path(__file__).resolve().parent.parent
-plugin = root / "com.captaincooklp.essentials.sdPlugin"
+plugin = root / "io.github.captaincooklp.swissdeck.sdPlugin"
 EXECUTABLES = {"essentials.exe"}
 
 

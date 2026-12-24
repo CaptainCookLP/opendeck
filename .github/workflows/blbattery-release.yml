@@ -103,7 +103,7 @@ jobs:
           zip="JuiceBox-v${{ steps.v.outputs.version }}.zip"
           mkdir -p dist
           # Git-Bash-cp hält "blbattery" für "blbattery.exe" (File exists), daher PowerShell
-          powershell -NoProfile -Command "Copy-Item target/release/blbattery.exe com.captaincooklp.blbattery.sdPlugin/; Copy-Item linux-bin/blbattery com.captaincooklp.blbattery.sdPlugin/"
+          powershell -NoProfile -Command "Copy-Item target/release/blbattery.exe io.github.captaincooklp.juicebox.sdPlugin/; Copy-Item linux-bin/blbattery io.github.captaincooklp.juicebox.sdPlugin/"
           # eigenes Skript statt Compress-Archive: Pfade mit /, Linux-Binary ausführbar
           python scripts/package_zip.py "dist/$zip"
           (cd dist && sha256sum "$zip" > "$zip.sha256")

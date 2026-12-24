@@ -94,8 +94,8 @@ jobs:
       - name: Plugin-Paket zusammenstellen
         shell: pwsh
         run: |
-          Copy-Item target/release/steamvolume.exe com.captaincooklp.steamvolume.sdPlugin/
-          Copy-Item linux-bin/steamvolume com.captaincooklp.steamvolume.sdPlugin/
+          Copy-Item target/release/steamvolume.exe io.github.captaincooklp.gamefader.sdPlugin/
+          Copy-Item linux-bin/steamvolume io.github.captaincooklp.gamefader.sdPlugin/
           python scripts/package_zip.py GameFader.zip
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

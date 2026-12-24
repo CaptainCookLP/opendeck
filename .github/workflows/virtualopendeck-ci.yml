@@ -29,8 +29,8 @@ jobs:
       - run: node scripts/validate.js
       - name: Syntax prüfen
         run: |
-          node --check dev.virtualopendeck.sdPlugin/plugin.js
-          node --check dev.virtualopendeck.sdPlugin/ui/app.js
+          node --check io.github.captaincooklp.ghostdeck.sdPlugin/plugin.js
+          node --check io.github.captaincooklp.ghostdeck.sdPlugin/ui/app.js
       - run: npm test
   package:
     runs-on: ubuntu-latest

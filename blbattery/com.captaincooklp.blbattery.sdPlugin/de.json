@@ -1,8 +1,0 @@
-{
-  "Name": "JuiceBox",
-  "Description": "Zeigt den Akkustand verbundener Bluetooth-Geräte auf einem Button.",
-  "com.captaincooklp.blbattery.battery": {
-    "Name": "Bluetooth-Akku",
-    "Tooltip": "Zeigt den Akkustand. Drücken: nächstes Gerät."
-  }
-}

@@ -1,0 +1,40 @@
+{
+  "Name": "GhostDeck",
+  "Description": "Virtual Ajazz AKP03 / AKP05 / AKP153 controllers for OpenDeck, operated in the browser",
+  "Author": "CaptainCookLP",
+  "Version": "0.3.0",
+  "Icon": "icon",
+  "Category": "Hardware",
+  "CodePath": "plugin.js",
+  "OS": [
+    {
+      "Platform": "linux"
+    },
+    {
+      "Platform": "mac"
+    },
+    {
+      "Platform": "windows"
+    }
+  ],
+  "Actions": [
+    {
+      "UUID": "io.github.captaincooklp.ghostdeck.settings",
+      "Name": "Settings",
+      "Tooltip": "Change the port of the web interface. Press to open it.",
+      "Icon": "icons/settings",
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "pi/settings.html",
+      "States": [
+        {
+          "Image": "icons/settings",
+          "TitleAlignment": "bottom",
+          "FontSize": 12
+        }
+      ]
+    }
+  ],
+  "DeviceNamespace": "vd"
+}

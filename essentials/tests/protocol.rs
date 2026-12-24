@@ -60,7 +60,7 @@ impl Plugin {
 
     fn send(&mut self, event: &str, action: &str, payload: Value) {
         let msg = json!({"event": event, "context": action, "device": "D", "payload": payload,
-                         "action": format!("com.captaincooklp.essentials.{action}")});
+                         "action": format!("io.github.captaincooklp.swissdeck.{action}")});
         self.ws.send(Message::text(msg.to_string())).unwrap();
     }
 

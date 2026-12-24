@@ -3,7 +3,7 @@
 import json, pathlib, re, sys
 
 root = pathlib.Path(__file__).resolve().parent.parent
-plugin = root / "com.captaincooklp.essentials.sdPlugin"
+plugin = root / "io.github.captaincooklp.swissdeck.sdPlugin"
 m = json.loads((plugin / "manifest.json").read_text(encoding="utf-8"))
 errors = []
 

@@ -437,7 +437,7 @@ impl Plugin {
     fn send(&mut self, event: &str, ctx: &str, payload: Value) {
         let action = ctx.split('#').next().unwrap();
         let msg = json!({"event": event, "context": ctx, "device": "D", "payload": payload,
-                         "action": format!("com.captaincooklp.voicedial.{action}")});
+                         "action": format!("io.github.captaincooklp.voicedial.{action}")});
         self.ws.send(Message::text(msg.to_string())).unwrap();
     }
 

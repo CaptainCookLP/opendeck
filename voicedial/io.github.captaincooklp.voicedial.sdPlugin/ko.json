@@ -1,0 +1,16 @@
+{
+  "Name": "VoiceDial",
+  "Description": "Discord 음성 채팅의 마이크와 각 사람의 볼륨을 키와 다이얼로 조절합니다.",
+  "io.github.captaincooklp.voicedial.microphone": {
+    "Name": "마이크",
+    "Tooltip": "Discord에서 마이크를 음소거하고 상태를 색으로 표시합니다."
+  },
+  "io.github.captaincooklp.voicedial.person": {
+    "Name": "사람",
+    "Tooltip": "음성 채팅에서 이 자리에 있는 사람을 표시합니다. 누르면 다이얼로 조절할 사람을 선택합니다."
+  },
+  "io.github.captaincooklp.voicedial.dial": {
+    "Name": "사람 볼륨",
+    "Tooltip": "돌리면 선택한 사람의 볼륨이 바뀌고, 누르면 나에게만 음소거됩니다."
+  }
+}

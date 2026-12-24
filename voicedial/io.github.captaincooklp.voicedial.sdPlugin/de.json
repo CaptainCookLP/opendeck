@@ -1,0 +1,16 @@
+{
+  "Name": "VoiceDial",
+  "Description": "Mikrofon und Lautstärke jeder Person im Discord-Sprachchat, auf Tasten und Drehregler.",
+  "io.github.captaincooklp.voicedial.microphone": {
+    "Name": "Mikrofon",
+    "Tooltip": "Schaltet dein Mikrofon in Discord stumm und zeigt den Status in Farbe."
+  },
+  "io.github.captaincooklp.voicedial.person": {
+    "Name": "Person",
+    "Tooltip": "Zeigt, wer auf diesem Platz im Sprachchat sitzt. Drücken wählt die Person für den Drehregler aus."
+  },
+  "io.github.captaincooklp.voicedial.dial": {
+    "Name": "Personen-Lautstärke",
+    "Tooltip": "Drehen ändert die Lautstärke der ausgewählten Person, Drücken schaltet sie für dich stumm."
+  }
+}

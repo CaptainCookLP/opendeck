@@ -103,7 +103,7 @@ jobs:
           zip="VoiceDial-v${{ steps.v.outputs.version }}.zip"
           mkdir -p dist
           # Git-Bash-cp hält "voicedial" für "voicedial.exe" (File exists), daher PowerShell
-          powershell -NoProfile -Command "Copy-Item target/release/voicedial.exe com.captaincooklp.voicedial.sdPlugin/; Copy-Item linux-bin/voicedial com.captaincooklp.voicedial.sdPlugin/"
+          powershell -NoProfile -Command "Copy-Item target/release/voicedial.exe io.github.captaincooklp.voicedial.sdPlugin/; Copy-Item linux-bin/voicedial io.github.captaincooklp.voicedial.sdPlugin/"
           # eigenes Skript statt Compress-Archive: Pfade mit /, Linux-Binary ausführbar
           python scripts/package_zip.py "dist/$zip"
           (cd dist && sha256sum "$zip" > "$zip.sha256")
