@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OpenDeck-Plugins: Übersicht, Download und Installation</title>
-<meta name="description" content="Fünf Plugins für OpenDeck: Lautstärke für Steam-Spiele, Bluetooth-Akkustand, Infoseiten, Standardfunktionen für Windows und virtuelle Geräte im Browser. Mit Installationsanleitung.">
+<meta name="description" content="Sechs Plugins für OpenDeck: Lautstärke für Steam-Spiele, Bluetooth-Akkustand, Infoseiten, Standardfunktionen für Windows, Shortcuts zu Webseiten und virtuelle Geräte im Browser. Mit Installationsanleitung.">
 <meta property="og:title" content="OpenDeck-Plugins">
-<meta property="og:description" content="Fünf Plugins für OpenDeck, mit Downloads und Installationsanleitung.">
+<meta property="og:description" content="Sechs Plugins für OpenDeck, mit Downloads und Installationsanleitung.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://captaincooklp.github.io/opendeck/de/">
 <meta property="og:locale" content="de_DE">
@@ -46,7 +46,7 @@
     </nav>
     <div class="intro">
       <div>
-        <h1>Fünf Plugins für dein OpenDeck</h1>
+        <h1>Sechs Plugins für dein OpenDeck</h1>
         <p>Spiellautstärke am Drehregler, Akkustand auf der Taste, Systemwerte auf dem Display. Kostenlos und quelloffen, für Windows und größtenteils auch für Linux.</p>
         <div class="actions">
           <a class="btn" href="#installation">Installation</a>
@@ -122,6 +122,19 @@
       </div>
     </article>
 
+    <article class="plugin" id="shortcuts">
+      <div>
+        <h3><img src="../website/shortcuts.png" alt="">Shortcuts</h3>
+        <p class="what">Eine Taste öffnet eine Webseite, einen App-Link, eine Datei oder einen Ordner. Als Symbol dient das Favicon der Seite, oder du suchst dir eins aus der Bibliothek von selfh.st oder ein Emoji aus.</p>
+        <dl class="facts">
+          <dt>Drücken</dt><dd>Im Standardbrowser oder passenden Programm öffnen</dd>
+          <dt>Läuft auf</dt><dd>Windows und Linux</dd>
+        </dl>
+        <!-- release:shortcuts --><div class="get"><span>Der Download folgt mit dem ersten Release.</span><a href="https://github.com/CaptainCookLP/opendeck/blob/main/shortcuts/README.md">Alle Details (Englisch)</a></div><!-- /release -->
+      </div>
+      <div class="faces three" aria-hidden="true"><div data-face="cut0"></div><div data-face="cut1"></div><div data-face="cut2"></div></div>
+    </article>
+
     <article class="plugin" id="virtualopendeck">
       <div>
         <h3><img src="../website/icon.svg" alt="">VirtualOpenDeck</h3>
@@ -191,13 +204,14 @@
           <tr><th scope="row">BLBattery</th><td><!-- version:blbattery --><a href="https://github.com/CaptainCookLP/opendeck/releases/download/blbattery-v0.2.0/BLBattery-v0.2.0.zip">v0.2.0</a><!-- /version --></td><td>Windows, Linux</td><td>Taste</td><td>Nichts</td></tr>
           <tr><th scope="row">InfoScreen</th><td><!-- version:infoscreen --><a href="https://github.com/CaptainCookLP/opendeck/releases/download/infoscreen-v0.2.0/InfoScreen-v0.2.0.zip">v0.2.0</a><!-- /version --></td><td>Windows, Linux</td><td>Drehregler</td><td>Home Assistant, nur für den Stromverbrauch</td></tr>
           <tr><th scope="row">Essentials</th><td><!-- version:essentials --><a href="https://github.com/CaptainCookLP/opendeck/releases/download/essentials-v0.2.0/Essentials-v0.2.0.zip">v0.2.0</a><!-- /version --></td><td>Windows</td><td>Taste, Lautstärke auch auf Drehregler</td><td>Nichts</td></tr>
+          <tr><th scope="row">Shortcuts</th><td><!-- version:shortcuts -->Folgt<!-- /version --></td><td>Windows, Linux</td><td>Taste</td><td>Nichts</td></tr>
           <tr><th scope="row">VirtualOpenDeck</th><td><!-- version:virtualopendeck --><a href="https://github.com/CaptainCookLP/opendeck/releases/download/virtualopendeck-v0.2.0/dev.virtualopendeck-0.2.0.zip">v0.2.0</a><!-- /version --></td><td>Windows, Linux, macOS</td><td>Taste (für den Port, freiwillig)</td><td><a href="https://nodejs.org/">Node.js</a> ab Version 20</td></tr>
         </tbody>
       </table>
     </div>
 
     <h3 class="sub">Einzelne Plugins einrichten</h3>
-    <p class="lead">BLBattery und Essentials laufen unter Windows ohne weitere Einrichtung.</p>
+    <p class="lead">BLBattery und Essentials laufen unter Windows ohne weitere Einrichtung, Shortcuts auf jedem System.</p>
     <div class="list">
       <details id="setup-virtualopendeck">
         <summary>VirtualOpenDeck: Gerät im Browser hinzufügen</summary>
@@ -301,7 +315,7 @@
         </div>
       </details>
     </div>
-    <p class="note"><b>Die Plugins sind noch in einem frühen Stand.</b> Essentials ist unter Windows mit OpenDeck getestet. SteamVolume, BLBattery und InfoScreen wurden bisher nur mit einem nachgebauten OpenDeck geprüft, noch nicht mit echten Geräten.</p>
+    <p class="note"><b>Die Plugins sind noch in einem frühen Stand.</b> Essentials ist unter Windows mit OpenDeck getestet. SteamVolume, BLBattery, InfoScreen und Shortcuts wurden bisher nur mit einem nachgebauten OpenDeck geprüft, noch nicht mit echten Geräten.</p>
   </section>
 </main>
 

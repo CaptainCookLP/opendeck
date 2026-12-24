@@ -1,0 +1,108 @@
+name: Shortcuts CI
+on:
+  push:
+    branches: [main, main-dev]
+    paths: ['shortcuts/**', '.github/workflows/shortcuts-ci.yml']
+  pull_request:
+    branches: [main, main-dev]
+    paths: ['shortcuts/**', '.github/workflows/shortcuts-ci.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-shortcuts-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: shortcuts
+
+jobs:
+  validate:
+    name: Plugin-Struktur prüfen
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - run: python3 scripts/validate_plugin.py
+
+  lint:
+    name: Format & Clippy (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - run: rustup toolchain install stable --profile minimal --no-self-update --component rustfmt,clippy
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: shortcuts
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
+
+  test:
+    name: Tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - run: rustup toolchain install stable --profile minimal --no-self-update
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: shortcuts
+      - name: Unit- und Protokolltests
+        run: cargo test --all-targets
+      # Meldet, wenn sich bei jsDelivr oder selfh.st etwas geändert hat, blockiert aber nichts
+      - name: Favicons und Bibliotheken im Internet
+        continue-on-error: true
+        run: cargo test -- --ignored online
+
+  build-linux:
+    name: Linux-Binary bauen
+    needs: [validate, lint, test]
+    runs-on: ubuntu-22.04 # ältere glibc, läuft so auf mehr Distributionen
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - run: rustup toolchain install stable --profile minimal --no-self-update
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: shortcuts
+      - run: cargo build --release
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: shortcuts-linux
+          path: shortcuts/target/release/shortcuts
+          retention-days: 1
+
+  build:
+    name: Plugin bauen (Windows + Linux in einem ZIP)
+    needs: [build-linux]
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - run: rustup toolchain install stable --profile minimal --no-self-update
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: shortcuts
+      - run: cargo build --release
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: shortcuts-linux
+          path: shortcuts/linux-bin
+      - name: Plugin-Paket zusammenstellen
+        shell: pwsh
+        run: |
+          Copy-Item target/release/shortcuts.exe com.captaincooklp.shortcuts.sdPlugin/
+          Copy-Item linux-bin/shortcuts com.captaincooklp.shortcuts.sdPlugin/
+          python scripts/package_zip.py Shortcuts.zip
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: Shortcuts-${{ github.sha }}
+          path: shortcuts/Shortcuts.zip
+          retention-days: 14

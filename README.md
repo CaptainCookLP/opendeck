@@ -1,6 +1,6 @@
 # OpenDeck Plugins
 
-Five plugins for [OpenDeck](https://github.com/nekename/OpenDeck), the free software for stream controllers: game volume on a dial, battery levels on a key, system stats on the display and more. Each plugin can be installed on its own.
+Six plugins for [OpenDeck](https://github.com/nekename/OpenDeck), the free software for stream controllers: game volume on a dial, battery levels on a key, system stats on the display and more. Each plugin can be installed on its own.
 
 | Plugin | What it does | Runs on | Also needed |
 |---|---|---|---|
@@ -8,9 +8,10 @@ Five plugins for [OpenDeck](https://github.com/nekename/OpenDeck), the free soft
 | [BLBattery](#blbattery) | Battery level of connected Bluetooth devices on a key | Windows, Linux | Nothing |
 | [InfoScreen](#infoscreen) | CPU, RAM, GPU, time and power draw on a dial | Windows, Linux | Home Assistant, only for power draw |
 | [Essentials](#essentials) | Media player, volume, open, microphone and screenshot | Windows | Nothing |
+| [Shortcuts](#shortcuts) | Websites, app links, files and folders on a key, with favicon, library icon or emoji | Windows, Linux | Nothing |
 | [VirtualOpenDeck](#virtualopendeck) | Virtual Ajazz controllers in the browser, no hardware required | Windows, Linux, macOS | Node.js 20 or later |
 
-**Status:** alpha. Essentials has been tested on Windows with OpenDeck. SteamVolume, BLBattery and InfoScreen have so far only been checked against a simulated OpenDeck, not with real devices.
+**Status:** alpha. Essentials has been tested on Windows with OpenDeck. SteamVolume, BLBattery, InfoScreen and Shortcuts have so far only been checked against a simulated OpenDeck, not with real devices.
 
 ## Installation
 
@@ -32,6 +33,7 @@ The full guide, including setup, updating and troubleshooting, is on the [websit
 | [BLBattery](blbattery/) | [v0.2.0](https://github.com/CaptainCookLP/opendeck/releases/tag/blbattery-v0.2.0) | 2026-12-23 | [BLBattery-v0.2.0.zip](https://github.com/CaptainCookLP/opendeck/releases/download/blbattery-v0.2.0/BLBattery-v0.2.0.zip) | [all](https://github.com/CaptainCookLP/opendeck/releases?q=blbattery) |
 | [Essentials](essentials/) | [v0.2.0](https://github.com/CaptainCookLP/opendeck/releases/tag/essentials-v0.2.0) | 2026-12-23 | [Essentials-v0.2.0.zip](https://github.com/CaptainCookLP/opendeck/releases/download/essentials-v0.2.0/Essentials-v0.2.0.zip) | [all](https://github.com/CaptainCookLP/opendeck/releases?q=essentials) |
 | [InfoScreen](infoscreen/) | [v0.2.0](https://github.com/CaptainCookLP/opendeck/releases/tag/infoscreen-v0.2.0) | 2026-12-23 | [InfoScreen-v0.2.0.zip](https://github.com/CaptainCookLP/opendeck/releases/download/infoscreen-v0.2.0/InfoScreen-v0.2.0.zip) | [all](https://github.com/CaptainCookLP/opendeck/releases?q=infoscreen) |
+| [Shortcuts](shortcuts/) | no release yet | | | |
 | [SteamVolume](steamvolume/) | [v0.2.0](https://github.com/CaptainCookLP/opendeck/releases/tag/steamvolume-v0.2.0) | 2026-12-23 | [SteamVolume-v0.2.0.zip](https://github.com/CaptainCookLP/opendeck/releases/download/steamvolume-v0.2.0/SteamVolume-v0.2.0.zip) | [all](https://github.com/CaptainCookLP/opendeck/releases?q=steamvolume) |
 | [VirtualOpenDeck](virtualopendeck/) | [v0.2.0](https://github.com/CaptainCookLP/opendeck/releases/tag/virtualopendeck-v0.2.0) | 2026-12-23 | [dev.virtualopendeck-0.2.0.zip](https://github.com/CaptainCookLP/opendeck/releases/download/virtualopendeck-v0.2.0/dev.virtualopendeck-0.2.0.zip) | [all](https://github.com/CaptainCookLP/opendeck/releases?q=virtualopendeck) |
 <!-- releases:end -->
@@ -80,6 +82,15 @@ Five standard features for Windows (Windows 10 version 1809 or later) in one plu
 
 [![Essentials: keys, dial display and settings](essentials/docs/vorschau.png)](essentials/README.md)
 
+### Shortcuts
+
+A key opens a website, an app link such as `steam://…`, a file or a folder.
+
+- **Icon:** the favicon of the page, an icon from the [selfh.st](https://selfh.st/icons/) library or an emoji
+- **Press:** open in your default browser or program
+
+[![Shortcuts: keys and settings](shortcuts/docs/vorschau.png)](shortcuts/README.md)
+
 ### VirtualOpenDeck
 
 Provides virtual Ajazz controllers (AKP03, AKP05, AKP153) that you operate in the browser. OpenDeck treats them like real devices. You can change the port of the web interface with the settings key. The web interface is in English, or in German if your browser is set to German.
@@ -91,7 +102,7 @@ Provides virtual Ajazz controllers (AKP03, AKP05, AKP153) that you operate in th
 VirtualOpenDeck is written in JavaScript (Node.js), the other plugins in Rust. Each plugin has its own folder and is built and tested there:
 
 ```bash
-# SteamVolume, BLBattery, InfoScreen and Essentials
+# SteamVolume, BLBattery, InfoScreen, Essentials and Shortcuts
 cd steamvolume
 python3 scripts/validate_plugin.py
 cargo test                # BLBattery needs dbus-daemon for this on Linux

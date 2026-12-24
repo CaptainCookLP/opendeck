@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OpenDeck plugins: overview, downloads and installation</title>
-<meta name="description" content="Five plugins for OpenDeck: volume for Steam games, Bluetooth battery levels, info pages, everyday functions for Windows and virtual devices in the browser. With installation guide.">
+<meta name="description" content="Six plugins for OpenDeck: volume for Steam games, Bluetooth battery levels, info pages, everyday functions for Windows, website shortcuts and virtual devices in the browser. With installation guide.">
 <meta property="og:title" content="OpenDeck plugins">
-<meta property="og:description" content="Five plugins for OpenDeck, with downloads and an installation guide.">
+<meta property="og:description" content="Six plugins for OpenDeck, with downloads and an installation guide.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://captaincooklp.github.io/opendeck/">
 <meta property="og:locale" content="en_US">
@@ -46,7 +46,7 @@
     </nav>
     <div class="intro">
       <div>
-        <h1>Five plugins for your OpenDeck</h1>
+        <h1>Six plugins for your OpenDeck</h1>
         <p>Game volume on a dial, battery levels on a key, system stats on the display. Free and open source, for Windows and mostly for Linux too.</p>
         <div class="actions">
           <a class="btn" href="#installation">Installation</a>
@@ -122,6 +122,19 @@
       </div>
     </article>
 
+    <article class="plugin" id="shortcuts">
+      <div>
+        <h3><img src="website/shortcuts.png" alt="">Shortcuts</h3>
+        <p class="what">A key opens a website, an app link, a file or a folder. The icon is the favicon of the page, or you pick one from the selfh.st library or an emoji.</p>
+        <dl class="facts">
+          <dt>Press</dt><dd>Open in your default browser or program</dd>
+          <dt>Runs on</dt><dd>Windows and Linux</dd>
+        </dl>
+        <!-- release:shortcuts --><div class="get"><span>The download will follow with the first release.</span><a href="https://github.com/CaptainCookLP/opendeck/blob/main/shortcuts/README.md">Full docs</a></div><!-- /release -->
+      </div>
+      <div class="faces three" aria-hidden="true"><div data-face="cut0"></div><div data-face="cut1"></div><div data-face="cut2"></div></div>
+    </article>
+
     <article class="plugin" id="virtualopendeck">
       <div>
         <h3><img src="website/icon.svg" alt="">VirtualOpenDeck</h3>
@@ -191,13 +204,14 @@
           <tr><th scope="row">BLBattery</th><td><!-- version:blbattery --><a href="https://github.com/CaptainCookLP/opendeck/releases/download/blbattery-v0.2.0/BLBattery-v0.2.0.zip">v0.2.0</a><!-- /version --></td><td>Windows, Linux</td><td>Key</td><td>Nothing</td></tr>
           <tr><th scope="row">InfoScreen</th><td><!-- version:infoscreen --><a href="https://github.com/CaptainCookLP/opendeck/releases/download/infoscreen-v0.2.0/InfoScreen-v0.2.0.zip">v0.2.0</a><!-- /version --></td><td>Windows, Linux</td><td>Dial</td><td>Home Assistant, only for power draw</td></tr>
           <tr><th scope="row">Essentials</th><td><!-- version:essentials --><a href="https://github.com/CaptainCookLP/opendeck/releases/download/essentials-v0.2.0/Essentials-v0.2.0.zip">v0.2.0</a><!-- /version --></td><td>Windows</td><td>Key, Volume also on a dial</td><td>Nothing</td></tr>
+          <tr><th scope="row">Shortcuts</th><td><!-- version:shortcuts -->Coming soon<!-- /version --></td><td>Windows, Linux</td><td>Key</td><td>Nothing</td></tr>
           <tr><th scope="row">VirtualOpenDeck</th><td><!-- version:virtualopendeck --><a href="https://github.com/CaptainCookLP/opendeck/releases/download/virtualopendeck-v0.2.0/dev.virtualopendeck-0.2.0.zip">v0.2.0</a><!-- /version --></td><td>Windows, Linux, macOS</td><td>Key (for the port, optional)</td><td><a href="https://nodejs.org/">Node.js</a> 20 or later</td></tr>
         </tbody>
       </table>
     </div>
 
     <h3 class="sub">Setting up individual plugins</h3>
-    <p class="lead">BLBattery and Essentials need no further setup on Windows.</p>
+    <p class="lead">BLBattery and Essentials need no further setup on Windows, and neither does Shortcuts on any system.</p>
     <div class="list">
       <details id="setup-virtualopendeck">
         <summary>VirtualOpenDeck: add a device in the browser</summary>
@@ -301,7 +315,7 @@
         </div>
       </details>
     </div>
-    <p class="note"><b>The plugins are still at an early stage.</b> Essentials has been tested on Windows with OpenDeck. SteamVolume, BLBattery and InfoScreen have so far only been checked against a simulated OpenDeck, not with real devices.</p>
+    <p class="note"><b>The plugins are still at an early stage.</b> Essentials has been tested on Windows with OpenDeck. SteamVolume, BLBattery, InfoScreen and Shortcuts have so far only been checked against a simulated OpenDeck, not with real devices.</p>
   </section>
 </main>
 
