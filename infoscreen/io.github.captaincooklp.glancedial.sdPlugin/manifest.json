@@ -1,6 +1,6 @@
 {
   "Name": "GlanceDial",
-  "Version": "0.3.0.0",
+  "Version": "0.4.0.0",
   "Author": "CaptainCookLP",
   "Description": "Drehregler blättert durch CPU, RAM, GPU, Uhrzeit und den Stromverbrauch aus Home Assistant.",
   "UUID": "io.github.captaincooklp.glancedial",
