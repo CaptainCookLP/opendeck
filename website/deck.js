@@ -71,6 +71,14 @@
   const SMILE = '<circle cx="48" cy="50" r="36" fill="#ffcc4d"/><g fill="#664500"><ellipse cx="36" cy="43" rx="4.5" ry="6.5"/><ellipse cx="60" cy="43" rx="4.5" ry="6.5"/></g><path d="M31 58c4 9 11 12 17 12s13-3 17-12" fill="none" stroke="#664500" stroke-width="5" stroke-linecap="round"/>';
   const cut = (raw, label) => svg(144, 144, raw + text(12, 119, 21, 700, FG, label));
 
+  // Beispiele fuer VoiceDial mit erfundenen Personen
+  const person = ({ color, name, sub, talk, chosen, muted }) => svg(144, 144,
+    `<g opacity="${muted ? 0.38 : 1}"><circle cx="48" cy="48" r="34" fill="${color}"/><g fill="#fff"><circle cx="48" cy="40" r="11"/><path d="M27 70c2-12 10-17 21-17s19 5 21 17a34 34 0 0 1-42 0z"/></g></g>`
+    + (talk ? `<circle cx="48" cy="48" r="38.5" fill="none" stroke="${OK}" stroke-width="4.5"/>` : '')
+    + text(12, 109, 21, 700, muted ? MUT : FG, name) + text(12, 130, 16, 500, muted ? BAD : LAB, sub)
+    + (muted ? `<circle cx="112" cy="30" r="19" fill="#262a33"/>${icon('mute', 101, 19, 22, BAD)}` : '')
+    + (chosen ? `<rect x="3" y="3" width="138" height="138" rx="9" fill="none" stroke="${ACC}" stroke-width="6"/>` : ''));
+
   const load = (p) => (p <= 60 ? OK : p <= 85 ? MID : BAD);
   const charge = (p) => (p <= 20 ? BAD : p <= 50 ? MID : OK);
   const BATTERY = [['mouse', 'MX Master 3S', 15], ['keyboard', 'Keychron K3', 42], ['headset', 'WH-1000XM5', 88], ['gamepad', 'DualSense', 100]];
@@ -100,6 +108,9 @@
     cut0: () => cut(tile('#e5484d', '<path d="M38 34v32l28-16z" fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>'), 'Videos'),
     cut1: () => cut(tile('#12a594', '<path d="M27 51l21-20 21 20M33 47v23h30V47" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>'), L('Zuhause', 'Home')),
     cut2: () => cut(SMILE, L('Bilder', 'Photos')),
+    voice0: () => person({ color: '#5b5bd6', name: 'Jonas', sub: '80%', talk: true }),
+    voice1: () => person({ color: '#1d7a74', name: 'Lena', sub: '120%', chosen: true }),
+    voice2: () => person({ color: '#d9487d', name: 'Mia', sub: MUTED, muted: true }),
     open: () => calc(true), mic: () => mic(false), shot: () => face({ ic: 'camera', label: 'Screenshot', sub: L('Vollbild', 'Full screen') }),
   };
   for (const el of document.querySelectorAll('[data-face]')) el.innerHTML = FACES[el.dataset.face]();

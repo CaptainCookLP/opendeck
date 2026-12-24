@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OpenDeck-Plugins: Übersicht, Download und Installation</title>
-<meta name="description" content="Sechs Plugins für OpenDeck: Lautstärke für Steam-Spiele, Bluetooth-Akkustand, Infoseiten, Standardfunktionen für Windows, Shortcuts zu Webseiten und virtuelle Geräte im Browser. Mit Installationsanleitung.">
+<meta name="description" content="Sieben Plugins für OpenDeck: Lautstärke für Steam-Spiele, Bluetooth-Akkustand, Infoseiten, Standardfunktionen für Windows, Shortcuts zu Webseiten, Discord-Sprachchat und virtuelle Geräte im Browser. Mit Installationsanleitung.">
 <meta property="og:title" content="OpenDeck-Plugins">
-<meta property="og:description" content="Sechs Plugins für OpenDeck, mit Downloads und Installationsanleitung.">
+<meta property="og:description" content="Sieben Plugins für OpenDeck, mit Downloads und Installationsanleitung.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://captaincooklp.github.io/opendeck/de/">
 <meta property="og:locale" content="de_DE">
@@ -46,7 +46,7 @@
     </nav>
     <div class="intro">
       <div>
-        <h1>Sechs Plugins für dein OpenDeck</h1>
+        <h1>Sieben Plugins für dein OpenDeck</h1>
         <p>Spiellautstärke am Drehregler, Akkustand auf der Taste, Systemwerte auf dem Display. Kostenlos und quelloffen, für Windows und größtenteils auch für Linux.</p>
         <div class="actions">
           <a class="btn" href="#installation">Installation</a>
@@ -135,6 +135,20 @@
       <div class="faces three" aria-hidden="true"><div data-face="cut0"></div><div data-face="cut1"></div><div data-face="cut2"></div></div>
     </article>
 
+    <article class="plugin" id="voicedial">
+      <div>
+        <h3><img src="../website/voicedial.png" alt="">VoiceDial</h3>
+        <p class="what">Tasten zeigen, wer in deinem Discord-Sprachchat ist, mit Name, Profilbild und einem Ring beim Sprechen. Drück auf eine Person und regle sie mit dem Drehregler lauter, leiser oder stumm, nur für dich. Dazu gibt es eine Taste für dein Mikrofon.</p>
+        <dl class="facts">
+          <dt>Drehen</dt><dd>Lautstärke der Person, 0 bis 200 %</dd>
+          <dt>Drücken</dt><dd>Person auswählen, Person oder Mikrofon stumm schalten</dd>
+          <dt>Läuft auf</dt><dd>Windows und Linux</dd>
+        </dl>
+        <!-- release:voicedial --><div class="get"><span>Der Download folgt mit dem ersten Release.</span><a href="https://github.com/CaptainCookLP/opendeck/blob/main/voicedial/README.md">Alle Details (Englisch)</a></div><!-- /release -->
+      </div>
+      <div class="faces three" aria-hidden="true"><div data-face="voice0"></div><div data-face="voice1"></div><div data-face="voice2"></div></div>
+    </article>
+
     <article class="plugin" id="virtualopendeck">
       <div>
         <h3><img src="../website/icon.svg" alt="">GhostDeck</h3>
@@ -205,6 +219,7 @@
           <tr><th scope="row">GlanceDial</th><td><!-- version:infoscreen --><a href="https://github.com/CaptainCookLP/opendeck/releases/download/infoscreen-v0.3.0/GlanceDial-v0.3.0.zip">v0.3.0</a><!-- /version --></td><td>Windows, Linux</td><td>Drehregler</td><td>Home Assistant, nur für den Stromverbrauch</td></tr>
           <tr><th scope="row">SwissDeck</th><td><!-- version:essentials --><a href="https://github.com/CaptainCookLP/opendeck/releases/download/essentials-v0.3.0/SwissDeck-v0.3.0.zip">v0.3.0</a><!-- /version --></td><td>Windows</td><td>Taste, Lautstärke auch auf Drehregler</td><td>Nichts</td></tr>
           <tr><th scope="row">HopKey</th><td><!-- version:shortcuts --><a href="https://github.com/CaptainCookLP/opendeck/releases/download/shortcuts-v0.1.0/HopKey-v0.1.0.zip">v0.1.0</a><!-- /version --></td><td>Windows, Linux</td><td>Taste</td><td>Nichts</td></tr>
+          <tr><th scope="row">VoiceDial</th><td><!-- version:voicedial -->Folgt<!-- /version --></td><td>Windows, Linux</td><td>Taste und Drehregler</td><td>Eigene, kostenlose Discord-App</td></tr>
           <tr><th scope="row">GhostDeck</th><td><!-- version:virtualopendeck --><a href="https://github.com/CaptainCookLP/opendeck/releases/download/virtualopendeck-v0.3.0/GhostDeck-v0.3.0.zip">v0.3.0</a><!-- /version --></td><td>Windows, Linux, macOS</td><td>Taste (für den Port, freiwillig)</td><td><a href="https://nodejs.org/">Node.js</a> ab Version 20</td></tr>
         </tbody>
       </table>
@@ -222,6 +237,18 @@
             <li>Wähle dort ein Modell und klick auf <b>Hinzufügen</b>. Das Gerät erscheint in OpenDeck wie ein angeschlossenes.</li>
           </ol>
           <p>Den Port änderst du mit der Aktion <b lang="en">Settings</b>: auf eine Taste ziehen, anklicken, Port eintragen und übernehmen. Die Weboberfläche ist auf Deutsch, wenn dein Browser auf Deutsch eingestellt ist, sonst auf Englisch.</p>
+        </div>
+      </details>
+      <details id="setup-voicedial">
+        <summary>VoiceDial: mit Discord verbinden</summary>
+        <div>
+          <ol>
+            <li>Öffne das <a href="https://discord.com/developers/applications">Discord Developer Portal</a> und lege eine App an. Der Name ist egal.</li>
+            <li>Trag dort unter <b>OAuth2</b> die Weiterleitung (Redirect) <code>http://localhost</code> ein und speichere.</li>
+            <li>Kopiere Client-ID und Client-Secret in die Einstellungen einer VoiceDial-Aktion und klick auf <b>Verbinden</b>.</li>
+            <li>Bestätige die Anfrage im Discord-Fenster. Das gilt danach für alle Tasten.</li>
+          </ol>
+          <p>Die eigene App ist nötig, weil Discord fremde Apps für den Sprachchat nur nach einer Prüfung freigibt. OpenDeck speichert die Zugangsdaten unverschlüsselt in seinem Konfigurationsordner.</p>
         </div>
       </details>
       <details>
@@ -316,14 +343,14 @@
         </div>
       </details>
     </div>
-    <p class="note"><b>Die Plugins sind noch in einem frühen Stand.</b> SwissDeck (unter Windows) und HopKey sind mit OpenDeck getestet. GameFader, JuiceBox und GlanceDial wurden bisher nur mit einem nachgebauten OpenDeck geprüft, noch nicht mit echten Geräten.</p>
+    <p class="note"><b>Die Plugins sind noch in einem frühen Stand.</b> SwissDeck (unter Windows) und HopKey sind mit OpenDeck getestet. GameFader, JuiceBox und GlanceDial wurden bisher nur mit einem nachgebauten OpenDeck geprüft, noch nicht mit echten Geräten. VoiceDial wurde bisher nur mit einem nachgebauten OpenDeck und einem nachgebauten Discord geprüft.</p>
   </section>
 </main>
 
 <footer>
   <div class="wrap">
     <p>Quellcode und ausführliche Doku (auf Englisch) liegen auf <a href="https://github.com/CaptainCookLP/opendeck">GitHub</a>, veröffentlicht unter der <a href="https://github.com/CaptainCookLP/opendeck/blob/main/LICENSE">MIT-Lizenz</a>. Die Plugins sind mit Unterstützung von KI (Claude) entstanden.</p>
-    <p>Dies ist ein unabhängiges Projekt und gehört nicht zu <a href="https://github.com/nekename/OpenDeck">OpenDeck</a>, Valve, Ajazz oder Elgato.</p>
+    <p>Dies ist ein unabhängiges Projekt und gehört nicht zu <a href="https://github.com/nekename/OpenDeck">OpenDeck</a>, Valve, Discord, Ajazz oder Elgato.</p>
   </div>
 </footer>
 </body>

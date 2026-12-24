@@ -1,6 +1,6 @@
 # OpenDeck Plugins
 
-Six plugins for [OpenDeck](https://github.com/nekename/OpenDeck), the free software for stream controllers: game volume on a dial, battery levels on a key, system stats on the display and more. Each plugin can be installed on its own.
+Seven plugins for [OpenDeck](https://github.com/nekename/OpenDeck), the free software for stream controllers: game volume on a dial, battery levels on a key, system stats on the display, Discord voice chat and more. Each plugin can be installed on its own.
 
 | Plugin | What it does | Runs on | Also needed |
 |---|---|---|---|
@@ -9,9 +9,10 @@ Six plugins for [OpenDeck](https://github.com/nekename/OpenDeck), the free softw
 | [GlanceDial](#glancedial) | CPU, RAM, GPU, time and power draw on a dial | Windows, Linux | Home Assistant, only for power draw |
 | [SwissDeck](#swissdeck) | Media player, volume, open, microphone and screenshot | Windows | Nothing |
 | [HopKey](#hopkey) | Websites, app links, files and folders on a key, with favicon, library icon or emoji | Windows, Linux | Nothing |
+| [VoiceDial](#voicedial) | Discord microphone and the volume of every person in the voice chat | Windows, Linux | Your own free Discord application |
 | [GhostDeck](#ghostdeck) | Virtual Ajazz controllers in the browser, no hardware required | Windows, Linux, macOS | Node.js 20 or later |
 
-**Status:** alpha. SwissDeck (on Windows) and HopKey have been tested with OpenDeck. GameFader, JuiceBox and GlanceDial have so far only been checked against a simulated OpenDeck, not with real devices.
+**Status:** alpha. SwissDeck (on Windows) and HopKey have been tested with OpenDeck. GameFader, JuiceBox and GlanceDial have so far only been checked against a simulated OpenDeck, not with real devices. VoiceDial has only been checked against a simulated OpenDeck and a simulated Discord.
 
 ## Installation
 
@@ -38,6 +39,7 @@ The full guide, including setup, updating and troubleshooting, is on the [websit
 | [HopKey](shortcuts/) | [v0.1.0](https://github.com/CaptainCookLP/opendeck/releases/tag/shortcuts-v0.1.0) | 2026-12-24 | [HopKey-v0.1.0.zip](https://github.com/CaptainCookLP/opendeck/releases/download/shortcuts-v0.1.0/HopKey-v0.1.0.zip) | [all](https://github.com/CaptainCookLP/opendeck/releases?q=shortcuts) |
 | [GameFader](steamvolume/) | [v0.3.0](https://github.com/CaptainCookLP/opendeck/releases/tag/steamvolume-v0.3.0) | 2026-12-24 | [GameFader-v0.3.0.zip](https://github.com/CaptainCookLP/opendeck/releases/download/steamvolume-v0.3.0/GameFader-v0.3.0.zip) | [all](https://github.com/CaptainCookLP/opendeck/releases?q=steamvolume) |
 | [GhostDeck](virtualopendeck/) | [v0.3.0](https://github.com/CaptainCookLP/opendeck/releases/tag/virtualopendeck-v0.3.0) | 2026-12-24 | [GhostDeck-v0.3.0.zip](https://github.com/CaptainCookLP/opendeck/releases/download/virtualopendeck-v0.3.0/GhostDeck-v0.3.0.zip) | [all](https://github.com/CaptainCookLP/opendeck/releases?q=virtualopendeck) |
+| [VoiceDial](voicedial/) | no release yet | | | |
 <!-- releases:end -->
 
 This table is updated automatically after every release, please don't edit it by hand.
@@ -93,6 +95,16 @@ A key opens a website, an app link such as `steam://…`, a file or a folder.
 
 [![HopKey: keys and settings](shortcuts/docs/vorschau.png)](shortcuts/README.md)
 
+### VoiceDial
+
+Keys show who is in your Discord voice chat, and a dial controls how loud each person is for you.
+
+- **Microphone:** mute yourself in Discord, with a status color
+- **Person:** one key per person with name, avatar and a ring while speaking, press to select
+- **Person volume:** turn for 0 to 200%, press to mute the selected person
+
+[![VoiceDial: keys, dial display and settings](voicedial/docs/vorschau.png)](voicedial/README.md)
+
 ### GhostDeck
 
 Provides virtual Ajazz controllers (AKP03, AKP05, AKP153) that you operate in the browser. OpenDeck treats them like real devices. You can change the port of the web interface with the settings key. The web interface is in English, or in German if your browser is set to German.
@@ -104,7 +116,7 @@ Provides virtual Ajazz controllers (AKP03, AKP05, AKP153) that you operate in th
 GhostDeck is written in JavaScript (Node.js), the other plugins in Rust. Each plugin has its own folder and is built and tested there:
 
 ```bash
-# GameFader, JuiceBox, GlanceDial, SwissDeck and HopKey
+# GameFader, JuiceBox, GlanceDial, SwissDeck, HopKey and VoiceDial
 cd steamvolume
 python3 scripts/validate_plugin.py
 cargo test                # JuiceBox needs dbus-daemon for this on Linux
@@ -154,4 +166,4 @@ The site is available in English (`index.html`, default) and German (`de/index.h
 
 ## License
 
-[MIT](LICENSE). The plugins were created with the help of AI (Claude). This is an independent project and is not affiliated with OpenDeck, Valve, Ajazz or Elgato.
+[MIT](LICENSE). The plugins were created with the help of AI (Claude). This is an independent project and is not affiliated with OpenDeck, Valve, Discord, Ajazz or Elgato.

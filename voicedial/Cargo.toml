@@ -1,0 +1,26 @@
+[package]
+name = "voicedial"
+version = "0.1.0"
+edition = "2021"
+description = "OpenDeck plugin: Discord microphone and the volume of every person in the voice channel"
+license = "MIT"
+
+[dependencies]
+serde_json = "1"
+tungstenite = "0.26"
+base64 = "0.22"
+image = { version = "0.25", default-features = false, features = ["png"] }
+ureq = { version = "3", default-features = false, features = ["gzip", "rustls", "platform-verifier"] }
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = [
+  "Win32_Foundation",
+  "Win32_Security",
+  "Win32_Storage_FileSystem",
+  "Win32_System_Pipes",
+] }
+
+[profile.release]
+opt-level = "s"
+lto = true
+strip = true
