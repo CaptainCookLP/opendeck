@@ -13,11 +13,14 @@ image = { version = "0.25", default-features = false, features = ["png"] }
 ureq = { version = "3", default-features = false, features = ["gzip", "rustls", "platform-verifier"] }
 
 [target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_System_Pipes"] }
+
+# Nur fuer den Test, der die Gegenseite der Pipe stellt
+[target.'cfg(windows)'.dev-dependencies]
 windows = { version = "0.62", features = [
-  "Win32_Foundation",
   "Win32_Security",
   "Win32_Storage_FileSystem",
-  "Win32_System_Pipes",
+  "Win32_System_IO",
 ] }
 
 [profile.release]
