@@ -39,7 +39,7 @@ The full guide, including setup, updating and troubleshooting, is on the [websit
 | [HopKey](shortcuts/) | [v0.1.0](https://github.com/CaptainCookLP/opendeck/releases/tag/shortcuts-v0.1.0) | 2026-12-24 | [HopKey-v0.1.0.zip](https://github.com/CaptainCookLP/opendeck/releases/download/shortcuts-v0.1.0/HopKey-v0.1.0.zip) | [all](https://github.com/CaptainCookLP/opendeck/releases?q=shortcuts) |
 | [GameFader](steamvolume/) | [v0.3.0](https://github.com/CaptainCookLP/opendeck/releases/tag/steamvolume-v0.3.0) | 2026-12-24 | [GameFader-v0.3.0.zip](https://github.com/CaptainCookLP/opendeck/releases/download/steamvolume-v0.3.0/GameFader-v0.3.0.zip) | [all](https://github.com/CaptainCookLP/opendeck/releases?q=steamvolume) |
 | [GhostDeck](virtualopendeck/) | [v0.3.0](https://github.com/CaptainCookLP/opendeck/releases/tag/virtualopendeck-v0.3.0) | 2026-12-24 | [GhostDeck-v0.3.0.zip](https://github.com/CaptainCookLP/opendeck/releases/download/virtualopendeck-v0.3.0/GhostDeck-v0.3.0.zip) | [all](https://github.com/CaptainCookLP/opendeck/releases?q=virtualopendeck) |
-| [VoiceDial](voicedial/) | no release yet | | | |
+| [VoiceDial](voicedial/) | [v0.1.0](https://github.com/CaptainCookLP/opendeck/releases/tag/voicedial-v0.1.0) | 2026-12-24 | [VoiceDial-v0.1.0.zip](https://github.com/CaptainCookLP/opendeck/releases/download/voicedial-v0.1.0/VoiceDial-v0.1.0.zip) | [all](https://github.com/CaptainCookLP/opendeck/releases?q=voicedial) |
 <!-- releases:end -->
 
 This table is updated automatically after every release, please don't edit it by hand.
