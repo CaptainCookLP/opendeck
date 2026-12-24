@@ -1,6 +1,6 @@
 {
   "Name": "VoiceDial",
-  "Version": "0.1.0.0",
+  "Version": "0.2.0.0",
   "Author": "CaptainCookLP",
   "Description": "Mikrofon und Lautstärke jeder Person im Discord-Sprachchat, auf Tasten und Drehregler.",
   "UUID": "io.github.captaincooklp.voicedial",

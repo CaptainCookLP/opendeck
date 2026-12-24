@@ -1,6 +1,6 @@
 [package]
 name = "voicedial"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 description = "OpenDeck plugin: Discord microphone and the volume of every person in the voice channel"
 license = "MIT"
