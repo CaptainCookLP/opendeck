@@ -276,6 +276,22 @@ mod real {
         String::from_utf8_lossy(&out.stdout).into_owned()
     }
 
+    /// Zeigt das Testprogramm ein sichtbares Fenster mit Titel? Der Titel in `tasklist` erscheint
+    /// schon vorher, und solange kein Fenster zu sehen ist, ignoriert das Plugin den Tastendruck.
+    fn window_visible() -> bool {
+        use windows::core::{h, PCWSTR};
+        use windows::Win32::Graphics::Dwm::{DwmGetWindowAttribute, DWMWA_CLOAKED};
+        use windows::Win32::UI::WindowsAndMessaging::{FindWindowW, IsWindowVisible};
+        unsafe {
+            let Ok(hwnd) = FindWindowW(PCWSTR::null(), h!("Character Map")) else {
+                return false;
+            };
+            let mut cloaked = 0u32;
+            let _ = DwmGetWindowAttribute(hwnd, DWMWA_CLOAKED, &mut cloaked as *mut _ as _, 4);
+            IsWindowVisible(hwnd).as_bool() && cloaked == 0
+        }
+    }
+
     #[test]
     fn program_opens_and_closes() {
         // Eigene Kopie, damit keine anderen Fenster des Programms betroffen sind
@@ -317,8 +333,7 @@ mod real {
             p.press("open");
             p.image("Läuft");
             let start = Instant::now();
-            while !tasklist().contains("Window Title:") || tasklist().contains("Window Title: N/A")
-            {
+            while !window_visible() {
                 assert!(
                     start.elapsed() < Duration::from_secs(20),
                     "Runde {round}: kein Fenster\n{}",
@@ -332,7 +347,8 @@ mod real {
             while tasklist().contains("EssentialsTest") {
                 assert!(
                     start.elapsed() < Duration::from_secs(10),
-                    "Runde {round}: nicht geschlossen\n{}",
+                    "Runde {round}: nicht geschlossen, sichtbar: {}\n{}",
+                    window_visible(),
                     tasklist()
                 );
                 std::thread::sleep(Duration::from_millis(200));
