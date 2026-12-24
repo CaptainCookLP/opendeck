@@ -1,7 +1,7 @@
 "com.captaincooklp.voicedial": {
   "name": "VoiceDial",
   "author": "CaptainCookLP",
-  "repository": "https://github.com/CaptainCookLP/opendeck",
+  "repository": "https://github.com/CaptainCookLP/opendeck-voicedial",
   "description": "Discord microphone and the volume of every person in the voice chat, on keys and a dial (Windows, Linux)",
   "flags": { "ai_assisted": true }
 }

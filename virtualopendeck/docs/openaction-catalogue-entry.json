@@ -1,0 +1,7 @@
+"dev.virtualopendeck": {
+  "name": "GhostDeck",
+  "author": "CaptainCookLP",
+  "repository": "https://github.com/CaptainCookLP/opendeck-ghostdeck",
+  "description": "Virtual Ajazz AKP03, AKP05 and AKP153 controllers in the browser (Windows, Linux, macOS)",
+  "flags": { "ai_assisted": true }
+}

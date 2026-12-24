@@ -1,0 +1,56 @@
+name: Store Repos
+# Kopiert neue Releases in die eigenen Repos der Plugins (opendeck-swissdeck usw.), aus denen der
+# Plugin-Store von OpenDeck installiert. Ablauf und Gründe: .github/scripts/store_repos.py
+#
+# Braucht das Secret STORE_REPOS_TOKEN: Fine-grained Token mit "Contents: Read and write" nur für die
+# Store-Repos. Ohne Secret passiert nichts.
+# Von Hand (z. B. für schon vorhandene Releases): Actions -> Store Repos -> "Run workflow".
+# Neues Plugin: unter "workflows" und "options" ergänzen.
+on:
+  workflow_run:
+    workflows: [JuiceBox Release, SwissDeck Release, GlanceDial Release, HopKey Release, GameFader Release, GhostDeck Release, VoiceDial Release]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      plugin:
+        description: Plugin (Ordnername)
+        type: choice
+        options: [all, blbattery, essentials, infoscreen, shortcuts, steamvolume, virtualopendeck, voicedial]
+        default: all
+
+permissions:
+  contents: read
+
+# Jeder Lauf gleicht alle Plugins ab, ein wartender Lauf darf also durch einen neueren ersetzt werden.
+concurrency: store-repos
+
+jobs:
+  publish:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0 # die Quelltexte kommen aus den Release-Tags
+          persist-credentials: false
+
+      - name: Releases lesen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" > "$RUNNER_TEMP/releases.json"
+
+      - name: In die Store-Repos veröffentlichen
+        env:
+          GH_TOKEN: ${{ secrets.STORE_REPOS_TOKEN }}
+          PLUGIN: ${{ inputs.plugin }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::Secret STORE_REPOS_TOKEN fehlt, die Store-Repos bleiben unverändert"
+            exit 0
+          fi
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          gh auth setup-git
+          [ "$PLUGIN" != all ] || PLUGIN=
+          python3 .github/scripts/store_repos.py "$RUNNER_TEMP/releases.json" "$PLUGIN"
