@@ -1,0 +1,51 @@
+{
+  "Name": "GlanceDial",
+  "Version": "0.3.0.0",
+  "Author": "CaptainCookLP",
+  "Description": "Drehregler blättert durch CPU, RAM, GPU, Uhrzeit und den Stromverbrauch aus Home Assistant.",
+  "UUID": "io.github.captaincooklp.glancedial",
+  "Icon": "icons/plugin",
+  "Category": "GlanceDial",
+  "CategoryIcon": "icons/plugin",
+  "CodePath": "infoscreen.exe",
+  "CodePathWin": "infoscreen.exe",
+  "CodePathLin": "infoscreen",
+  "SDKVersion": 2,
+  "Software": {
+    "MinimumVersion": "6.4"
+  },
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    },
+    {
+      "Platform": "linux"
+    }
+  ],
+  "Actions": [
+    {
+      "UUID": "io.github.captaincooklp.glancedial.info",
+      "Name": "Info-Seiten",
+      "Tooltip": "Drehen: Seite wechseln. Drücken: automatischer Wechsel an/aus.",
+      "Icon": "icons/action",
+      "Controllers": [
+        "Encoder"
+      ],
+      "Encoder": {
+        "layout": "layouts/info.json",
+        "Icon": "icons/action",
+        "TriggerDescription": {
+          "Rotate": "Seite wechseln",
+          "Push": "Automatischer Wechsel an/aus"
+        }
+      },
+      "PropertyInspectorPath": "pi/index.html",
+      "States": [
+        {
+          "Image": "icons/action"
+        }
+      ]
+    }
+  ]
+}

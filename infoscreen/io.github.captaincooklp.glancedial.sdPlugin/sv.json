@@ -1,0 +1,8 @@
+{
+  "Name": "GlanceDial",
+  "Description": "Vredet bläddrar mellan CPU, RAM, GPU, tid och effekt från Home Assistant.",
+  "io.github.captaincooklp.glancedial.info": {
+    "Name": "Infosidor",
+    "Tooltip": "Vrid: byt sida. Tryck: automatiskt byte på/av."
+  }
+}

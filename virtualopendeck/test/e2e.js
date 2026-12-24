@@ -9,7 +9,7 @@ const assert = require('assert');
 
 // Ordner wie bei OpenDeck: plugins/<Plugin>/, profiles/<Geräte-ID>/, settings/ (hier nur im Speicher: globals)
 const ROOT = fs.mkdtempSync(path.join(os.tmpdir(), 'vod-'));
-const UUID = 'dev.virtualopendeck.sdPlugin';
+const UUID = 'io.github.captaincooklp.ghostdeck.sdPlugin';
 const PLUGIN = path.join(ROOT, 'plugins', UUID);
 /** Wie OpenDeck beim Installieren: Plugin-Ordner komplett ersetzen. */
 const install = () => {
@@ -86,7 +86,7 @@ const waitFor = async (f) => { for (let i = 0; i < 50; i++) { const r = f(); if 
     await waitFor(() => globals?.devices.length === 8);
 
     // Einstellungs-Taste: Bild zeigt den Port, Property Inspector ändert ihn
-    const ACTION = 'dev.virtualopendeck.settings', ctx = 'ctx-settings';
+    const ACTION = 'io.github.captaincooklp.ghostdeck.settings', ctx = 'ctx-settings';
     const ev = (event, payload) => sock.send(JSON.stringify({ event, action: ACTION, context: ctx, device: 'x', payload }));
     const toPI = () => waitFor(() => { const i = inbox.findIndex((m) => m.event === 'sendToPropertyInspector'); return i >= 0 && inbox.splice(i, 1)[0]; });
     inbox.length = 0;

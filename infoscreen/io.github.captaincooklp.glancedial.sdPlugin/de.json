@@ -1,0 +1,8 @@
+{
+  "Name": "GlanceDial",
+  "Description": "Drehregler blättert durch CPU, RAM, GPU, Uhrzeit und den Stromverbrauch aus Home Assistant.",
+  "io.github.captaincooklp.glancedial.info": {
+    "Name": "Info-Seiten",
+    "Tooltip": "Drehen: Seite wechseln. Drücken: automatischer Wechsel an/aus."
+  }
+}

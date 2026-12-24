@@ -91,7 +91,7 @@ jobs:
         run: |
           zip="SwissDeck-v${{ steps.v.outputs.version }}.zip"
           mkdir -p dist
-          cp target/release/essentials.exe com.captaincooklp.essentials.sdPlugin/
+          cp target/release/essentials.exe io.github.captaincooklp.swissdeck.sdPlugin/
           # eigenes Skript statt Compress-Archive: Pfade mit /
           python scripts/package_zip.py "dist/$zip"
           (cd dist && sha256sum "$zip" > "$zip.sha256")

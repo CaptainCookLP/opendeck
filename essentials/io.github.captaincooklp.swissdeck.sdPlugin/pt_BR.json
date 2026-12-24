@@ -1,0 +1,24 @@
+{
+  "Name": "SwissDeck",
+  "Description": "Funções básicas para Windows: player de mídia, volume, abrir, microfone e captura de tela.",
+  "io.github.captaincooklp.swissdeck.media": {
+    "Name": "Player de mídia",
+    "Tooltip": "Play/pause com capa e título, próxima, anterior ou parar."
+  },
+  "io.github.captaincooklp.swissdeck.volume": {
+    "Name": "Volume",
+    "Tooltip": "Tecla: aumentar, diminuir ou mudo. Botão giratório: girar altera o volume, pressionar alterna o mudo."
+  },
+  "io.github.captaincooklp.swissdeck.open": {
+    "Name": "Abrir",
+    "Tooltip": "Abre programas, arquivos, pastas e sites. Programas e pastas também podem ser fechados."
+  },
+  "io.github.captaincooklp.swissdeck.microphone": {
+    "Name": "Microfone",
+    "Tooltip": "Silencia o microfone em todos os programas e mostra o estado em cores."
+  },
+  "io.github.captaincooklp.swissdeck.screenshot": {
+    "Name": "Captura de tela",
+    "Tooltip": "Captura a tela, uma janela ou uma região."
+  }
+}

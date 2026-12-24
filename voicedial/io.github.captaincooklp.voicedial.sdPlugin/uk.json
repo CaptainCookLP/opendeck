@@ -1,0 +1,16 @@
+{
+  "Name": "VoiceDial",
+  "Description": "Мікрофон і гучність кожної особи в голосовому чаті Discord на клавішах і ручці.",
+  "io.github.captaincooklp.voicedial.microphone": {
+    "Name": "Мікрофон",
+    "Tooltip": "Вимикає ваш мікрофон у Discord і показує стан кольором."
+  },
+  "io.github.captaincooklp.voicedial.person": {
+    "Name": "Особа",
+    "Tooltip": "Показує, хто на цьому місці в голосовому чаті. Натисніть, щоб вибрати особу для ручки."
+  },
+  "io.github.captaincooklp.voicedial.dial": {
+    "Name": "Гучність особи",
+    "Tooltip": "Обертання змінює гучність вибраної особи, натискання вимикає її звук лише для вас."
+  }
+}

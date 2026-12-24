@@ -20,9 +20,9 @@ use std::time::{Duration, Instant};
 use tungstenite::{stream::MaybeTlsStream, Message, WebSocket};
 
 const ACTIONS: [&str; 3] = [
-    "com.captaincooklp.voicedial.microphone",
-    "com.captaincooklp.voicedial.person",
-    "com.captaincooklp.voicedial.dial",
+    "io.github.captaincooklp.voicedial.microphone",
+    "io.github.captaincooklp.voicedial.person",
+    "io.github.captaincooklp.voicedial.dial",
 ];
 
 /// Fehlende Profilbilder erneut versuchen

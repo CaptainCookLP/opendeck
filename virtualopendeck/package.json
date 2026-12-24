@@ -4,7 +4,7 @@
   "description": "Virtual Ajazz controllers as an OpenDeck plugin",
   "scripts": {
     "test": "node test/e2e.js",
-    "dev": "node dev.virtualopendeck.sdPlugin/plugin.js --standalone"
+    "dev": "node io.github.captaincooklp.ghostdeck.sdPlugin/plugin.js --standalone"
   },
   "devDependencies": {
     "ws": "^8.18.0"

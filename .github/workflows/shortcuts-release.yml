@@ -103,7 +103,7 @@ jobs:
           zip="HopKey-v${{ steps.v.outputs.version }}.zip"
           mkdir -p dist
           # Git-Bash-cp hält "shortcuts" für "shortcuts.exe" (File exists), daher PowerShell
-          powershell -NoProfile -Command "Copy-Item target/release/shortcuts.exe com.captaincooklp.shortcuts.sdPlugin/; Copy-Item linux-bin/shortcuts com.captaincooklp.shortcuts.sdPlugin/"
+          powershell -NoProfile -Command "Copy-Item target/release/shortcuts.exe io.github.captaincooklp.hopkey.sdPlugin/; Copy-Item linux-bin/shortcuts io.github.captaincooklp.hopkey.sdPlugin/"
           # eigenes Skript statt Compress-Archive: Pfade mit /, Linux-Binary ausführbar
           python scripts/package_zip.py "dist/$zip"
           (cd dist && sha256sum "$zip" > "$zip.sha256")

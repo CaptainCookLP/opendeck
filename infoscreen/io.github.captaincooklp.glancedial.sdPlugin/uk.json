@@ -1,0 +1,8 @@
+{
+  "Name": "GlanceDial",
+  "Description": "Регулятор гортає CPU, RAM, GPU, час і споживання з Home Assistant.",
+  "io.github.captaincooklp.glancedial.info": {
+    "Name": "Інфосторінки",
+    "Tooltip": "Обертання: змінити сторінку. Натискання: автоматичне перемикання увімк./вимк."
+  }
+}

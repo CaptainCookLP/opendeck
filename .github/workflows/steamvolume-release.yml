@@ -103,7 +103,7 @@ jobs:
           zip="GameFader-v${{ steps.v.outputs.version }}.zip"
           mkdir -p dist
           # Git-Bash-cp hält "steamvolume" für "steamvolume.exe" (File exists), daher PowerShell
-          powershell -NoProfile -Command "Copy-Item target/release/steamvolume.exe com.captaincooklp.steamvolume.sdPlugin/; Copy-Item linux-bin/steamvolume com.captaincooklp.steamvolume.sdPlugin/"
+          powershell -NoProfile -Command "Copy-Item target/release/steamvolume.exe io.github.captaincooklp.gamefader.sdPlugin/; Copy-Item linux-bin/steamvolume io.github.captaincooklp.gamefader.sdPlugin/"
           # eigenes Skript statt Compress-Archive: Pfade mit /, Linux-Binary ausführbar
           python scripts/package_zip.py "dist/$zip"
           (cd dist && sha256sum "$zip" > "$zip.sha256")

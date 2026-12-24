@@ -1,0 +1,16 @@
+{
+  "Name": "VoiceDial",
+  "Description": "Mikrofon och volym för varje person i Discords röstchatt, på knappar och vred.",
+  "io.github.captaincooklp.voicedial.microphone": {
+    "Name": "Mikrofon",
+    "Tooltip": "Stänger av din mikrofon i Discord och visar status i färg."
+  },
+  "io.github.captaincooklp.voicedial.person": {
+    "Name": "Person",
+    "Tooltip": "Visar vem som har den här platsen i röstchatten. Tryck för att välja personen för vredet."
+  },
+  "io.github.captaincooklp.voicedial.dial": {
+    "Name": "Personvolym",
+    "Tooltip": "Vrid för att ändra volymen för vald person, tryck för att tysta personen för dig."
+  }
+}

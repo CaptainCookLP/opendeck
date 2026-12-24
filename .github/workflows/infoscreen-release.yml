@@ -103,7 +103,7 @@ jobs:
           zip="GlanceDial-v${{ steps.v.outputs.version }}.zip"
           mkdir -p dist
           # Git-Bash-cp hält "infoscreen" für "infoscreen.exe" (File exists), daher PowerShell
-          powershell -NoProfile -Command "Copy-Item target/release/infoscreen.exe com.captaincooklp.infoscreen.sdPlugin/; Copy-Item linux-bin/infoscreen com.captaincooklp.infoscreen.sdPlugin/"
+          powershell -NoProfile -Command "Copy-Item target/release/infoscreen.exe io.github.captaincooklp.glancedial.sdPlugin/; Copy-Item linux-bin/infoscreen io.github.captaincooklp.glancedial.sdPlugin/"
           # eigenes Skript statt Compress-Archive: Pfade mit /, Linux-Binary ausführbar
           python scripts/package_zip.py "dist/$zip"
           (cd dist && sha256sum "$zip" > "$zip.sha256")

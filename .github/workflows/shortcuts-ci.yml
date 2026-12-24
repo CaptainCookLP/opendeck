@@ -98,8 +98,8 @@ jobs:
       - name: Plugin-Paket zusammenstellen
         shell: pwsh
         run: |
-          Copy-Item target/release/shortcuts.exe com.captaincooklp.shortcuts.sdPlugin/
-          Copy-Item linux-bin/shortcuts com.captaincooklp.shortcuts.sdPlugin/
+          Copy-Item target/release/shortcuts.exe io.github.captaincooklp.hopkey.sdPlugin/
+          Copy-Item linux-bin/shortcuts io.github.captaincooklp.hopkey.sdPlugin/
           python scripts/package_zip.py HopKey.zip
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
