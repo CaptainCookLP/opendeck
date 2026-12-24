@@ -37,7 +37,7 @@ The full guide, including setup, updating and troubleshooting, is on the [websit
 | [GlanceDial](infoscreen/) | [v0.2.0](https://github.com/CaptainCookLP/opendeck/releases/tag/infoscreen-v0.2.0) | 2026-12-23 | [InfoScreen-v0.2.0.zip](https://github.com/CaptainCookLP/opendeck/releases/download/infoscreen-v0.2.0/InfoScreen-v0.2.0.zip) | [all](https://github.com/CaptainCookLP/opendeck/releases?q=infoscreen) |
 | [HopKey](shortcuts/) | no release yet | | | |
 | [GameFader](steamvolume/) | [v0.2.0](https://github.com/CaptainCookLP/opendeck/releases/tag/steamvolume-v0.2.0) | 2026-12-23 | [SteamVolume-v0.2.0.zip](https://github.com/CaptainCookLP/opendeck/releases/download/steamvolume-v0.2.0/SteamVolume-v0.2.0.zip) | [all](https://github.com/CaptainCookLP/opendeck/releases?q=steamvolume) |
-| [GhostDeck](virtualopendeck/) | [v0.2.1](https://github.com/CaptainCookLP/opendeck/releases/tag/virtualopendeck-v0.2.1) | 2026-12-23 | [VirtualOpenDeck-v0.2.1.zip](https://github.com/CaptainCookLP/opendeck/releases/download/virtualopendeck-v0.2.1/VirtualOpenDeck-v0.2.1.zip) | [all](https://github.com/CaptainCookLP/opendeck/releases?q=virtualopendeck) |
+| [GhostDeck](virtualopendeck/) | [v0.3.0](https://github.com/CaptainCookLP/opendeck/releases/tag/virtualopendeck-v0.3.0) | 2026-12-24 | [GhostDeck-v0.3.0.zip](https://github.com/CaptainCookLP/opendeck/releases/download/virtualopendeck-v0.3.0/GhostDeck-v0.3.0.zip) | [all](https://github.com/CaptainCookLP/opendeck/releases?q=virtualopendeck) |
 <!-- releases:end -->
 
 This table is updated automatically after every release, please don't edit it by hand.
