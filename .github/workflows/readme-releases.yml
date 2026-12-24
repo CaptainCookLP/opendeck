@@ -8,7 +8,7 @@ name: README Releases
 # Neues Plugin: den Namen seines Release-Workflows unter "workflows" ergänzen.
 on:
   workflow_run:
-    workflows: [BLBattery Release, Essentials Release, InfoScreen Release, Shortcuts Release, SteamVolume Release, VirtualOpenDeck Release]
+    workflows: [JuiceBox Release, SwissDeck Release, GlanceDial Release, HopKey Release, GameFader Release, GhostDeck Release]
     types: [completed]
   release:
     types: [published, edited, deleted, unpublished]

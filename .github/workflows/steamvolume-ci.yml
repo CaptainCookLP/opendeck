@@ -1,4 +1,4 @@
-name: SteamVolume CI
+name: GameFader CI
 on:
   push:
     branches: [main, main-dev]
@@ -96,9 +96,9 @@ jobs:
         run: |
           Copy-Item target/release/steamvolume.exe com.captaincooklp.steamvolume.sdPlugin/
           Copy-Item linux-bin/steamvolume com.captaincooklp.steamvolume.sdPlugin/
-          python scripts/package_zip.py SteamVolume.zip
+          python scripts/package_zip.py GameFader.zip
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: SteamVolume-${{ github.sha }}
-          path: steamvolume/SteamVolume.zip
+          name: GameFader-${{ github.sha }}
+          path: steamvolume/GameFader.zip
           retention-days: 14

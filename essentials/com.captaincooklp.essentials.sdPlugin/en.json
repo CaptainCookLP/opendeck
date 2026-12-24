@@ -1,5 +1,5 @@
 {
-  "Name": "Essentials",
+  "Name": "SwissDeck",
   "Description": "Standard features for Windows: media player, volume, open, microphone and screenshot.",
   "com.captaincooklp.essentials.media": {
     "Name": "Media Player",

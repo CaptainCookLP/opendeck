@@ -1,9 +1,9 @@
-name: BLBattery Release
+name: JuiceBox Release
 # Monorepo: Das Plugin liegt in blbattery/, Tags heißen blbattery-vX.Y.Z.
 # Alle Release-Workflows laufen gleich ab (gemeinsame Schritte: .github/scripts/release.sh) und
 # dürfen gleichzeitig gestartet werden.
 # Zwei Wege:
-#  1. Actions -> BLBattery Release -> "Run workflow" (Branch main) mit Version (z. B. 0.2.0): hebt die Version an,
+#  1. Actions -> JuiceBox Release -> "Run workflow" (Branch main) mit Version (z. B. 0.2.0): hebt die Version an,
 #     testet, baut das ZIP, committet, setzt den Tag blbattery-vX.Y.Z und veröffentlicht das GitHub-Release.
 #     Nach einem Fehler einfach noch einmal mit derselben Version starten.
 #  2. Manuell einen Tag pushen (git tag blbattery-v0.2.0 && git push origin blbattery-v0.2.0): baut und veröffentlicht.
@@ -28,7 +28,7 @@ concurrency: release-blbattery
 
 env:
   PLUGIN: blbattery
-  NAME: BLBattery
+  NAME: JuiceBox
 
 defaults:
   run:
@@ -100,7 +100,7 @@ jobs:
 
       - name: ZIP bauen (Windows + Linux)
         run: |
-          zip="BLBattery-v${{ steps.v.outputs.version }}.zip"
+          zip="JuiceBox-v${{ steps.v.outputs.version }}.zip"
           mkdir -p dist
           # Git-Bash-cp hält "blbattery" für "blbattery.exe" (File exists), daher PowerShell
           powershell -NoProfile -Command "Copy-Item target/release/blbattery.exe com.captaincooklp.blbattery.sdPlugin/; Copy-Item linux-bin/blbattery com.captaincooklp.blbattery.sdPlugin/"
@@ -110,7 +110,7 @@ jobs:
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: BLBattery-v${{ steps.v.outputs.version }}
+          name: JuiceBox-v${{ steps.v.outputs.version }}
           path: blbattery/dist/*
 
       - name: Commit und Tag (nur manueller Start)

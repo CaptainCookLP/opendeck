@@ -1,10 +1,12 @@
-# VirtualOpenDeck
+# GhostDeck
+
+*Formerly VirtualOpenDeck. The folder, tags and plugin ID keep the old name.*
 
 OpenDeck device plugin that provides **virtual stream controllers**. The devices appear in OpenDeck like real hardware, and you operate them in a web interface in the browser (keys, dials, display images, brightness).
 
 The web interface and the settings are in English, or in German if your browser or OpenDeck is set to German.
 
-![VirtualOpenDeck: web interface, settings key and settings](docs/vorschau.png)
+![GhostDeck: web interface, settings key and settings](docs/vorschau.png)
 
 | Models | Keys | Dials | Layout in OpenDeck |
 |---|---|---|---|
@@ -29,7 +31,7 @@ On first start, the plugin opens the interface by itself. Otherwise go to <http:
 
 ## Changing the port (settings key)
 
-In OpenDeck, drag the **Settings** action from *Hardware → VirtualOpenDeck* onto a key. The key shows the current port. In the key's settings you can enter a new port (1024–65535) and confirm it with **Apply**. The interface switches to the new port immediately and open browser tabs are redirected. If the port is taken, the old one stays active and a message appears. The saved port takes precedence over `VIRTUAL_DECK_PORT`. Pressing the key opens the interface in the browser.
+In OpenDeck, drag the **Settings** action from *Hardware → GhostDeck* onto a key. The key shows the current port. In the key's settings you can enter a new port (1024–65535) and confirm it with **Apply**. The interface switches to the new port immediately and open browser tabs are redirected. If the port is taken, the old one stays active and a message appears. The saved port takes precedence over `VIRTUAL_DECK_PORT`. Pressing the key opens the interface in the browser.
 
 ## Controls
 
@@ -42,7 +44,7 @@ In OpenDeck, drag the **Settings** action from *Hardware → VirtualOpenDeck* on
 
 The plugin lives in the monorepo [CaptainCookLP/opendeck](https://github.com/CaptainCookLP/opendeck) in the `virtualopendeck/` folder. Downloads: [releases tagged `virtualopendeck-vX.Y.Z`](https://github.com/CaptainCookLP/opendeck/releases?q=virtualopendeck).
 
-Actions → **VirtualOpenDeck Release** → *Run workflow* on `main` → enter a version (e.g. `0.2.0`). The workflow sets the version in `manifest.json` and `package.json`, builds `VirtualOpenDeck-v0.2.0.zip` with its SHA-256, commits, tags `virtualopendeck-v0.2.0` and publishes the GitHub release with generated notes. Alternatively, push a tag `virtualopendeck-vX.Y.Z` (the version must match the files). If `main` is protected, the bot must be allowed to push there. The CI (`virtualopendeck-ci.yml`) tests every push/PR with changes in `virtualopendeck/` on Node 20 and 22.
+Actions → **GhostDeck Release** → *Run workflow* on `main` → enter a version (e.g. `0.2.0`). The workflow sets the version in `manifest.json` and `package.json`, builds `GhostDeck-v0.2.0.zip` with its SHA-256, commits, tags `virtualopendeck-v0.2.0` and publishes the GitHub release with generated notes. Alternatively, push a tag `virtualopendeck-vX.Y.Z` (the version must match the files). If `main` is protected, the bot must be allowed to push there. The CI (`virtualopendeck-ci.yml`) tests every push/PR with changes in `virtualopendeck/` on Node 20 and 22.
 
 Locally (in the `virtualopendeck/` folder): `scripts/package.sh` builds the ZIP in `dist/`.
 

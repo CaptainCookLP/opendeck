@@ -1,5 +1,5 @@
 {
-  "Name": "InfoScreen",
+  "Name": "GlanceDial",
   "Description": "Dial flips through CPU, RAM, GPU, time and power draw from Home Assistant.",
   "com.captaincooklp.infoscreen.info": {
     "Name": "Info pages",

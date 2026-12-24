@@ -1,5 +1,5 @@
 {
-  "Name": "Essentials",
+  "Name": "SwissDeck",
   "Description": "Windows 기본 기능: 미디어 플레이어, 볼륨, 열기, 마이크, 스크린샷.",
   "com.captaincooklp.essentials.media": {
     "Name": "미디어 플레이어",

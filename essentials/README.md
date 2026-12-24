@@ -1,8 +1,10 @@
-# Essentials
+# SwissDeck
 
-OpenDeck plugin with standard features for **Windows** (Windows 10 version 1809 or later): five actions in the **Essentials** category.
+*Formerly Essentials. The folder, tags and plugin ID keep the old name.*
 
-![Essentials: keys, dial display and settings](docs/vorschau.png)
+OpenDeck plugin with standard features for **Windows** (Windows 10 version 1809 or later): five actions in the **SwissDeck** category.
+
+![SwissDeck: keys, dial display and settings](docs/vorschau.png)
 
 ## Actions
 
@@ -37,9 +39,9 @@ The same as OpenDeck itself: English, German, Korean, Portuguese (Brazil), Swedi
 ## Installation
 The dial uses its own display layout and therefore needs OpenDeck 2.14 or later (devices from device plugins, e.g. Ajazz), or 2.13 or later for the Stream Deck +.
 
-1. Download `Essentials-vX.Y.Z.zip` from the [releases](https://github.com/CaptainCookLP/opendeck/releases?q=essentials) (test builds: Actions → *Essentials CI* → Artifacts).
+1. Download `SwissDeck-vX.Y.Z.zip` from the [releases](https://github.com/CaptainCookLP/opendeck/releases?q=essentials) (test builds: Actions → *SwissDeck CI* → Artifacts).
 2. OpenDeck → Plugins → *Install from file*.
-3. Drag an action from the **Essentials** category onto a key. **Volume** also works on a dial.
+3. Drag an action from the **SwissDeck** category onto a key. **Volume** also works on a dial.
 
 ## Building
 ```bash
@@ -53,7 +55,7 @@ Alpha, tested on Windows with OpenDeck. On Windows, the CI checks a real media s
 
 ## CI & releases
 - **CI** (`essentials-ci.yml`): plugin structure, `cargo fmt`/`clippy`, tests on Linux and Windows, Windows build as a ZIP artifact.
-- **Release** (`essentials-release.yml`): Actions → *Essentials Release* → *Run workflow* on `main` with a version, or push a matching tag `essentials-vX.Y.Z`.
+- **Release** (`essentials-release.yml`): Actions → *SwissDeck Release* → *Run workflow* on `main` with a version, or push a matching tag `essentials-vX.Y.Z`.
 - Check locally (in the `essentials/` folder): `python3 scripts/validate_plugin.py && cargo test`.
 
 The entry for the OpenAction catalogue is in `docs/openaction-catalogue-entry.json`.

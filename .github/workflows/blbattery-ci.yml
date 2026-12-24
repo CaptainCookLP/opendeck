@@ -1,4 +1,4 @@
-name: BLBattery CI
+name: JuiceBox CI
 on:
   push:
     branches: [main, main-dev]
@@ -96,9 +96,9 @@ jobs:
         run: |
           Copy-Item target/release/blbattery.exe com.captaincooklp.blbattery.sdPlugin/
           Copy-Item linux-bin/blbattery com.captaincooklp.blbattery.sdPlugin/
-          python scripts/package_zip.py BLBattery.zip
+          python scripts/package_zip.py JuiceBox.zip
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: BLBattery-${{ github.sha }}
-          path: blbattery/BLBattery.zip
+          name: JuiceBox-${{ github.sha }}
+          path: blbattery/JuiceBox.zip
           retention-days: 14

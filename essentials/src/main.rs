@@ -1,4 +1,4 @@
-//! Essentials: OpenDeck-Plugin mit Standardfunktionen fuer Windows: Media Player, Lautstaerke,
+//! SwissDeck: OpenDeck-Plugin mit Standardfunktionen fuer Windows: Media Player, Lautstaerke,
 //! Oeffnen und Schliessen, Mikrofon und Screenshot.
 #![cfg_attr(windows, windows_subsystem = "windows")]
 

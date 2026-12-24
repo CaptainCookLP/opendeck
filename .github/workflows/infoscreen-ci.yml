@@ -1,4 +1,4 @@
-name: InfoScreen CI
+name: GlanceDial CI
 on:
   push:
     branches: [main, main-dev]
@@ -96,9 +96,9 @@ jobs:
         run: |
           Copy-Item target/release/infoscreen.exe com.captaincooklp.infoscreen.sdPlugin/
           Copy-Item linux-bin/infoscreen com.captaincooklp.infoscreen.sdPlugin/
-          python scripts/package_zip.py InfoScreen.zip
+          python scripts/package_zip.py GlanceDial.zip
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: InfoScreen-${{ github.sha }}
-          path: infoscreen/InfoScreen.zip
+          name: GlanceDial-${{ github.sha }}
+          path: infoscreen/GlanceDial.zip
           retention-days: 14

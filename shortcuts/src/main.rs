@@ -1,4 +1,4 @@
-//! Shortcuts: OpenDeck-Plugin, das Webseiten und andere Ziele per Taste oeffnet. Das Symbol kommt
+//! HopKey: OpenDeck-Plugin, das Webseiten und andere Ziele per Taste oeffnet. Das Symbol kommt
 //! von der Seite selbst (Favicon), von selfh.st/icons oder ist ein Emoji.
 #![cfg_attr(windows, windows_subsystem = "windows")]
 

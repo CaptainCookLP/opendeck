@@ -1,5 +1,5 @@
 {
-  "Name": "BLBattery",
+  "Name": "JuiceBox",
   "Description": "Показує заряд підключених пристроїв Bluetooth на кнопці.",
   "com.captaincooklp.blbattery.battery": {
     "Name": "Заряд Bluetooth",

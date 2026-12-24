@@ -1,9 +1,9 @@
-name: Essentials Release
+name: SwissDeck Release
 # Monorepo: Das Plugin liegt in essentials/, Tags heißen essentials-vX.Y.Z.
 # Alle Release-Workflows laufen gleich ab (gemeinsame Schritte: .github/scripts/release.sh) und
 # dürfen gleichzeitig gestartet werden.
 # Zwei Wege:
-#  1. Actions -> Essentials Release -> "Run workflow" (Branch main) mit Version (z. B. 0.2.0): hebt die Version an,
+#  1. Actions -> SwissDeck Release -> "Run workflow" (Branch main) mit Version (z. B. 0.2.0): hebt die Version an,
 #     testet, baut das ZIP, committet, setzt den Tag essentials-vX.Y.Z und veröffentlicht das GitHub-Release.
 #     Nach einem Fehler einfach noch einmal mit derselben Version starten.
 #  2. Manuell einen Tag pushen (git tag essentials-v0.2.0 && git push origin essentials-v0.2.0): baut und veröffentlicht.
@@ -28,7 +28,7 @@ concurrency: release-essentials
 
 env:
   PLUGIN: essentials
-  NAME: Essentials
+  NAME: SwissDeck
 
 defaults:
   run:
@@ -89,7 +89,7 @@ jobs:
 
       - name: ZIP bauen
         run: |
-          zip="Essentials-v${{ steps.v.outputs.version }}.zip"
+          zip="SwissDeck-v${{ steps.v.outputs.version }}.zip"
           mkdir -p dist
           cp target/release/essentials.exe com.captaincooklp.essentials.sdPlugin/
           # eigenes Skript statt Compress-Archive: Pfade mit /
@@ -98,7 +98,7 @@ jobs:
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: Essentials-v${{ steps.v.outputs.version }}
+          name: SwissDeck-v${{ steps.v.outputs.version }}
           path: essentials/dist/*
 
       - name: Commit und Tag (nur manueller Start)

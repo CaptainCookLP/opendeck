@@ -1,4 +1,4 @@
-//! SteamVolume: OpenDeck-Plugin. Drehregler steuert die Lautstaerke des laufenden Steam-Spiels.
+//! GameFader: OpenDeck-Plugin. Drehregler steuert die Lautstaerke des laufenden Steam-Spiels.
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
 mod audio;

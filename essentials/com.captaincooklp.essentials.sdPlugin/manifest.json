@@ -1,11 +1,11 @@
 {
-  "Name": "Essentials",
+  "Name": "SwissDeck",
   "Version": "0.2.0.0",
   "Author": "CaptainCookLP",
   "Description": "Standardfunktionen für Windows: Media Player, Lautstärke, Öffnen, Mikrofon und Screenshot.",
   "UUID": "com.captaincooklp.essentials",
   "Icon": "icons/plugin",
-  "Category": "Essentials",
+  "Category": "SwissDeck",
   "CategoryIcon": "icons/plugin",
   "CodePath": "essentials.exe",
   "CodePathWin": "essentials.exe",

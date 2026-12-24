@@ -1,5 +1,5 @@
 {
-  "Name": "InfoScreen",
+  "Name": "GlanceDial",
   "Description": "O botão giratório percorre CPU, RAM, GPU, hora e consumo de energia do Home Assistant.",
   "com.captaincooklp.infoscreen.info": {
     "Name": "Páginas de informação",

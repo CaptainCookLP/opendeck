@@ -1,5 +1,5 @@
 {
-  "Name": "SteamVolume",
+  "Name": "GameFader",
   "Description": "Dial controls the volume of the currently running Steam game.",
   "com.captaincooklp.steamvolume.gamevolume": {
     "Name": "Game volume",

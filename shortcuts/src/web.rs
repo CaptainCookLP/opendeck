@@ -53,7 +53,7 @@ fn agent(url: &Url) -> Agent {
     let mut config = Agent::config_builder()
         .timeout_global(Some(Duration::from_secs(15)))
         // Manche Seiten schicken nur Browsern die richtige Seite
-        .user_agent("Mozilla/5.0 (compatible; OpenDeck Shortcuts)")
+        .user_agent("Mozilla/5.0 (compatible; OpenDeck HopKey)")
         // Auch Fehlerseiten nennen meist das Favicon
         .http_status_as_error(false)
         // Zertifikatsspeicher des Systems, damit auch eine eigene CA funktioniert

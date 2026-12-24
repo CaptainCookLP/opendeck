@@ -1,5 +1,5 @@
 {
-  "Name": "BLBattery",
+  "Name": "JuiceBox",
   "Description": "연결된 블루투스 기기의 배터리 잔량을 키에 표시합니다.",
   "com.captaincooklp.blbattery.battery": {
     "Name": "블루투스 배터리",

@@ -1,15 +1,15 @@
-# Shortcuts
+# HopKey
 
 OpenDeck plugin for Windows and Linux: a key opens a website, an app link, a file or a folder. The icon is the favicon of the page, comes from the [selfh.st](https://selfh.st/icons/) library or is an emoji.
 
-![Shortcuts: keys and settings](docs/vorschau.png)
+![HopKey: keys and settings](docs/vorschau.png)
 
 ## Targets
 - **Websites** open in your default browser. Without `http://` or `https://`, the plugin uses `https`, or `http` for devices in your own network (e.g. `192.168.1.5:8123`, `nas` or `homeassistant.local:8123`).
 - **App links** such as `steam://run/620`, `spotify:…`, `mailto:…` or `ms-settings:display`.
 - **Files and folders** by path, e.g. `D:\Projects` or `~/Documents`. On Windows, variables such as `%APPDATA%` work too.
 
-To start and close programs on Windows, use *Open* in [Essentials](../essentials/README.md).
+To start and close programs on Windows, use *Open* in [SwissDeck](../essentials/README.md).
 
 ## Icons
 - **Favicon:** the plugin reads the page and takes the best icon it offers (SVG, touch icon, web app manifest, `favicon.ico`). *Reload favicon* fetches it again.
@@ -29,9 +29,9 @@ Not every page has a usable favicon. Pages that only show it after signing in, b
 The same as OpenDeck itself: English, German, Korean, Portuguese (Brazil), Swedish, Ukrainian (fallback: English).
 
 ## Installation
-1. Download `Shortcuts-vX.Y.Z.zip` from the [releases](https://github.com/CaptainCookLP/opendeck/releases?q=shortcuts) (test builds: Actions → *Shortcuts CI* → Artifacts).
+1. Download `HopKey-vX.Y.Z.zip` from the [releases](https://github.com/CaptainCookLP/opendeck/releases?q=shortcuts) (test builds: Actions → *HopKey CI* → Artifacts).
 2. OpenDeck → Plugins → *Install from file*.
-3. Drag the **Shortcut** action (category Shortcuts) onto a key and enter the address.
+3. Drag the **Shortcut** action (category HopKey) onto a key and enter the address.
 
 On Linux, the plugin opens targets with `xdg-open`, which desktop environments usually include.
 
@@ -41,12 +41,12 @@ cargo test
 cargo build --release
 python3 scripts/validate_plugin.py
 ```
-Releases: start Actions → *Shortcuts Release* on `main` with a version number, see the [main README](../README.md#publishing-a-release).
+Releases: start Actions → *HopKey Release* on `main` with a version number, see the [main README](../README.md#publishing-a-release).
 
 The entry for the OpenAction catalogue is in `docs/openaction-catalogue-entry.json`.
 
 ## Status
-Alpha. Tested against a simulated OpenDeck with a local copy of the libraries, not yet with real devices.
+Alpha. Tested with OpenDeck, and automatically against a simulated OpenDeck with a local copy of the libraries.
 
 ## Credits
 Icons: [selfh.st/icons](https://github.com/selfhst/icons), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Emojis: [Twemoji](https://github.com/jdecked/twemoji), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Emoji names: [Emojibase](https://emojibase.dev/), MIT. Logos belong to their respective owners.

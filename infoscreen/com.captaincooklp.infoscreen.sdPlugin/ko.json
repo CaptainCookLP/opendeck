@@ -1,5 +1,5 @@
 {
-  "Name": "InfoScreen",
+  "Name": "GlanceDial",
   "Description": "다이얼로 CPU, RAM, GPU, 시간, Home Assistant 전력 사용량을 넘겨 봅니다.",
   "com.captaincooklp.infoscreen.info": {
     "Name": "정보 페이지",
