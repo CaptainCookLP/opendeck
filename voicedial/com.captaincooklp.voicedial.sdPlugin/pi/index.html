@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VoiceDial</title>
+<style>
+  /* Gemeinsamer Stil der Einstellungen, in allen Plugins gleich */
+  body { font: 13px system-ui, sans-serif; background: #2d2d2d; color: #c3cad6; margin: 0; }
+  section { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+  section:not([hidden]) ~ section { border-top: 1px solid #4a4d55; }
+  h2 { margin: 0; font-size: 13px; font-weight: 700; color: #f2f4f7; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  input:not([type=checkbox], [type=color]), select, button { width: 100%; min-height: 34px; box-sizing: border-box; padding: 6px 10px; border: 1px solid #667085; border-radius: 6px; background: #1f2127; color: #f2f4f7; font: inherit; }
+  button { background: #175cd3; border-color: #175cd3; color: #fff; font-weight: 600; cursor: pointer; }
+  button:hover { background: #1f6be8; }
+  button:disabled { opacity: .5; cursor: default; }
+  :focus-visible { outline: 2px solid #84adff; outline-offset: 1px; }
+  a { color: #84adff; }
+  .check { display: flex; align-items: center; gap: 8px; }
+  .check input { width: 16px; height: 16px; margin: 0; accent-color: #84adff; }
+  .range { display: flex; align-items: center; gap: 8px; min-height: 34px; }
+  .range input[type=color] { width: 36px; height: 28px; padding: 2px; box-sizing: border-box; background: #1f2127; border: 1px solid #667085; border-radius: 6px; }
+  .range input[type=number] { width: 64px; }
+  .range span { min-width: 52px; }
+  .hint, .status { font-size: 12px; line-height: 1.45; overflow-wrap: anywhere; }
+  .hint { color: #a9b1bf; }
+  .status { display: flex; align-items: baseline; gap: 8px; }
+  .status::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: #98a2b3; }
+  .status.ok::before { background: #32d583; }
+  .status.fail::before { background: #f97066; }
+  .status:empty { display: none; }
+  ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  ul:empty { display: none; }
+  li { display: flex; justify-content: space-between; gap: 8px; }
+  li .name { overflow-wrap: anywhere; }
+  li b { white-space: nowrap; color: #f2f4f7; }
+  li.none, li.none b { color: #a9b1bf; font-weight: 400; }
+  [hidden] { display: none !important; }
+  /* Nur in diesem Plugin: ausklappbare Zugangsdaten mit Anleitung */
+  details > div { display: flex; flex-direction: column; gap: 12px; padding-top: 12px; }
+  summary { cursor: pointer; }
+  ol { margin: 0; padding-left: 18px; font-size: 12px; line-height: 1.45; color: #a9b1bf; }
+  li { display: list-item; }
+  li + li { margin-top: 6px; }
+  code { color: #f2f4f7; user-select: all; }
+</style>
+</head>
+<body>
+  <section id="discord">
+    <h2 data-i18n="connect_title"></h2>
+    <div id="status" class="status" role="status"></div>
+    <details id="credentials">
+      <summary data-i18n="setup"></summary>
+      <div>
+        <ol>
+          <li id="step-create"></li>
+          <li id="step-redirect"></li>
+          <li data-i18n="step_copy"></li>
+        </ol>
+        <div class="field">
+          <label for="clientId" data-i18n="client_id"></label>
+          <input type="text" id="clientId" inputmode="numeric" spellcheck="false" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="clientSecret" data-i18n="client_secret"></label>
+          <input type="password" id="clientSecret" autocomplete="off">
+        </div>
+        <button id="connect" data-i18n="connect"></button>
+        <div id="input-error" class="status fail" role="alert"></div>
+        <div class="hint" data-i18n="unencrypted"></div>
+      </div>
+    </details>
+  </section>
+
+  <section data-action="microphone" hidden>
+    <h2 data-i18n="press"></h2>
+    <div class="field">
+      <label for="mic-press" data-i18n="action"></label>
+      <select id="mic-press" data-setting="press">
+        <option value="toggle" data-i18n="toggle"></option>
+        <option value="talk" data-i18n="talk"></option>
+      </select>
+    </div>
+  </section>
+
+  <section data-action="person" hidden>
+    <h2 data-i18n="place"></h2>
+    <div class="field">
+      <label for="index" data-i18n="index"></label>
+      <input type="number" id="index" data-setting="index" min="1" max="99">
+    </div>
+    <div id="occupant" class="status" role="status"></div>
+    <div class="field">
+      <label for="order" data-i18n="order"></label>
+      <select id="order">
+        <option value="joined" data-i18n="joined"></option>
+        <option value="name" data-i18n="by_name"></option>
+      </select>
+      <div class="hint" data-i18n="order_hint"></div>
+    </div>
+  </section>
+  <section data-action="person" hidden>
+    <h2 data-i18n="display"></h2>
+    <label class="check"><input type="checkbox" data-setting="showName"> <span data-i18n="show_name"></span></label>
+    <label class="check"><input type="checkbox" data-setting="showVolume"> <span data-i18n="show_volume"></span></label>
+    <label class="check"><input type="checkbox" data-setting="showSpeaking"> <span data-i18n="show_speaking"></span></label>
+  </section>
+
+  <section data-action="dial" hidden>
+    <h2 data-i18n="dial"></h2>
+    <div class="hint" data-i18n="select_hint"></div>
+    <div class="field">
+      <label for="step" data-i18n="step"></label>
+      <select id="step" data-setting="step">
+        <option value="1">1 %</option>
+        <option value="2">2 %</option>
+        <option value="5">5 %</option>
+        <option value="10">10 %</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="dial-press" data-i18n="press"></label>
+      <select id="dial-press" data-setting="press">
+        <option value="mute" data-i18n="mute"></option>
+        <option value="reset" data-i18n="reset"></option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="clear" data-i18n="clear"></label>
+      <select id="clear" data-setting="clear">
+        <option value="0" data-i18n="never"></option>
+        <option value="10" data-seconds="10"></option>
+        <option value="30" data-seconds="30"></option>
+      </select>
+    </div>
+  </section>
+
+<script>
+// Sprachen wie in OpenDeck (translations/): en, de, ko, pt_BR, sv, uk. Fallback: en.
+const I18N = {
+  en: {
+    connect_title: 'Discord',
+    setup: 'Credentials',
+    step_create: 'Open the {link} and create an application.',
+    step_redirect: 'Under OAuth2, add the redirect {uri} and save.',
+    step_copy: 'Copy the client ID and client secret from there. You only do this once for all keys.',
+    client_id: 'Client ID',
+    client_secret: 'Client secret',
+    stored: 'stored',
+    connect: 'Connect',
+    bad_input: 'Enter the client ID (17 to 20 digits) and the client secret.',
+    setup_status: 'Not set up yet',
+    connecting: 'Connecting…',
+    offline: 'Discord is not running',
+    consent: 'Confirm the request in the Discord window',
+    login: 'Click Connect and confirm in Discord',
+    ready: 'Connected as {name}',
+    bad_id: 'Discord does not know this client ID',
+    bad_secret: 'The client secret is wrong',
+    bad_redirect: 'The redirect {uri} is missing in your Discord application',
+    denied: 'You declined the request in Discord',
+    rejected: 'Discord reports: {why}',
+    network: 'Discord could not be reached over the internet',
+    unencrypted: 'OpenDeck stores the credentials unencrypted in its configuration folder.',
+    press: 'Press',
+    action: 'Action',
+    toggle: 'Toggle',
+    talk: 'Talk while pressed',
+    place: 'Place',
+    index: 'Index',
+    at_place: 'Now in place {n}: {name}',
+    nobody: 'Nobody in place {n} right now',
+    no_channel: 'You are not in a voice chat',
+    order: 'Order (all keys)',
+    joined: 'By time of joining',
+    by_name: 'By name',
+    order_hint: 'When someone leaves, the others move up.',
+    display: 'Display',
+    show_name: 'Show name',
+    show_volume: 'Show volume',
+    show_speaking: 'Green ring while speaking',
+    dial: 'Dial',
+    step: 'Step per notch',
+    mute: 'Mute on/off',
+    reset: 'Back to 100%',
+    select_hint: 'Press a Person key to choose who the dial controls. Volume and mute only apply to you.',
+    clear: 'Clear selection',
+    never: 'Never',
+    seconds: 'After {n} s',
+  },
+  de: {
+    connect_title: 'Discord',
+    setup: 'Zugangsdaten',
+    step_create: 'Öffne das {link} und lege eine App an.',
+    step_redirect: 'Trag dort unter OAuth2 die Weiterleitung (Redirect) {uri} ein und speichere.',
+    step_copy: 'Kopiere von dort Client-ID und Client-Secret. Das machst du nur einmal für alle Tasten.',
+    client_id: 'Client-ID',
+    client_secret: 'Client-Secret',
+    stored: 'gespeichert',
+    connect: 'Verbinden',
+    bad_input: 'Trag die Client-ID (17 bis 20 Ziffern) und das Client-Secret ein.',
+    setup_status: 'Noch nicht eingerichtet',
+    connecting: 'Verbinde…',
+    offline: 'Discord läuft nicht',
+    consent: 'Bestätige die Anfrage im Discord-Fenster',
+    login: 'Klick auf Verbinden und bestätige in Discord',
+    ready: 'Verbunden als {name}',
+    bad_id: 'Discord kennt diese Client-ID nicht',
+    bad_secret: 'Das Client-Secret stimmt nicht',
+    bad_redirect: 'In deiner Discord-App fehlt die Weiterleitung {uri}',
+    denied: 'Du hast die Anfrage in Discord abgelehnt',
+    rejected: 'Discord meldet: {why}',
+    network: 'Discord war über das Internet nicht erreichbar',
+    unencrypted: 'OpenDeck speichert die Zugangsdaten unverschlüsselt in seinem Konfigurationsordner.',
+    press: 'Drücken',
+    action: 'Aktion',
+    toggle: 'Umschalten',
+    talk: 'Sprechen, solange gedrückt',
+    place: 'Platz',
+    index: 'Index',
+    at_place: 'Gerade auf Platz {n}: {name}',
+    nobody: 'Auf Platz {n} ist gerade niemand',
+    no_channel: 'Du bist in keinem Sprachchat',
+    order: 'Reihenfolge (alle Tasten)',
+    joined: 'Nach Beitritt',
+    by_name: 'Nach Name',
+    order_hint: 'Wenn jemand geht, rücken die anderen nach.',
+    display: 'Anzeige',
+    show_name: 'Name anzeigen',
+    show_volume: 'Lautstärke anzeigen',
+    show_speaking: 'Grüner Ring beim Sprechen',
+    dial: 'Drehregler',
+    step: 'Schrittweite pro Raster',
+    mute: 'Stumm an/aus',
+    reset: 'Zurück auf 100 %',
+    select_hint: 'Mit einer Personen-Taste wählst du aus, wen der Drehregler regelt. Lautstärke und Stumm gelten nur für dich.',
+    clear: 'Auswahl aufheben',
+    never: 'Nie',
+    seconds: 'Nach {n} s',
+  },
+  ko: {
+    connect_title: 'Discord',
+    setup: '인증 정보',
+    step_create: '{link}을 열고 애플리케이션을 만드세요.',
+    step_redirect: 'OAuth2에서 리디렉션 {uri}을(를) 추가하고 저장하세요.',
+    step_copy: '그곳에서 클라이언트 ID와 클라이언트 시크릿을 복사하세요. 모든 키에 대해 한 번만 하면 됩니다.',
+    client_id: '클라이언트 ID',
+    client_secret: '클라이언트 시크릿',
+    stored: '저장됨',
+    connect: '연결',
+    bad_input: '클라이언트 ID(17~20자리 숫자)와 클라이언트 시크릿을 입력하세요.',
+    setup_status: '아직 설정되지 않음',
+    connecting: '연결 중…',
+    offline: 'Discord가 실행 중이 아닙니다',
+    consent: 'Discord 창에서 요청을 승인하세요',
+    login: '연결을 클릭하고 Discord에서 승인하세요',
+    ready: '{name}(으)로 연결됨',
+    bad_id: 'Discord에 없는 클라이언트 ID입니다',
+    bad_secret: '클라이언트 시크릿이 올바르지 않습니다',
+    bad_redirect: 'Discord 애플리케이션에 리디렉션 {uri}이(가) 없습니다',
+    denied: 'Discord에서 요청을 거부했습니다',
+    rejected: 'Discord 메시지: {why}',
+    network: '인터넷으로 Discord에 연결할 수 없습니다',
+    unencrypted: 'OpenDeck은 인증 정보를 설정 폴더에 암호화하지 않고 저장합니다.',
+    press: '누르기',
+    action: '동작',
+    toggle: '전환',
+    talk: '누르는 동안 말하기',
+    place: '자리',
+    index: '번호',
+    at_place: '현재 {n}번 자리: {name}',
+    nobody: '현재 {n}번 자리에 아무도 없습니다',
+    no_channel: '음성 채팅에 참여하고 있지 않습니다',
+    order: '순서 (모든 키)',
+    joined: '참여 순',
+    by_name: '이름 순',
+    order_hint: '누군가 나가면 다른 사람이 앞으로 당겨집니다.',
+    display: '표시',
+    show_name: '이름 표시',
+    show_volume: '볼륨 표시',
+    show_speaking: '말할 때 초록색 테두리',
+    dial: '다이얼',
+    step: '한 칸당 변화량',
+    mute: '음소거 켜기/끄기',
+    reset: '100%로 되돌리기',
+    select_hint: '사람 키를 눌러 다이얼로 조절할 사람을 선택하세요. 볼륨과 음소거는 나에게만 적용됩니다.',
+    clear: '선택 해제',
+    never: '안 함',
+    seconds: '{n}초 후',
+  },
+  pt_BR: {
+    connect_title: 'Discord',
+    setup: 'Credenciais',
+    step_create: 'Abra o {link} e crie um aplicativo.',
+    step_redirect: 'Em OAuth2, adicione o redirecionamento {uri} e salve.',
+    step_copy: 'Copie de lá o client ID e o client secret. Você só faz isso uma vez para todas as teclas.',
+    client_id: 'Client ID',
+    client_secret: 'Client secret',
+    stored: 'salvo',
+    connect: 'Conectar',
+    bad_input: 'Informe o client ID (17 a 20 dígitos) e o client secret.',
+    setup_status: 'Ainda não configurado',
+    connecting: 'Conectando…',
+    offline: 'O Discord não está aberto',
+    consent: 'Confirme a solicitação na janela do Discord',
+    login: 'Clique em Conectar e confirme no Discord',
+    ready: 'Conectado como {name}',
+    bad_id: 'O Discord não conhece este client ID',
+    bad_secret: 'O client secret está incorreto',
+    bad_redirect: 'Falta o redirecionamento {uri} no seu aplicativo do Discord',
+    denied: 'Você recusou a solicitação no Discord',
+    rejected: 'O Discord informa: {why}',
+    network: 'Não foi possível acessar o Discord pela internet',
+    unencrypted: 'O OpenDeck salva as credenciais sem criptografia na pasta de configuração.',
+    press: 'Pressionar',
+    action: 'Ação',
+    toggle: 'Alternar',
+    talk: 'Falar enquanto pressionado',
+    place: 'Posição',
+    index: 'Índice',
+    at_place: 'Agora na posição {n}: {name}',
+    nobody: 'Ninguém na posição {n} no momento',
+    no_channel: 'Você não está em um chat de voz',
+    order: 'Ordem (todas as teclas)',
+    joined: 'Por entrada',
+    by_name: 'Por nome',
+    order_hint: 'Quando alguém sai, os outros avançam.',
+    display: 'Exibição',
+    show_name: 'Mostrar nome',
+    show_volume: 'Mostrar volume',
+    show_speaking: 'Anel verde ao falar',
+    dial: 'Botão giratório',
+    step: 'Passo por clique',
+    mute: 'Silenciar/ativar',
+    reset: 'Voltar a 100%',
+    select_hint: 'Pressione uma tecla de pessoa para escolher quem o botão controla. Volume e silêncio valem só para você.',
+    clear: 'Limpar seleção',
+    never: 'Nunca',
+    seconds: 'Após {n} s',
+  },
+  sv: {
+    connect_title: 'Discord',
+    setup: 'Uppgifter',
+    step_create: 'Öppna {link} och skapa en applikation.',
+    step_redirect: 'Lägg till omdirigeringen {uri} under OAuth2 och spara.',
+    step_copy: 'Kopiera klient-ID och klienthemlighet därifrån. Det gör du bara en gång för alla knappar.',
+    client_id: 'Klient-ID',
+    client_secret: 'Klienthemlighet',
+    stored: 'sparad',
+    connect: 'Anslut',
+    bad_input: 'Ange klient-ID (17 till 20 siffror) och klienthemlighet.',
+    setup_status: 'Inte konfigurerat än',
+    connecting: 'Ansluter…',
+    offline: 'Discord körs inte',
+    consent: 'Bekräfta förfrågan i Discord-fönstret',
+    login: 'Klicka på Anslut och bekräfta i Discord',
+    ready: 'Ansluten som {name}',
+    bad_id: 'Discord känner inte till detta klient-ID',
+    bad_secret: 'Klienthemligheten är fel',
+    bad_redirect: 'Omdirigeringen {uri} saknas i din Discord-applikation',
+    denied: 'Du avböjde förfrågan i Discord',
+    rejected: 'Discord meddelar: {why}',
+    network: 'Discord kunde inte nås via internet',
+    unencrypted: 'OpenDeck sparar uppgifterna okrypterat i sin konfigurationsmapp.',
+    press: 'Tryck',
+    action: 'Åtgärd',
+    toggle: 'Växla',
+    talk: 'Prata medan knappen hålls',
+    place: 'Plats',
+    index: 'Index',
+    at_place: 'Just nu på plats {n}: {name}',
+    nobody: 'Ingen på plats {n} just nu',
+    no_channel: 'Du är inte i en röstchatt',
+    order: 'Ordning (alla knappar)',
+    joined: 'Efter anslutning',
+    by_name: 'Efter namn',
+    order_hint: 'När någon lämnar flyttas de andra upp.',
+    display: 'Visning',
+    show_name: 'Visa namn',
+    show_volume: 'Visa volym',
+    show_speaking: 'Grön ring vid tal',
+    dial: 'Vred',
+    step: 'Steg per hack',
+    mute: 'Ljud av/på',
+    reset: 'Tillbaka till 100 %',
+    select_hint: 'Tryck på en personknapp för att välja vem vredet styr. Volym och ljud av gäller bara för dig.',
+    clear: 'Rensa valet',
+    never: 'Aldrig',
+    seconds: 'Efter {n} s',
+  },
+  uk: {
+    connect_title: 'Discord',
+    setup: 'Облікові дані',
+    step_create: 'Відкрийте {link} і створіть застосунок.',
+    step_redirect: 'У розділі OAuth2 додайте переспрямування {uri} і збережіть.',
+    step_copy: 'Скопіюйте звідти Client ID і Client Secret. Це потрібно зробити лише раз для всіх клавіш.',
+    client_id: 'Client ID',
+    client_secret: 'Client Secret',
+    stored: 'збережено',
+    connect: 'Підключити',
+    bad_input: 'Введіть Client ID (17–20 цифр) і Client Secret.',
+    setup_status: 'Ще не налаштовано',
+    connecting: 'Підключення…',
+    offline: 'Discord не запущено',
+    consent: 'Підтвердьте запит у вікні Discord',
+    login: 'Натисніть «Підключити» й підтвердьте в Discord',
+    ready: 'Підключено як {name}',
+    bad_id: 'Discord не знає цього Client ID',
+    bad_secret: 'Неправильний Client Secret',
+    bad_redirect: 'У вашому застосунку Discord немає переспрямування {uri}',
+    denied: 'Ви відхилили запит у Discord',
+    rejected: 'Discord повідомляє: {why}',
+    network: 'Не вдалося зв’язатися з Discord через інтернет',
+    unencrypted: 'OpenDeck зберігає облікові дані незашифрованими у своїй теці налаштувань.',
+    press: 'Натискання',
+    action: 'Дія',
+    toggle: 'Перемкнути',
+    talk: 'Говорити, поки натиснуто',
+    place: 'Місце',
+    index: 'Номер',
+    at_place: 'Зараз на місці {n}: {name}',
+    nobody: 'На місці {n} зараз нікого немає',
+    no_channel: 'Ви не в голосовому чаті',
+    order: 'Порядок (усі клавіші)',
+    joined: 'За часом приєднання',
+    by_name: 'За іменем',
+    order_hint: 'Коли хтось виходить, інші зсуваються вперед.',
+    display: 'Вигляд',
+    show_name: 'Показувати ім’я',
+    show_volume: 'Показувати гучність',
+    show_speaking: 'Зелене кільце під час розмови',
+    dial: 'Ручка',
+    step: 'Крок на поділку',
+    mute: 'Увімк./вимк. звук',
+    reset: 'Назад до 100 %',
+    select_hint: 'Натисніть клавішу особи, щоб вибрати, кого регулює ручка. Гучність і вимкнення звуку діють лише для вас.',
+    clear: 'Скинути вибір',
+    never: 'Ніколи',
+    seconds: 'Через {n} с',
+  },
+};
+
+const PORTAL = 'https://discord.com/developers/applications';
+const REDIRECT = 'http://localhost'; // wie REDIRECT in src/web.rs
+const DEFAULTS = {
+  microphone: { press: 'toggle' },
+  person: { index: 1, showName: true, showVolume: true, showSpeaking: true },
+  dial: { step: 5, press: 'mute', clear: 0 },
+};
+// Diese Zustaende verlangen, dass man etwas eintraegt oder klickt
+const NEEDS_LOGIN = ['setup', 'login', 'bad_id', 'bad_secret', 'bad_redirect', 'denied', 'rejected', 'network'];
+
+function pickLang(code) {
+  const base = String(code || '').toLowerCase().replace('-', '_').split('_')[0];
+  return { de: 'de', ko: 'ko', pt: 'pt_BR', sv: 'sv', uk: 'uk' }[base] || 'en';
+}
+let T = I18N.en;
+const $ = id => document.getElementById(id);
+const tr = (k, vars = {}) => (T[k] || k).replace(/\{(\w+)\}/g, (_, n) => vars[n] ?? '');
+
+/** Setzt ein Element an die Stelle von {name} im uebersetzten Text. */
+function fill(element, key, name, child) {
+  const [before, after] = T[key].split('{' + name + '}');
+  element.replaceChildren(before, child, after);
+}
+
+function applyLang(code) {
+  const l = pickLang(code);
+  T = I18N[l];
+  document.documentElement.lang = l.replace('_', '-');
+  document.querySelectorAll('[data-i18n]').forEach(e => { e.textContent = tr(e.dataset.i18n); });
+  document.querySelectorAll('[data-seconds]').forEach(e => { e.textContent = tr('seconds', { n: e.dataset.seconds }); });
+  const link = document.createElement('a');
+  link.href = PORTAL;
+  link.textContent = 'Discord Developer Portal';
+  link.addEventListener('click', e => {
+    e.preventDefault();
+    send('openUrl', { url: PORTAL });
+  });
+  fill($('step-create'), 'step_create', 'link', link);
+  const uri = document.createElement('code');
+  uri.textContent = REDIRECT;
+  fill($('step-redirect'), 'step_redirect', 'uri', uri);
+}
+
+let ws, ctx, action, kind, settings = {}, last;
+
+function send(event, payload) {
+  ws.send(JSON.stringify({ event, action, context: ctx, payload }));
+}
+
+function ask(cmd, more) {
+  send('sendToPlugin', { cmd, index: settings.index || 1, ...more });
+}
+
+function connectElgatoStreamDeckSocket(port, inUUID, registerEvent, info, actionInfo) {
+  ctx = inUUID;
+  let lang = navigator.language;
+  try { lang = JSON.parse(info).application.language || lang; } catch (e) {}
+  const ai = JSON.parse(actionInfo);
+  action = ai.action;
+  kind = action.split('.').pop();
+  settings = { ...DEFAULTS[kind], ...ai.payload.settings };
+  applyLang(lang);
+  for (const section of document.querySelectorAll('[data-action]')) {
+    section.hidden = section.dataset.action !== kind;
+    if (section.hidden) continue;
+    for (const e of section.querySelectorAll('[data-setting]')) bind(e);
+  }
+  ws = new WebSocket('ws://127.0.0.1:' + port);
+  ws.onopen = () => {
+    ws.send(JSON.stringify({ event: registerEvent, uuid: ctx }));
+    ask('info');
+  };
+  ws.onmessage = e => {
+    const m = JSON.parse(e.data);
+    if (m.event === 'sendToPropertyInspector') show(m.payload);
+  };
+}
+
+function bind(e) {
+  const key = e.dataset.setting;
+  const number = typeof DEFAULTS[kind][key] === 'number';
+  if (e.type === 'checkbox') e.checked = settings[key];
+  else e.value = settings[key];
+  e.addEventListener('change', () => {
+    if (e.type === 'number') e.value = Math.min(e.max, Math.max(e.min, Math.round(e.value) || 1));
+    settings[key] = e.type === 'checkbox' ? e.checked : number ? Number(e.value) : e.value;
+    send('setSettings', settings);
+    ask('info');
+  });
+}
+
+function status(element, text, ok) {
+  element.textContent = text;
+  element.className = 'status' + (ok === undefined ? '' : ok ? ' ok' : ' fail');
+}
+
+function show(p) {
+  const needsLogin = NEEDS_LOGIN.includes(p.status);
+  const failed = needsLogin && p.status !== 'setup' && p.status !== 'login';
+  const text = tr(p.status === 'setup' ? 'setup_status' : p.status, { name: p.detail, why: p.detail, uri: REDIRECT });
+  status($('status'), text, p.status === 'ready' ? true : failed ? false : undefined);
+  // Nur beim Wechsel auf- und zuklappen, sonst stoert es beim Ausfuellen
+  if (p.status !== last && p.status !== 'connecting') $('credentials').open = needsLogin;
+  last = p.status;
+  $('connect').disabled = p.status === 'consent' || p.status === 'connecting';
+  if (document.activeElement !== $('clientId') && !$('clientId').value) $('clientId').value = p.clientId;
+  $('clientSecret').placeholder = p.hasSecret ? tr('stored') : '';
+  $('clientSecret').dataset.stored = p.hasSecret ? p.clientId : '';
+
+  $('order').value = p.order;
+  $('occupant').hidden = p.status !== 'ready';
+  const vars = { n: settings.index, name: p.person };
+  if (p.person) status($('occupant'), tr('at_place', vars), true);
+  else status($('occupant'), tr(p.inChannel ? 'nobody' : 'no_channel', vars));
+}
+
+$('connect').addEventListener('click', () => {
+  const clientId = $('clientId').value.trim(), clientSecret = $('clientSecret').value.trim();
+  const valid = /^\d{17,20}$/.test(clientId) && (clientSecret || $('clientSecret').dataset.stored === clientId);
+  status($('input-error'), valid ? '' : tr('bad_input'), false);
+  if (!valid) return;
+  $('clientSecret').value = '';
+  ask('login', { clientId, clientSecret });
+});
+$('order').addEventListener('change', () => ask('order', { order: $('order').value }));
+applyLang(navigator.language);
+</script>
+</body>
+</html>

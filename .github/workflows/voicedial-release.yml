@@ -1,0 +1,127 @@
+name: VoiceDial Release
+# Monorepo: Das Plugin liegt in voicedial/, Tags heißen voicedial-vX.Y.Z.
+# Alle Release-Workflows laufen gleich ab (gemeinsame Schritte: .github/scripts/release.sh) und
+# dürfen gleichzeitig gestartet werden.
+# Zwei Wege:
+#  1. Actions -> VoiceDial Release -> "Run workflow" (Branch main) mit Version (z. B. 0.2.0): hebt die Version an,
+#     testet, baut das ZIP, committet, setzt den Tag voicedial-vX.Y.Z und veröffentlicht das GitHub-Release.
+#     Nach einem Fehler einfach noch einmal mit derselben Version starten.
+#  2. Manuell einen Tag pushen (git tag voicedial-v0.2.0 && git push origin voicedial-v0.2.0): baut und veröffentlicht.
+#     Die Version in den Dateien muss dann schon zum Tag passen.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Neue Version (X.Y.Z)
+        required: true
+      prerelease:
+        description: Als Vorabversion markieren
+        type: boolean
+        default: false
+  push:
+    tags: ['voicedial-v*.*.*']
+
+permissions:
+  contents: read
+
+concurrency: release-voicedial
+
+env:
+  PLUGIN: voicedial
+  NAME: VoiceDial
+
+defaults:
+  run:
+    shell: bash
+    working-directory: voicedial
+
+jobs:
+  # Linux-Binary vorab bauen; der Code haengt nicht von der Versionsnummer ab.
+  build-linux:
+    runs-on: ubuntu-22.04 # ältere glibc, läuft so auf mehr Distributionen
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - run: rustup toolchain install stable --profile minimal --no-self-update
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: voicedial
+      - run: cargo test --all-targets
+      - run: cargo build --release
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: voicedial-linux
+          path: voicedial/target/release/voicedial
+          retention-days: 1
+
+  release:
+    permissions:
+      contents: write # Versions-Commit, Tag und Release
+    needs: [build-linux]
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.x'
+
+      - name: Version bestimmen
+        id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_VERSION: ${{ inputs.version }}
+        run: ../.github/scripts/release.sh version
+
+      - name: Version setzen (nur manueller Start)
+        if: github.event_name == 'workflow_dispatch'
+        run: python scripts/set_version.py "${{ steps.v.outputs.version }}"
+
+      - name: Tag-Version prüfen (nur Tag-Push)
+        if: github.event_name == 'push'
+        run: |
+          file_v=$(grep -m1 -E '^version' Cargo.toml | sed -E 's/.*"([^"]+)".*/\1/')
+          test "$file_v" = "${{ steps.v.outputs.version }}" || { echo "Tag passt nicht zur Version in den Dateien ($file_v)"; exit 1; }
+
+      - run: python scripts/validate_plugin.py
+
+      - run: rustup toolchain install stable --profile minimal --no-self-update
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: voicedial
+      - run: cargo test --all-targets
+      - run: cargo build --release
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: voicedial-linux
+          path: voicedial/linux-bin
+
+      - name: ZIP bauen (Windows + Linux)
+        run: |
+          zip="VoiceDial-v${{ steps.v.outputs.version }}.zip"
+          mkdir -p dist
+          # Git-Bash-cp hält "voicedial" für "voicedial.exe" (File exists), daher PowerShell
+          powershell -NoProfile -Command "Copy-Item target/release/voicedial.exe com.captaincooklp.voicedial.sdPlugin/; Copy-Item linux-bin/voicedial com.captaincooklp.voicedial.sdPlugin/"
+          # eigenes Skript statt Compress-Archive: Pfade mit /, Linux-Binary ausführbar
+          python scripts/package_zip.py "dist/$zip"
+          (cd dist && sha256sum "$zip" > "$zip.sha256")
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: VoiceDial-v${{ steps.v.outputs.version }}
+          path: voicedial/dist/*
+
+      - name: Commit und Tag (nur manueller Start)
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          VERSION: ${{ steps.v.outputs.version }}
+        run: ../.github/scripts/release.sh commit
+
+      - name: Release veröffentlichen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.v.outputs.version }}
+          PRERELEASE: ${{ inputs.prerelease }}
+        run: ../.github/scripts/release.sh publish dist/*

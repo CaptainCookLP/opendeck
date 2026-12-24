@@ -1,0 +1,15 @@
+{
+  "$schema": "https://schemas.elgato.com/streamdeck/plugins/layout.json",
+  "id": "com.captaincooklp.voicedial.dial",
+  "items": [
+    { "key": "background", "type": "pixmap", "rect": [0, 0, 200, 100] },
+    { "key": "icon", "type": "pixmap", "rect": [12, 8, 28, 28], "zOrder": 1 },
+    { "key": "ring", "type": "pixmap", "rect": [8, 4, 36, 36], "zOrder": 2, "enabled": false },
+    { "key": "label", "type": "text", "rect": [49, 10, 118, 24], "zOrder": 1, "font": { "size": 15, "weight": 600 }, "alignment": "left", "color": "#c3cad6", "text-overflow": "ellipsis", "value": "" },
+    { "key": "state", "type": "pixmap", "rect": [172, 12, 18, 18], "zOrder": 1, "enabled": false },
+    { "key": "value", "type": "text", "rect": [10, 37, 180, 34], "zOrder": 1, "font": { "size": 26, "weight": 700 }, "alignment": "left", "text-overflow": "ellipsis", "value": "", "enabled": false },
+    { "key": "message", "type": "text", "rect": [10, 42, 180, 30], "zOrder": 2, "font": { "size": 16, "weight": 600 }, "alignment": "left", "color": "#c3cad6", "text-overflow": "ellipsis", "value": "", "enabled": false },
+    { "key": "bar", "type": "bar", "rect": [10, 74, 180, 8], "zOrder": 1, "subtype": 4, "border_w": 0, "bar_bg_c": "#344054", "bar_fill_c": "#84adff", "value": 0, "enabled": false },
+    { "key": "tick", "type": "pixmap", "rect": [98, 70, 4, 16], "zOrder": 2, "enabled": false }
+  ]
+}

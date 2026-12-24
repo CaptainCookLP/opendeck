@@ -1,0 +1,16 @@
+{
+  "Name": "VoiceDial",
+  "Description": "Microphone and volume of every person in the Discord voice chat, on keys and a dial.",
+  "com.captaincooklp.voicedial.microphone": {
+    "Name": "Microphone",
+    "Tooltip": "Mutes your microphone in Discord and shows the status in color."
+  },
+  "com.captaincooklp.voicedial.person": {
+    "Name": "Person",
+    "Tooltip": "Shows who is in this place in the voice chat. Press to select the person for the dial."
+  },
+  "com.captaincooklp.voicedial.dial": {
+    "Name": "Person volume",
+    "Tooltip": "Turn to change the volume of the selected person, press to mute them for you."
+  }
+}
