@@ -155,7 +155,7 @@ pub fn feedback(s: &Settings, index: usize, data: &Data, lang: Lang) -> Value {
     let page = s.pages.get(index).copied();
     let (label, body) = match page {
         Some(p) => content(p, data, lang),
-        None => ("InfoScreen".into(), Body::Message(Text::NoPages)),
+        None => ("GlanceDial".into(), Body::Message(Text::NoPages)),
     };
     let page = page.unwrap_or(Page::Cpu);
     let inset = if page == Page::Power { 3.5 } else { 0.0 };

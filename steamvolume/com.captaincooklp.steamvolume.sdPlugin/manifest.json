@@ -1,11 +1,11 @@
 {
-  "Name": "SteamVolume",
+  "Name": "GameFader",
   "Version": "0.2.0.0",
   "Author": "CaptainCookLP",
   "Description": "Drehregler steuert die Lautstärke des aktuell laufenden Steam-Spiels.",
   "UUID": "com.captaincooklp.steamvolume",
   "Icon": "icons/plugin",
-  "Category": "SteamVolume",
+  "Category": "GameFader",
   "CategoryIcon": "icons/plugin",
   "CodePath": "steamvolume.exe",
   "CodePathWin": "steamvolume.exe",

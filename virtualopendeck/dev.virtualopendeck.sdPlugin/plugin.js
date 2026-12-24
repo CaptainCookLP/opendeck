@@ -1,5 +1,5 @@
 'use strict';
-// VirtualOpenDeck – OpenDeck-Geräteplugin.
+// GhostDeck – OpenDeck-Geräteplugin.
 // Registriert virtuelle Ajazz-Controller bei OpenDeck und stellt sie über eine
 // lokale Weboberfläche (http://127.0.0.1:8765) dar und bedienbar.
 const fs = require('fs');
@@ -295,7 +295,7 @@ async function listen(port) {
     }
   }
   uiPort = port;
-  console.log(`VirtualOpenDeck UI: ${uiUrl()}`);
+  console.log(`GhostDeck UI: ${uiUrl()}`);
 }
 
 /** Wechselt die Weboberfläche auf einen neuen Port und speichert ihn. */
@@ -314,7 +314,7 @@ async function changePort(port) {
     for (const c of clients) c.end();
     clients.clear();
     old.close(); old.closeAllConnections?.();
-    console.log(`VirtualOpenDeck UI: ${uiUrl()}`);
+    console.log(`GhostDeck UI: ${uiUrl()}`);
   }
   settings.port = port; save();
   updateSettingsKeys();

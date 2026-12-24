@@ -1,4 +1,4 @@
-//! InfoScreen: OpenDeck-Plugin. Ein Drehregler blaettert durch Seiten mit CPU, RAM, GPU, Uhrzeit
+//! GlanceDial: OpenDeck-Plugin. Ein Drehregler blaettert durch Seiten mit CPU, RAM, GPU, Uhrzeit
 //! und dem Stromverbrauch einer Steckdose aus Home Assistant.
 #![cfg_attr(windows, windows_subsystem = "windows")]
 

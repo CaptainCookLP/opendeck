@@ -1,8 +1,10 @@
-# BLBattery
+# JuiceBox
+
+*Formerly BLBattery. The folder, tags and plugin ID keep the old name.*
 
 OpenDeck plugin for Windows and Linux: a key shows the battery level of your connected Bluetooth devices, with a matching icon, a color-coded percentage, a bar and the device name.
 
-![BLBattery: key states and settings](docs/vorschau.png)
+![JuiceBox: key states and settings](docs/vorschau.png)
 
 ## Features
 - **Only devices with a readable battery:** Unless you pin a device, it appears on the key only once a valid value (0 to 100%) has been read. The settings list all connected devices, including those without a readable battery level.
@@ -20,9 +22,9 @@ OpenDeck plugin for Windows and Linux: a key shows the battery level of your con
 Devices with their own USB receiver (e.g. Logitech Bolt/Unifying) are not Bluetooth devices and don't appear.
 
 ## Installation
-1. Download `BLBattery-vX.Y.Z.zip` from the [releases](https://github.com/CaptainCookLP/opendeck/releases?q=blbattery) (test builds: Actions → *BLBattery CI* → Artifacts).
+1. Download `JuiceBox-vX.Y.Z.zip` from the [releases](https://github.com/CaptainCookLP/opendeck/releases?q=blbattery) (test builds: Actions → *JuiceBox CI* → Artifacts).
 2. OpenDeck → Plugins → *Install from file*.
-3. Drag the **Bluetooth battery** action (category BLBattery) onto a key.
+3. Drag the **Bluetooth battery** action (category JuiceBox) onto a key.
 
 ## Development
 ```bash
@@ -30,7 +32,7 @@ cargo test              # needs dbus-daemon on Linux (simulated BlueZ)
 cargo build --release
 python3 scripts/validate_plugin.py
 ```
-Releases: start Actions → *BLBattery Release* on `main` with a version number, see the [main README](../README.md#publishing-a-release).
+Releases: start Actions → *JuiceBox Release* on `main` with a version number, see the [main README](../README.md#publishing-a-release).
 
 ## Status
 Alpha. Tested against a simulated OpenDeck and BlueZ, not yet with real Bluetooth devices.

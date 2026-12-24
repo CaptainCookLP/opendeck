@@ -1,4 +1,4 @@
-//! BLBattery: OpenDeck-Plugin. Zeigt den Akkustand verbundener Bluetooth-Geraete auf einem Button.
+//! JuiceBox: OpenDeck-Plugin. Zeigt den Akkustand verbundener Bluetooth-Geraete auf einem Button.
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
 mod bluetooth;

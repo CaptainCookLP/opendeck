@@ -1,9 +1,9 @@
-name: InfoScreen Release
+name: GlanceDial Release
 # Monorepo: Das Plugin liegt in infoscreen/, Tags heißen infoscreen-vX.Y.Z.
 # Alle Release-Workflows laufen gleich ab (gemeinsame Schritte: .github/scripts/release.sh) und
 # dürfen gleichzeitig gestartet werden.
 # Zwei Wege:
-#  1. Actions -> InfoScreen Release -> "Run workflow" (Branch main) mit Version (z. B. 0.2.0): hebt die Version an,
+#  1. Actions -> GlanceDial Release -> "Run workflow" (Branch main) mit Version (z. B. 0.2.0): hebt die Version an,
 #     testet, baut das ZIP, committet, setzt den Tag infoscreen-vX.Y.Z und veröffentlicht das GitHub-Release.
 #     Nach einem Fehler einfach noch einmal mit derselben Version starten.
 #  2. Manuell einen Tag pushen (git tag infoscreen-v0.2.0 && git push origin infoscreen-v0.2.0): baut und veröffentlicht.
@@ -28,7 +28,7 @@ concurrency: release-infoscreen
 
 env:
   PLUGIN: infoscreen
-  NAME: InfoScreen
+  NAME: GlanceDial
 
 defaults:
   run:
@@ -100,7 +100,7 @@ jobs:
 
       - name: ZIP bauen (Windows + Linux)
         run: |
-          zip="InfoScreen-v${{ steps.v.outputs.version }}.zip"
+          zip="GlanceDial-v${{ steps.v.outputs.version }}.zip"
           mkdir -p dist
           # Git-Bash-cp hält "infoscreen" für "infoscreen.exe" (File exists), daher PowerShell
           powershell -NoProfile -Command "Copy-Item target/release/infoscreen.exe com.captaincooklp.infoscreen.sdPlugin/; Copy-Item linux-bin/infoscreen com.captaincooklp.infoscreen.sdPlugin/"
@@ -110,7 +110,7 @@ jobs:
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: InfoScreen-v${{ steps.v.outputs.version }}
+          name: GlanceDial-v${{ steps.v.outputs.version }}
           path: infoscreen/dist/*
 
       - name: Commit und Tag (nur manueller Start)

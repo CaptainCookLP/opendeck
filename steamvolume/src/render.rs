@@ -48,7 +48,7 @@ pub fn feedback(playing: Option<Playing>, lang: Lang) -> Value {
     });
     let Some(p) = playing else {
         f["icon"] = json!(stroke_icon(ACCENT, SPEAKER));
-        f["label"] = json!("SteamVolume");
+        f["label"] = json!("GameFader");
         f["message"] = json!({"enabled": true, "value": lang.t(Text::NoGame)});
         return f;
     };

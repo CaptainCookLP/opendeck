@@ -1,5 +1,5 @@
 "com.captaincooklp.infoscreen": {
-  "name": "InfoScreen",
+  "name": "GlanceDial",
   "author": "CaptainCookLP",
   "repository": "https://github.com/CaptainCookLP/opendeck",
   "description": "Dial with info pages for CPU, RAM, GPU, time and power draw from Home Assistant (Windows, Linux)",

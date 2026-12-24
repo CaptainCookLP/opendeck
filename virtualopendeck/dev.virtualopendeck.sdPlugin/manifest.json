@@ -1,7 +1,7 @@
 {
-  "Name": "VirtualOpenDeck",
+  "Name": "GhostDeck",
   "Description": "Virtual Ajazz AKP03 / AKP05 / AKP153 controllers for OpenDeck, operated in the browser",
-  "Author": "VirtualOpenDeck",
+  "Author": "CaptainCookLP",
   "Version": "0.2.1",
   "Icon": "icon",
   "Category": "Hardware",

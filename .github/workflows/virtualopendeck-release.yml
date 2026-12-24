@@ -1,9 +1,9 @@
-name: VirtualOpenDeck Release
+name: GhostDeck Release
 # Monorepo: Das Plugin liegt in virtualopendeck/, Tags heißen virtualopendeck-vX.Y.Z.
 # Alle Release-Workflows laufen gleich ab (gemeinsame Schritte: .github/scripts/release.sh) und
 # dürfen gleichzeitig gestartet werden.
 # Zwei Wege:
-#  1. Actions -> VirtualOpenDeck Release -> "Run workflow" (Branch main) mit Version (z. B. 0.2.0): hebt die Version an,
+#  1. Actions -> GhostDeck Release -> "Run workflow" (Branch main) mit Version (z. B. 0.2.0): hebt die Version an,
 #     testet, baut das ZIP, committet, setzt den Tag virtualopendeck-vX.Y.Z und veröffentlicht das GitHub-Release.
 #     Nach einem Fehler einfach noch einmal mit derselben Version starten.
 #  2. Manuell einen Tag pushen (git tag virtualopendeck-v0.2.0 && git push origin virtualopendeck-v0.2.0): baut und veröffentlicht.
@@ -28,7 +28,7 @@ concurrency: release-virtualopendeck
 
 env:
   PLUGIN: virtualopendeck
-  NAME: VirtualOpenDeck
+  NAME: GhostDeck
 
 defaults:
   run:
@@ -74,13 +74,13 @@ jobs:
 
       - name: ZIP bauen
         run: |
-          zip="VirtualOpenDeck-v${{ steps.v.outputs.version }}.zip"
+          zip="GhostDeck-v${{ steps.v.outputs.version }}.zip"
           scripts/package.sh
           (cd dist && sha256sum "$zip" > "$zip.sha256")
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: VirtualOpenDeck-v${{ steps.v.outputs.version }}
+          name: GhostDeck-v${{ steps.v.outputs.version }}
           path: virtualopendeck/dist/*
 
       - name: Commit und Tag (nur manueller Start)

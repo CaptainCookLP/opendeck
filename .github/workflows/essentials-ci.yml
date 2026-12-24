@@ -1,4 +1,4 @@
-name: Essentials CI
+name: SwissDeck CI
 on:
   push:
     branches: [main, main-dev]
@@ -75,9 +75,9 @@ jobs:
         shell: pwsh
         run: |
           Copy-Item target/release/essentials.exe com.captaincooklp.essentials.sdPlugin/
-          python scripts/package_zip.py Essentials.zip
+          python scripts/package_zip.py SwissDeck.zip
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: Essentials-${{ github.sha }}
-          path: essentials/Essentials.zip
+          name: SwissDeck-${{ github.sha }}
+          path: essentials/SwissDeck.zip
           retention-days: 14

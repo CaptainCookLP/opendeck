@@ -79,7 +79,7 @@ fn registers_and_shows_no_game() {
     let fb = recv(&mut ws);
     assert_eq!(fb["event"], "setFeedback");
     assert_eq!(fb["context"], "CTX");
-    assert_eq!(fb["payload"]["label"], "SteamVolume");
+    assert_eq!(fb["payload"]["label"], "GameFader");
     assert_eq!(fb["payload"]["message"]["value"], "No game");
 }
 

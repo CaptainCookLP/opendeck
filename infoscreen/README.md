@@ -1,8 +1,10 @@
-# InfoScreen
+# GlanceDial
+
+*Formerly InfoScreen. The folder, tags and plugin ID keep the old name.*
 
 OpenDeck plugin for Windows and Linux: a dial with a display flips through info pages.
 
-![InfoScreen: display pages and settings](docs/vorschau.png)
+![GlanceDial: display pages and settings](docs/vorschau.png)
 
 ## Pages
 - **CPU**, **RAM** and **GPU:** Usage in percent with a bar. By default, green up to 60%, yellow up to 85% and red above that. Limits and colors can be changed.
@@ -32,9 +34,9 @@ The address and token apply to all dials. OpenDeck stores them unencrypted in it
 ## Installation
 Requires OpenDeck 2.14 or later (the first version that also shows encoder layouts on devices from device plugins, e.g. Ajazz), or 2.13 or later for the Stream Deck +.
 
-1. Download `InfoScreen-vX.Y.Z.zip` from the [releases](https://github.com/CaptainCookLP/opendeck/releases?q=infoscreen) (test builds: Actions → *InfoScreen CI* → Artifacts).
+1. Download `GlanceDial-vX.Y.Z.zip` from the [releases](https://github.com/CaptainCookLP/opendeck/releases?q=infoscreen) (test builds: Actions → *GlanceDial CI* → Artifacts).
 2. OpenDeck → Plugins → *Install from file*.
-3. Drag the **Info pages** action (category InfoScreen) onto a dial.
+3. Drag the **Info pages** action (category GlanceDial) onto a dial.
 
 ## Development
 ```bash
@@ -42,7 +44,7 @@ cargo test
 cargo build --release
 python3 scripts/validate_plugin.py
 ```
-Releases: start Actions → *InfoScreen Release* on `main` with a version number, see the [main README](../README.md#publishing-a-release).
+Releases: start Actions → *GlanceDial Release* on `main` with a version number, see the [main README](../README.md#publishing-a-release).
 
 ## Status
 Alpha. Tested against a simulated OpenDeck and Home Assistant, not yet with real hardware.

@@ -1,16 +1,17 @@
 # OpenDeck Plugins
 
-Five plugins for [OpenDeck](https://github.com/nekename/OpenDeck), the free software for stream controllers: game volume on a dial, battery levels on a key, system stats on the display and more. Each plugin can be installed on its own.
+Six plugins for [OpenDeck](https://github.com/nekename/OpenDeck), the free software for stream controllers: game volume on a dial, battery levels on a key, system stats on the display and more. Each plugin can be installed on its own.
 
 | Plugin | What it does | Runs on | Also needed |
 |---|---|---|---|
-| [SteamVolume](#steamvolume) | Volume of the running Steam game on a dial | Windows, Linux | Linux: `pactl` |
-| [BLBattery](#blbattery) | Battery level of connected Bluetooth devices on a key | Windows, Linux | Nothing |
-| [InfoScreen](#infoscreen) | CPU, RAM, GPU, time and power draw on a dial | Windows, Linux | Home Assistant, only for power draw |
-| [Essentials](#essentials) | Media player, volume, open, microphone and screenshot | Windows | Nothing |
-| [VirtualOpenDeck](#virtualopendeck) | Virtual Ajazz controllers in the browser, no hardware required | Windows, Linux, macOS | Node.js 20 or later |
+| [GameFader](#gamefader) | Volume of the running Steam game on a dial | Windows, Linux | Linux: `pactl` |
+| [JuiceBox](#juicebox) | Battery level of connected Bluetooth devices on a key | Windows, Linux | Nothing |
+| [GlanceDial](#glancedial) | CPU, RAM, GPU, time and power draw on a dial | Windows, Linux | Home Assistant, only for power draw |
+| [SwissDeck](#swissdeck) | Media player, volume, open, microphone and screenshot | Windows | Nothing |
+| [HopKey](#hopkey) | Websites, app links, files and folders on a key, with favicon, library icon or emoji | Windows, Linux | Nothing |
+| [GhostDeck](#ghostdeck) | Virtual Ajazz controllers in the browser, no hardware required | Windows, Linux, macOS | Node.js 20 or later |
 
-**Status:** alpha. Essentials has been tested on Windows with OpenDeck. SteamVolume, BLBattery and InfoScreen have so far only been checked against a simulated OpenDeck, not with real devices.
+**Status:** alpha. SwissDeck (on Windows) and HopKey have been tested with OpenDeck. GameFader, JuiceBox and GlanceDial have so far only been checked against a simulated OpenDeck, not with real devices.
 
 ## Installation
 
@@ -20,7 +21,9 @@ You need [OpenDeck](https://github.com/nekename/OpenDeck/releases/latest) 2.14 o
 2. In OpenDeck, click **Plugins** → **Install from file** and select the ZIP file.
 3. Drag the plugin's action onto a key or dial, then click it to open its settings.
 
-For VirtualOpenDeck, instead of step 3, first add a device at <http://127.0.0.1:8765/>.
+For GhostDeck, instead of step 3, first add a device at <http://127.0.0.1:8765/>.
+
+The plugins used to have other names: GameFader was SteamVolume, JuiceBox was BLBattery, GlanceDial was InfoScreen, SwissDeck was Essentials and GhostDeck was VirtualOpenDeck. Older releases still show the old name. Updating works as usual, and your keys and settings are kept.
 
 The full guide, including setup, updating and troubleshooting, is on the [website](https://captaincooklp.github.io/opendeck/).
 
@@ -29,46 +32,47 @@ The full guide, including setup, updating and troubleshooting, is on the [websit
 <!-- releases:start -->
 | Plugin | Latest version | Date | Download | Versions |
 |---|---|---|---|---|
-| [BLBattery](blbattery/) | [v0.2.1](https://github.com/CaptainCookLP/opendeck/releases/tag/blbattery-v0.2.1) | 2026-12-23 | [BLBattery-v0.2.1.zip](https://github.com/CaptainCookLP/opendeck/releases/download/blbattery-v0.2.1/BLBattery-v0.2.1.zip) | [all](https://github.com/CaptainCookLP/opendeck/releases?q=blbattery) |
-| [Essentials](essentials/) | [v0.2.0](https://github.com/CaptainCookLP/opendeck/releases/tag/essentials-v0.2.0) | 2026-12-23 | [Essentials-v0.2.0.zip](https://github.com/CaptainCookLP/opendeck/releases/download/essentials-v0.2.0/Essentials-v0.2.0.zip) | [all](https://github.com/CaptainCookLP/opendeck/releases?q=essentials) |
-| [InfoScreen](infoscreen/) | [v0.2.0](https://github.com/CaptainCookLP/opendeck/releases/tag/infoscreen-v0.2.0) | 2026-12-23 | [InfoScreen-v0.2.0.zip](https://github.com/CaptainCookLP/opendeck/releases/download/infoscreen-v0.2.0/InfoScreen-v0.2.0.zip) | [all](https://github.com/CaptainCookLP/opendeck/releases?q=infoscreen) |
-| [SteamVolume](steamvolume/) | [v0.2.0](https://github.com/CaptainCookLP/opendeck/releases/tag/steamvolume-v0.2.0) | 2026-12-23 | [SteamVolume-v0.2.0.zip](https://github.com/CaptainCookLP/opendeck/releases/download/steamvolume-v0.2.0/SteamVolume-v0.2.0.zip) | [all](https://github.com/CaptainCookLP/opendeck/releases?q=steamvolume) |
-| [VirtualOpenDeck](virtualopendeck/) | [v0.2.1](https://github.com/CaptainCookLP/opendeck/releases/tag/virtualopendeck-v0.2.1) | 2026-12-23 | [VirtualOpenDeck-v0.2.1.zip](https://github.com/CaptainCookLP/opendeck/releases/download/virtualopendeck-v0.2.1/VirtualOpenDeck-v0.2.1.zip) | [all](https://github.com/CaptainCookLP/opendeck/releases?q=virtualopendeck) |
+| [JuiceBox](blbattery/) | [v0.2.1](https://github.com/CaptainCookLP/opendeck/releases/tag/blbattery-v0.2.1) | 2026-12-23 | [BLBattery-v0.2.1.zip](https://github.com/CaptainCookLP/opendeck/releases/download/blbattery-v0.2.1/BLBattery-v0.2.1.zip) | [all](https://github.com/CaptainCookLP/opendeck/releases?q=blbattery) |
+| [SwissDeck](essentials/) | [v0.2.0](https://github.com/CaptainCookLP/opendeck/releases/tag/essentials-v0.2.0) | 2026-12-23 | [Essentials-v0.2.0.zip](https://github.com/CaptainCookLP/opendeck/releases/download/essentials-v0.2.0/Essentials-v0.2.0.zip) | [all](https://github.com/CaptainCookLP/opendeck/releases?q=essentials) |
+| [GlanceDial](infoscreen/) | [v0.2.0](https://github.com/CaptainCookLP/opendeck/releases/tag/infoscreen-v0.2.0) | 2026-12-23 | [InfoScreen-v0.2.0.zip](https://github.com/CaptainCookLP/opendeck/releases/download/infoscreen-v0.2.0/InfoScreen-v0.2.0.zip) | [all](https://github.com/CaptainCookLP/opendeck/releases?q=infoscreen) |
+| [HopKey](shortcuts/) | no release yet | | | |
+| [GameFader](steamvolume/) | [v0.2.0](https://github.com/CaptainCookLP/opendeck/releases/tag/steamvolume-v0.2.0) | 2026-12-23 | [SteamVolume-v0.2.0.zip](https://github.com/CaptainCookLP/opendeck/releases/download/steamvolume-v0.2.0/SteamVolume-v0.2.0.zip) | [all](https://github.com/CaptainCookLP/opendeck/releases?q=steamvolume) |
+| [GhostDeck](virtualopendeck/) | [v0.2.1](https://github.com/CaptainCookLP/opendeck/releases/tag/virtualopendeck-v0.2.1) | 2026-12-23 | [VirtualOpenDeck-v0.2.1.zip](https://github.com/CaptainCookLP/opendeck/releases/download/virtualopendeck-v0.2.1/VirtualOpenDeck-v0.2.1.zip) | [all](https://github.com/CaptainCookLP/opendeck/releases?q=virtualopendeck) |
 <!-- releases:end -->
 
 This table is updated automatically after every release, please don't edit it by hand.
 
 ## The plugins
 
-Click an image to open the full documentation. The images are previews. Except for VirtualOpenDeck, they show the German interface. Fonts and spacing may differ slightly on your device.
+Click an image to open the full documentation. The images are previews. Except for GhostDeck, they show the German interface. Fonts and spacing may differ slightly on your device.
 
-### SteamVolume
+### GameFader
 
 A dial controls the volume of the Steam game that is currently running. The game is detected automatically.
 
 - **Rotate:** change the volume
 - **Press:** toggle mute
 
-[![SteamVolume: display states and settings](steamvolume/docs/vorschau.png)](steamvolume/README.md)
+[![GameFader: display states and settings](steamvolume/docs/vorschau.png)](steamvolume/README.md)
 
-### BLBattery
+### JuiceBox
 
 A key shows the battery level of your connected Bluetooth devices, from red through yellow to green.
 
 - **Press:** next device, or switch automatically if you prefer
 
-[![BLBattery: key states and settings](blbattery/docs/vorschau.png)](blbattery/README.md)
+[![JuiceBox: key states and settings](blbattery/docs/vorschau.png)](blbattery/README.md)
 
-### InfoScreen
+### GlanceDial
 
 A dial flips through CPU, RAM, GPU, time and the power draw of a smart plug from Home Assistant.
 
 - **Rotate:** change page
 - **Press:** start or stop automatic switching
 
-[![InfoScreen: display pages and settings](infoscreen/docs/vorschau.png)](infoscreen/README.md)
+[![GlanceDial: display pages and settings](infoscreen/docs/vorschau.png)](infoscreen/README.md)
 
-### Essentials
+### SwissDeck
 
 Five standard features for Windows (Windows 10 version 1809 or later) in one plugin.
 
@@ -78,28 +82,37 @@ Five standard features for Windows (Windows 10 version 1809 or later) in one plu
 - **Microphone:** mute, with a status color
 - **Screenshot:** screen, window or region
 
-[![Essentials: keys, dial display and settings](essentials/docs/vorschau.png)](essentials/README.md)
+[![SwissDeck: keys, dial display and settings](essentials/docs/vorschau.png)](essentials/README.md)
 
-### VirtualOpenDeck
+### HopKey
+
+A key opens a website, an app link such as `steam://…`, a file or a folder.
+
+- **Icon:** the favicon of the page, an icon from the [selfh.st](https://selfh.st/icons/) library or an emoji
+- **Press:** open in your default browser or program
+
+[![HopKey: keys and settings](shortcuts/docs/vorschau.png)](shortcuts/README.md)
+
+### GhostDeck
 
 Provides virtual Ajazz controllers (AKP03, AKP05, AKP153) that you operate in the browser. OpenDeck treats them like real devices. You can change the port of the web interface with the settings key. The web interface is in English, or in German if your browser is set to German.
 
-[![VirtualOpenDeck: web interface, settings key and settings](virtualopendeck/docs/vorschau.png)](virtualopendeck/README.md)
+[![GhostDeck: web interface, settings key and settings](virtualopendeck/docs/vorschau.png)](virtualopendeck/README.md)
 
 ## Development
 
-VirtualOpenDeck is written in JavaScript (Node.js), the other plugins in Rust. Each plugin has its own folder and is built and tested there:
+GhostDeck is written in JavaScript (Node.js), the other plugins in Rust. Each plugin has its own folder and is built and tested there:
 
 ```bash
-# SteamVolume, BLBattery, InfoScreen and Essentials
+# GameFader, JuiceBox, GlanceDial, SwissDeck and HopKey
 cd steamvolume
 python3 scripts/validate_plugin.py
-cargo test                # BLBattery needs dbus-daemon for this on Linux
+cargo test                # JuiceBox needs dbus-daemon for this on Linux
 cargo build --release
 ```
 
 ```bash
-# VirtualOpenDeck
+# GhostDeck
 cd virtualopendeck
 npm ci
 npm test
@@ -112,6 +125,8 @@ npm run dev               # web interface only, without OpenDeck
 .github/                   CI and releases
 index.html, de/, website/  Website
 ```
+
+Folders, tags, workflow file names and plugin IDs (e.g. `steamvolume`, `com.captaincooklp.steamvolume`) keep the original names. OpenDeck uses the IDs to match existing keys and settings, so please don't change them. The displayed name is set in the manifest, the language files and as `NAME` in the release workflow.
 
 ### Contributing
 
