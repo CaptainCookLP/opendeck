@@ -154,6 +154,14 @@ Alternatively, push a tag yourself, for example `steamvolume-v0.3.0`. The versio
 
 The *README Releases* workflow (`readme-releases.yml`) then enters the version in the table above and on the website. You can also start it by hand.
 
+#### Store repositories
+
+The OpenDeck plugin store needs one repository per plugin, named `opendeck-<name>` (for example `opendeck-swissdeck`). The *Store Repos* workflow (`store-repos.yml`) copies the source and files of each new stable release there and tags it `vX.Y.Z`. Development stays in this repository, changes made in a store repository are overwritten.
+
+- It needs the secret `STORE_REPOS_TOKEN`, a fine-grained token with *Contents: Read and write* for the store repositories only.
+- Each store repository must be public, have the topic `openaction` and use the `description` from `<plugin>/docs/openaction-catalogue-entry.json`. The workflow warns if something is missing.
+- To copy existing releases, start the workflow by hand and choose a plugin.
+
 ### Website
 
 The site is available in English (`index.html`, default) and German (`de/index.html`). Text changes belong in both files. Styles, script and images are in `website/`. GitHub Pages publishes the site from `main`, so changes only appear after merging. To preview it, just open `index.html` in a browser.
@@ -161,6 +169,7 @@ The site is available in English (`index.html`, default) and German (`de/index.h
 ### Adding a plugin
 
 - In `readme-releases.yml`, add the name of the new release workflow under `workflows`. The row in the release table is then created automatically.
+- In `store-repos.yml`, add the workflow under `workflows` and the folder under `options`. Create the public repository `opendeck-<name>`, give the token access to it and add `<plugin>/docs/openaction-catalogue-entry.json`.
 - In both `index.html` and `de/index.html`, add a section with the markers `release:<plugin>` and `version:<plugin>`.
 - In this README, extend the overview and [The plugins](#the-plugins).
 
