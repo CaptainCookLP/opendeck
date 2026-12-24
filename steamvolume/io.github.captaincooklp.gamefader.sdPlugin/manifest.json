@@ -1,6 +1,6 @@
 {
   "Name": "GameFader",
-  "Version": "0.3.0.0",
+  "Version": "0.4.0.0",
   "Author": "CaptainCookLP",
   "Description": "Drehregler steuert die Lautstärke des aktuell laufenden Steam-Spiels.",
   "UUID": "io.github.captaincooklp.gamefader",
