@@ -1,6 +1,6 @@
 {
   "Name": "HopKey",
-  "Version": "0.1.0.0",
+  "Version": "0.2.0.0",
   "Author": "CaptainCookLP",
   "Description": "Öffnet Webseiten, App-Links, Dateien und Ordner per Taste, mit Favicon, selfh.st-Symbol oder Emoji.",
   "UUID": "io.github.captaincooklp.hopkey",
