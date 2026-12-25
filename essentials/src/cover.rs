@@ -8,7 +8,7 @@ use std::path::Path;
 /// Doppelte Tastengroesse, damit das Cover auch auf hochaufloesenden Tasten scharf bleibt.
 const SIZE: u32 = 288;
 /// Doppelte Groesse des Platzes fuer ein Logo
-const LOGO: (u32, u32) = (240, 108);
+const LOGO: u32 = 240;
 /// Groessere Dateien sind kein Logo und wuerden die Taste nur ausbremsen.
 const LOGO_BYTES: u64 = 20 << 20;
 const SVG_BYTES: usize = 1 << 20;
@@ -44,8 +44,8 @@ pub fn logo(path: &Path) -> Option<String> {
         return valid.then(|| data_uri("image/svg+xml", &bytes));
     }
     let mut img = image::load_from_memory(&bytes).ok()?;
-    if img.width() > LOGO.0 || img.height() > LOGO.1 {
-        img = img.resize(LOGO.0, LOGO.1, FilterType::Lanczos3);
+    if img.width().max(img.height()) > LOGO {
+        img = img.resize(LOGO, LOGO, FilterType::Lanczos3);
     }
     png(img.to_rgba8())
 }
@@ -92,7 +92,7 @@ mod tests {
             .decode(b64)
             .unwrap();
         let img = image::load_from_memory(&raw).unwrap().to_rgba8();
-        assert_eq!((img.dimensions(), img[(5, 5)][3]), ((216, 108), 100));
+        assert_eq!((img.dimensions(), img[(5, 5)][3]), ((240, 120), 100));
         let svg = dir.join("Logo.SVG");
         std::fs::write(&svg, "<svg/>").unwrap();
         assert!(logo(&svg).unwrap().starts_with("data:image/svg+xml"));

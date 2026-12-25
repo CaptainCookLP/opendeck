@@ -82,6 +82,7 @@ pub struct Open {
     pub target: Target,
     pub mode: OpenMode,
     pub name: String,
+    pub show_name: bool,
     pub show_icon: bool,
     pub show_status: bool,
 }
@@ -255,6 +256,7 @@ impl Action {
                     target,
                     mode,
                     name: text(&v["name"]),
+                    show_name: on("showName"),
                     show_icon: on("showIcon"),
                     show_status: on("showStatus"),
                 })

@@ -24,7 +24,7 @@ Opens programs, files, folders and websites, and runs commands. For programs, th
 - Explorer windows with several tabs stay open and come to the front, so that the other folders aren't closed as well.
 - **Programs** can be given as an EXE, a shortcut, a name (`notepad.exe`) or a path with variables (`%APPDATA%\…`). Store apps work through `shell:AppsFolder\<App-ID>`.
 - **Command:** runs a command line with arguments on every press, for example `powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\Scripts\Start.ps1"`. It works like typing it in the Command Prompt, so `|`, `>` and `%APPDATA%` work too, and paths with spaces need quotes. The working folder is your user folder. The console window stays hidden unless you turn on *Show console window*. The key shows “Running” until the command ends, and a warning if it ends with an error (exit code other than 0).
-- **Logo:** your own image (PNG, JPG, SVG, WebP, GIF, BMP or ICO) instead of the icon, for every type. GIFs aren't animated.
+- **Logo:** your own image (PNG, JPG, SVG, WebP, GIF, BMP or ICO) instead of the icon, for every type. GIFs aren't animated. Turn off *Show name* and *Show status* to fill the whole key with it.
 - **Process name:** only needed if “Running” isn't detected because a program starts through a different process, and for Store apps.
 
 ### Microphone
