@@ -64,7 +64,7 @@ fn resolve(path: &str) -> Option<PathBuf> {
 
 pub fn exists(t: &Target) -> bool {
     match t.kind {
-        Kind::Url => true,
+        Kind::Url | Kind::Command => true,
         Kind::Folder => is_shell(&t.path) || resolve(&t.path).is_some_and(|p| p.is_dir()),
         _ => is_shell(&t.path) || resolve(&t.path).is_some_and(|p| p.is_file()),
     }
@@ -263,6 +263,7 @@ impl Client {
             exists,
             running: program.is_some_and(|p| !pids(&p).is_empty()),
             icon,
+            logo: None,
         }
     }
 
@@ -379,6 +380,8 @@ mod tests {
             kind,
             path: path.into(),
             process: String::new(),
+            logo: String::new(),
+            window: false,
         }
     }
 

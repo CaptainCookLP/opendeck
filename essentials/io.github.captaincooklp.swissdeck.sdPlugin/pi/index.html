@@ -115,6 +115,7 @@
         <option value="file" data-i18n="file"></option>
         <option value="folder" data-i18n="folder"></option>
         <option value="url" data-i18n="url"></option>
+        <option value="command" data-i18n="command"></option>
       </select>
     </div>
     <div class="field">
@@ -123,6 +124,8 @@
     </div>
     <button id="open-pick" data-i18n="pick"></button>
     <div id="open-status" class="status" role="status"></div>
+    <label class="check"><input type="checkbox" id="open-showWindow"> <span data-i18n="show_window"></span></label>
+    <div class="hint" id="command-hint" data-i18n="command_hint"></div>
   </section>
   <section data-action="open" hidden>
     <h2 data-i18n="press"></h2>
@@ -143,6 +146,12 @@
       <label for="open-name" data-i18n="name"></label>
       <input type="text" id="open-name" spellcheck="false">
     </div>
+    <div class="field">
+      <label for="open-logo" data-i18n="logo"></label>
+      <input type="text" id="open-logo" spellcheck="false">
+    </div>
+    <button id="logo-pick" data-i18n="pick_logo"></button>
+    <div id="logo-status" class="status" role="status"></div>
     <label class="check"><input type="checkbox" id="open-showIcon"> <span data-i18n="show_icon"></span></label>
     <label class="check"><input type="checkbox" id="open-showStatus"> <span data-i18n="show_status"></span></label>
     <div class="field" id="process-field">
@@ -234,6 +243,13 @@ const I18N = {
     file: 'File',
     folder: 'Folder',
     url: 'Website',
+    command: 'Command',
+    show_window: 'Show console window',
+    command_hint: 'Runs on every press, just like in the Command Prompt. The key shows a warning if the command fails.',
+    logo: 'Logo (empty = automatic)',
+    pick_logo: 'Browse logo',
+    logo_ok: 'Logo loaded',
+    logo_failed: 'Logo not found or not readable',
     path: 'Path',
     address: 'Address',
     pick: 'Browse',
@@ -312,6 +328,13 @@ const I18N = {
     file: 'Datei',
     folder: 'Ordner',
     url: 'Webseite',
+    command: 'Befehl',
+    show_window: 'Konsolenfenster anzeigen',
+    command_hint: 'Läuft bei jedem Druck, wie in der Eingabeaufforderung. Schlägt der Befehl fehl, zeigt die Taste eine Warnung.',
+    logo: 'Logo (leer = automatisch)',
+    pick_logo: 'Logo auswählen',
+    logo_ok: 'Logo geladen',
+    logo_failed: 'Logo nicht gefunden oder nicht lesbar',
     path: 'Pfad',
     address: 'Adresse',
     pick: 'Auswählen',
@@ -390,6 +413,13 @@ const I18N = {
     file: '파일',
     folder: '폴더',
     url: '웹사이트',
+    command: '명령',
+    show_window: '콘솔 창 표시',
+    command_hint: '누를 때마다 명령 프롬프트에서처럼 실행됩니다. 명령이 실패하면 키에 경고가 표시됩니다.',
+    logo: '로고 (비워 두면 자동)',
+    pick_logo: '로고 찾아보기',
+    logo_ok: '로고를 불러왔습니다',
+    logo_failed: '로고를 찾을 수 없거나 읽을 수 없습니다',
     path: '경로',
     address: '주소',
     pick: '찾아보기',
@@ -468,6 +498,13 @@ const I18N = {
     file: 'Arquivo',
     folder: 'Pasta',
     url: 'Site',
+    command: 'Comando',
+    show_window: 'Mostrar janela do console',
+    command_hint: 'Executa a cada toque, como no Prompt de Comando. A tecla mostra um aviso se o comando falhar.',
+    logo: 'Logotipo (vazio = automático)',
+    pick_logo: 'Procurar logotipo',
+    logo_ok: 'Logotipo carregado',
+    logo_failed: 'Logotipo não encontrado ou ilegível',
     path: 'Caminho',
     address: 'Endereço',
     pick: 'Procurar',
@@ -546,6 +583,13 @@ const I18N = {
     file: 'Fil',
     folder: 'Mapp',
     url: 'Webbplats',
+    command: 'Kommando',
+    show_window: 'Visa konsolfönster',
+    command_hint: 'Körs vid varje tryck, precis som i Kommandotolken. Knappen visar en varning om kommandot misslyckas.',
+    logo: 'Logotyp (tomt = automatiskt)',
+    pick_logo: 'Välj logotyp',
+    logo_ok: 'Logotypen har lästs in',
+    logo_failed: 'Logotypen hittades inte eller kan inte läsas',
     path: 'Sökväg',
     address: 'Adress',
     pick: 'Bläddra',
@@ -624,6 +668,13 @@ const I18N = {
     file: 'Файл',
     folder: 'Папка',
     url: 'Вебсайт',
+    command: 'Команда',
+    show_window: 'Показувати вікно консолі',
+    command_hint: 'Виконується під час кожного натискання, як у командному рядку. Якщо команда завершиться з помилкою, кнопка покаже попередження.',
+    logo: 'Логотип (порожньо = автоматично)',
+    pick_logo: 'Вибрати логотип',
+    logo_ok: 'Логотип завантажено',
+    logo_failed: 'Логотип не знайдено або не вдається прочитати',
     path: 'Шлях',
     address: 'Адреса',
     pick: 'Вибрати',
@@ -683,7 +734,7 @@ const I18N = {
 const FIELDS = {
   media: { key: 'playpause', app: '', showCover: true, showTitle: true, showArtist: true },
   volume: { device: '', key: 'up', step: 2, press: 'mute' },
-  open: { target: 'program', path: '', process: '', press: 'toggle', name: '', showIcon: true, showStatus: true },
+  open: { target: 'program', path: '', process: '', press: 'toggle', name: '', logo: '', showIcon: true, showStatus: true, showWindow: false },
   microphone: { device: '', press: 'toggle', colorOn: '#32d583', colorMuted: '#f97066' },
   screenshot: { area: 'full', monitor: '', save: true, folder: '', copy: true },
 };
@@ -744,8 +795,8 @@ function connectElgatoStreamDeckSocket(port, inUUID, registerEvent, info, action
   ws.onmessage = e => handle(JSON.parse(e.data));
 }
 
-function ask(cmd) {
-  ws.send(JSON.stringify({ event: 'sendToPlugin', action, context: ctx, payload: { ...settings, cmd } }));
+function ask(cmd, field) {
+  ws.send(JSON.stringify({ event: 'sendToPlugin', action, context: ctx, payload: { ...settings, cmd, field } }));
 }
 
 function save() {
@@ -764,11 +815,13 @@ function update() {
   if (kind === 'open') {
     const t = settings.target;
     const closable = t === 'program' || t === 'folder';
-    $('path-label').textContent = tr(t === 'url' ? 'address' : 'path');
-    $('open-path').placeholder = { program: 'C:\\Program Files\\App\\App.exe', file: 'D:\\Notes.txt', folder: 'D:\\Projects', url: 'https://github.com' }[t];
-    $('open-pick').hidden = t === 'url';
+    $('path-label').textContent = tr({ url: 'address', command: 'command' }[t] || 'path');
+    $('open-path').placeholder = { program: 'C:\\Program Files\\App\\App.exe', file: 'D:\\Notes.txt', folder: 'D:\\Projects', url: 'https://github.com', command: 'powershell.exe -File "C:\\Scripts\\Start.ps1"' }[t];
+    $('open-pick').hidden = t === 'url' || t === 'command';
+    $('open-showWindow').parentElement.hidden = $('command-hint').hidden = t !== 'command';
     $('open-press').closest('section').hidden = !closable;
-    $('open-showIcon').parentElement.hidden = $('process-field').hidden = t !== 'program';
+    $('process-field').hidden = t !== 'program';
+    $('open-showIcon').parentElement.hidden = t !== 'program' || !!settings.logo;
   } else if (kind === 'screenshot') {
     $('monitor-field').hidden = settings.area !== 'full';
     $('region-hint').hidden = settings.area !== 'region';
@@ -791,8 +844,8 @@ function fillList(choices) {
   el(field).value = current;
 }
 
-function status(text, ok) {
-  const s = $(kind + '-status');
+function status(text, ok, id = kind + '-status') {
+  const s = $(id);
   s.textContent = text;
   s.className = 'status' + (ok === undefined ? '' : ok ? ' ok' : ' fail');
 }
@@ -801,7 +854,7 @@ function handle(m) {
   if (m.event !== 'sendToPropertyInspector') return;
   const p = m.payload;
   if (p.picked) {
-    el(kind === 'open' ? 'path' : 'folder').value = p.picked;
+    el(p.field || (kind === 'open' ? 'path' : 'folder')).value = p.picked;
     return save();
   }
   if (p.choices) fillList(p.choices);
@@ -817,13 +870,15 @@ function handle(m) {
     else if (kind === 'microphone') parts.push(tr('state_on'));
     status(parts.join(', '), true);
   } else if (kind === 'open') {
-    if (!settings.path || settings.target === 'url') return status('');
+    status(settings.logo ? tr(p.logo ? 'logo_ok' : 'logo_failed') : '', p.logo, 'logo-status');
+    if (!settings.path || ['url', 'command'].includes(settings.target)) return status('');
     status(tr(p.exists ? 'exists' : 'not_found'), p.exists);
   } else if (kind === 'screenshot') {
     $('screenshot-folder').placeholder = p.folder;
   }
 }
 $('open-pick').addEventListener('click', () => ask('pick'));
+$('logo-pick').addEventListener('click', () => ask('pick', 'logo'));
 $('screenshot-pick').addEventListener('click', () => ask('pick'));
 applyLang(navigator.language);
 </script>

@@ -23,6 +23,15 @@ pub struct Choice {
     pub name: String,
 }
 
+/// Was der Auswahldialog anbietet.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Pick {
+    Program,
+    File,
+    Folder,
+    Image,
+}
+
 /// Eine App, die in Windows als Mediensitzung angemeldet ist.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Session {
@@ -43,6 +52,8 @@ pub struct OpenInfo {
     pub running: bool,
     /// Programmsymbol als Data-URI
     pub icon: Option<String>,
+    /// Eigenes Logo als Data-URI
+    pub logo: Option<String>,
 }
 
 #[derive(Clone, Debug)]
@@ -79,9 +90,9 @@ impl From<std::io::Error> for ShotError {
 #[cfg(windows)]
 mod windows;
 #[cfg(windows)]
-pub use self::windows::{audio, dialog, init, media, open, screenshot};
+pub use self::windows::{audio, command, dialog, init, media, open, screenshot};
 
 #[cfg(not(windows))]
 mod fake;
 #[cfg(not(windows))]
-pub use fake::{audio, dialog, init, media, open, screenshot};
+pub use fake::{audio, command, dialog, init, media, open, screenshot};

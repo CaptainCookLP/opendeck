@@ -95,6 +95,7 @@ pub mod open {
                 exists: exists(t),
                 running: self.0.contains(t),
                 icon: None,
+                logo: None,
             }
         }
 
@@ -120,7 +121,26 @@ pub mod open {
     }
 
     pub fn exists(t: &Target) -> bool {
-        t.kind == Kind::Url || std::path::Path::new(&t.path).exists()
+        matches!(t.kind, Kind::Url | Kind::Command) || std::path::Path::new(&t.path).exists()
+    }
+}
+
+pub mod command {
+    use std::process::{Child, Command, Stdio};
+
+    pub struct Process(Child);
+
+    impl Process {
+        pub fn start(line: &str, _window: bool) -> Option<Self> {
+            let mut sh = Command::new("sh");
+            sh.args(["-c", line]).stdin(Stdio::null());
+            sh.stdout(Stdio::null()).spawn().ok().map(Process)
+        }
+
+        /// `None` = laeuft noch, sonst ob der Befehl ohne Fehler beendet wurde
+        pub fn finished(&mut self) -> Option<bool> {
+            self.0.try_wait().ok()?.map(|s| s.success())
+        }
     }
 }
 
@@ -148,9 +168,9 @@ pub mod screenshot {
 }
 
 pub mod dialog {
-    use crate::settings::Kind;
+    use crate::platform::Pick;
 
-    pub fn pick(_kind: Kind) -> Option<String> {
+    pub fn pick(_what: Pick) -> Option<String> {
         None
     }
 }

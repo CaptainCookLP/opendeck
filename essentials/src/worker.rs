@@ -1,13 +1,15 @@
 //! Eigene Threads fuer alles, was haengen kann (Medien-Apps, Explorer, Netzlaufwerke, Dialoge),
 //! damit Tasten und Drehregler immer sofort reagieren.
 
-use crate::platform::{self, audio, dialog, media, open, screenshot, Flow};
-use crate::platform::{OpenInfo, Session, Shot, ShotError, ShotOk};
+use crate::cover;
+use crate::platform::{self, audio, command::Process, dialog, media, open, screenshot, Flow};
+use crate::platform::{OpenInfo, Pick, Session, Shot, ShotError, ShotOk};
 use crate::settings::{Kind, MediaKey, OpenMode, Target};
 use serde_json::{json, Value};
 use std::collections::{HashMap, HashSet};
+use std::path::Path;
 use std::sync::mpsc::{channel, Receiver, RecvTimeoutError, Sender};
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime};
 
 const MEDIA_INTERVAL: Duration = Duration::from_millis(500);
 const OPEN_INTERVAL: Duration = Duration::from_secs(1);
@@ -89,20 +91,46 @@ pub fn media(events: Sender<Event>) -> Sender<MediaCmd> {
     tx
 }
 
+/// Geladene Logos: Pfad -> Aenderungszeit der Datei und Bild
+#[derive(Default)]
+struct Logos(HashMap<String, (SystemTime, Option<String>)>);
+
+impl Logos {
+    /// Laedt neu, sobald sich die Datei aendert.
+    fn get(&mut self, path: &str) -> Option<String> {
+        let modified = std::fs::metadata(path).ok()?.modified().ok()?;
+        match self.0.get(path) {
+            Some((at, logo)) if *at == modified => logo.clone(),
+            _ => {
+                let logo = cover::logo(Path::new(path));
+                self.0.insert(path.to_string(), (modified, logo.clone()));
+                logo
+            }
+        }
+    }
+}
+
 pub fn open(events: Sender<Event>) -> Sender<OpenCmd> {
     let (tx, rx) = channel();
     std::thread::spawn(move || {
         let mut client = open::Client::new();
         let mut opened = HashMap::new(); // Ziel -> zuletzt geoeffnet
-        let mut targets = HashSet::new();
+        let mut targets: HashSet<Target> = HashSet::new();
+        let mut logos = Logos::default();
+        let mut commands: Vec<(String, Target, Process)> = Vec::new(); // laufende Befehle
         let mut last = None;
         let mut wait = OPEN_INTERVAL;
-        while let Ok(cmd) = next(&rx, targets.is_empty(), wait) {
+        while let Ok(cmd) = next(&rx, targets.is_empty() && commands.is_empty(), wait) {
             wait = OPEN_INTERVAL;
             match cmd {
                 Some(OpenCmd::Watch(new)) => targets = new,
                 Some(OpenCmd::Press { ctx, target, mode }) => {
-                    if !press(&mut client, &mut opened, &target, mode) {
+                    if target.kind == Kind::Command {
+                        match Process::start(&target.path, target.window) {
+                            Some(p) => commands.push((ctx, target, p)),
+                            None => drop(events.send(Event::Alert(ctx))),
+                        }
+                    } else if !press(&mut client, &mut opened, &target, mode) {
                         let _ = events.send(Event::Alert(ctx));
                     }
                     wait = SETTLE;
@@ -110,9 +138,23 @@ pub fn open(events: Sender<Event>) -> Sender<OpenCmd> {
                 }
                 None => {}
             }
+            commands.retain_mut(|(ctx, _, process)| match process.finished() {
+                None => true,
+                Some(ok) => {
+                    if !ok {
+                        let _ = events.send(Event::Alert(ctx.clone()));
+                    }
+                    false
+                }
+            });
             let infos: HashMap<_, _> = targets
                 .iter()
-                .map(|t| (t.clone(), client.info(t)))
+                .map(|t| {
+                    let mut info = client.info(t);
+                    info.running |= commands.iter().any(|(_, c, _)| c == t);
+                    info.logo = logos.get(&t.logo);
+                    (t.clone(), info)
+                })
                 .collect();
             if last.as_ref() != Some(&infos) {
                 last = Some(infos.clone());
@@ -167,10 +209,16 @@ pub fn reply(
         let kind = Target::from(&question).kind;
         let payload = match question["cmd"].as_str() {
             Some("pick") => {
-                let folder = action.ends_with(".screenshot");
-                let kind = if folder { Kind::Folder } else { kind };
-                match dialog::pick(kind) {
-                    Some(path) => json!({"picked": path}),
+                let logo = question["field"] == "logo";
+                let what = match kind {
+                    _ if logo => Pick::Image,
+                    _ if action.ends_with(".screenshot") => Pick::Folder,
+                    Kind::Folder => Pick::Folder,
+                    Kind::Program => Pick::Program,
+                    _ => Pick::File,
+                };
+                match dialog::pick(what) {
+                    Some(path) => json!({"picked": path, "field": question["field"]}),
                     None => return,
                 }
             }
@@ -178,7 +226,13 @@ pub fn reply(
                 Some("media") => media_info(&sessions),
                 Some("volume") => audio_info(Flow::Output, &question),
                 Some("microphone") => audio_info(Flow::Input, &question),
-                Some("open") => json!({"exists": open::exists(&Target::from(&question))}),
+                Some("open") => {
+                    let t = Target::from(&question);
+                    json!({
+                        "exists": open::exists(&t),
+                        "logo": cover::logo(Path::new(&t.logo)).is_some(),
+                    })
+                }
                 Some("screenshot") => json!({
                     "choices": choices(screenshot::monitors()),
                     "folder": screenshot::default_folder().display().to_string(),

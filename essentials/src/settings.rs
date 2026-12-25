@@ -51,6 +51,8 @@ pub enum Kind {
     File,
     Folder,
     Url,
+    /// Befehlszeile mit Argumenten
+    Command,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
@@ -59,6 +61,10 @@ pub struct Target {
     pub path: String,
     /// Name des laufenden Prozesses, falls er vom gestarteten Programm abweicht; leer = automatisch
     pub process: String,
+    /// Bilddatei fuer die Taste; leer = automatisch
+    pub logo: String,
+    /// Konsolenfenster eines Befehls anzeigen
+    pub window: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -135,10 +141,16 @@ impl Target {
             Some("file") => Kind::File,
             Some("folder") => Kind::Folder,
             Some("url") => Kind::Url,
+            Some("command") => Kind::Command,
             _ => Kind::Program,
         };
         // "Als Pfad kopieren" im Explorer setzt Anfuehrungszeichen
-        let path = text(&v["path"]).trim_matches('"').to_string();
+        let unquoted = |v: &Value| text(v).trim_matches('"').to_string();
+        let path = if kind == Kind::Command {
+            text(&v["path"])
+        } else {
+            unquoted(&v["path"])
+        };
         let process = if kind == Kind::Program {
             text(&v["process"])
         } else {
@@ -148,6 +160,8 @@ impl Target {
             kind,
             path,
             process,
+            logo: unquoted(&v["logo"]),
+            window: kind == Kind::Command && v["showWindow"].as_bool() == Some(true),
         }
     }
 
@@ -168,10 +182,22 @@ impl Target {
             let host = host.split(['/', '?', '#']).next().unwrap_or("");
             return host.strip_prefix("www.").unwrap_or(host).to_string();
         }
-        let trimmed = self.path.trim_end_matches(['\\', '/']);
+        let path = if self.kind == Kind::Command {
+            // Nur das Programm, ohne Argumente
+            match self.path.strip_prefix('"') {
+                Some(quoted) => quoted.split('"').next(),
+                None => self.path.split_whitespace().next(),
+            }
+            .unwrap_or("")
+        } else {
+            &self.path
+        };
+        let trimmed = path.trim_end_matches(['\\', '/']);
         let last = trimmed.rsplit(['\\', '/']).next().unwrap_or("");
         match (self.kind, last.rsplit_once('.')) {
-            (Kind::Program | Kind::File, Some((stem, _))) if !stem.is_empty() => stem.to_string(),
+            (Kind::Program | Kind::File | Kind::Command, Some((stem, _))) if !stem.is_empty() => {
+                stem.to_string()
+            }
             _ => last.to_string(),
         }
     }
@@ -216,9 +242,10 @@ impl Action {
             }),
             "open" => {
                 let target = Target::from(v);
-                // Einzelne Dateien und Browser-Tabs lassen sich nicht zuverlaessig schliessen.
+                // Einzelne Dateien und Browser-Tabs lassen sich nicht zuverlaessig schliessen,
+                // Befehle laufen bei jedem Druck erneut.
                 let mode = match (target.kind, v["press"].as_str()) {
-                    (Kind::File | Kind::Url, _) => OpenMode::Open,
+                    (Kind::File | Kind::Url | Kind::Command, _) => OpenMode::Open,
                     (_, Some("focus")) => OpenMode::Focus,
                     (_, Some("open")) => OpenMode::Open,
                     (_, Some("close")) => OpenMode::Close,
@@ -277,11 +304,25 @@ mod tests {
             ("folder", r"D:\Projekte\v1.0\", "v1.0"),
             ("url", "https://www.github.com/x?y", "github.com"),
             ("url", "localhost:8123/a", "localhost:8123"),
+            ("command", r"powershell.exe -File C:\a\b.ps1", "powershell"),
+            ("command", r#""C:\Mein Ordner\tool.exe" -x "a b""#, "tool"),
         ] {
             assert_eq!(target(kind, path).default_name(), name, "{path}");
         }
         assert_eq!(target("url", "github.com").url(), "https://github.com");
         assert_eq!(target("url", "steam://run/1").url(), "steam://run/1");
+    }
+
+    #[test]
+    fn command_keeps_quotes() {
+        let line = r#""C:\Mein Ordner\tool.exe" "a b""#;
+        let v = json!({"target": "command", "path": line, "showWindow": true});
+        let t = Target::from(&v);
+        assert_eq!((t.path.as_str(), t.window), (line, true));
+        assert!(!target("command", line).window);
+        let v = json!({"target": "program", "logo": r#""C:\Logo.png""#, "showWindow": true});
+        let t = Target::from(&v);
+        assert_eq!((t.logo.as_str(), t.window), (r"C:\Logo.png", false));
     }
 
     #[test]
@@ -291,6 +332,7 @@ mod tests {
             ("folder", OpenMode::Close),
             ("file", OpenMode::Open),
             ("url", OpenMode::Open),
+            ("command", OpenMode::Open),
         ] {
             let v = json!({"target": kind, "path": "x", "press": "close"});
             let Some(Action::Open(o)) = Action::from("open", &v) else {

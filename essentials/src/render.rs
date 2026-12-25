@@ -67,6 +67,10 @@ const GLOBE: Icon = Icon(
     1.5,
     r#"<circle cx="12" cy="12" r="9.5"/><path d="M2.500 12h19M12 2.500c3.200 3 4 6 4 9.500s-.8 6.500-4 9.500c-3.200-3-4-6-4-9.500s.8-6.500 4-9.500z"/>"#,
 );
+const TERMINAL: Icon = Icon(
+    1.5,
+    r#"<rect x="2.5" y="4" width="19" height="16" rx="2.5"/><path d="M6.500 9l3 3-3 3M12.500 15h5"/>"#,
+);
 const MIC: Icon = Icon(
     4.0,
     r#"<rect x="8.5" y="2" width="7" height="12" rx="3.5"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8.500 22h7"/>"#,
@@ -448,9 +452,17 @@ pub fn open(o: &Open, info: Option<&OpenInfo>, lang: Lang) -> String {
         Kind::File => (&FILE, Some(Text::File)),
         Kind::Folder => (&FOLDER, Some(Text::Folder)),
         Kind::Url => (&GLOBE, Some(Text::Website)),
+        Kind::Command if info.is_some_and(|i| i.running) => (&TERMINAL, None),
+        Kind::Command => (&TERMINAL, Some(Text::Command)),
     };
-    let symbol = match info.and_then(|i| i.icon.as_ref()) {
-        Some(png) if o.show_icon => {
+    let logo = info.and_then(|i| i.logo.as_ref());
+    let icon = info.and_then(|i| i.icon.as_ref()).filter(|_| o.show_icon);
+    let symbol = match (logo, icon) {
+        // Breite Logos duerfen die ganze Zeile nutzen.
+        (Some(uri), _) => format!(
+            r#"<image href="{uri}" x="{MARGIN}" y="14" width="{WIDTH}" height="54" preserveAspectRatio="xMinYMid meet"/>"#
+        ),
+        (_, Some(png)) => {
             format!(r#"<image href="{png}" x="12" y="14" width="54" height="54"/>"#)
         }
         _ => big(i, ACCENT),

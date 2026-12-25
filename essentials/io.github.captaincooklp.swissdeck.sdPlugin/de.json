@@ -11,7 +11,7 @@
   },
   "io.github.captaincooklp.swissdeck.open": {
     "Name": "Öffnen",
-    "Tooltip": "Öffnet Programme, Dateien, Ordner und Webseiten. Programme und Ordner lassen sich auch schließen."
+    "Tooltip": "Öffnet Programme, Dateien, Ordner und Webseiten und führt Befehle aus. Programme und Ordner lassen sich auch schließen."
   },
   "io.github.captaincooklp.swissdeck.microphone": {
     "Name": "Mikrofon",
