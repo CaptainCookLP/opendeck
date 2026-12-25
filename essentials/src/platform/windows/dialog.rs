@@ -1,7 +1,7 @@
 //! Auswahldialog von Windows fuer Programme, Dateien und Ordner.
 
 use super::{com, take_string};
-use crate::settings::Kind;
+use crate::platform::Pick;
 use windows::core::{w, Result};
 use windows::Win32::System::Com::{CoCreateInstance, CLSCTX_ALL, COINIT_APARTMENTTHREADED};
 use windows::Win32::UI::Shell::Common::COMDLG_FILTERSPEC;
@@ -11,14 +11,14 @@ use windows::Win32::UI::Shell::{
 };
 use windows::Win32::UI::WindowsAndMessaging::GetForegroundWindow;
 
-fn show(kind: Kind) -> Result<String> {
+fn show(what: Pick) -> Result<String> {
     com(COINIT_APARTMENTTHREADED);
     unsafe {
         let dialog: IFileOpenDialog = CoCreateInstance(&FileOpenDialog, None, CLSCTX_ALL)?;
         let mut options = dialog.GetOptions()? | FOS_FORCEFILESYSTEM;
-        match kind {
-            Kind::Folder => options |= FOS_PICKFOLDERS,
-            Kind::Program => {
+        match what {
+            Pick::Folder => options |= FOS_PICKFOLDERS,
+            Pick::Program => {
                 // Verknuepfungen behalten, sie enthalten oft noetige Startparameter
                 options |= FOS_NODEREFERENCELINKS;
                 dialog.SetFileTypes(&[
@@ -32,7 +32,14 @@ fn show(kind: Kind) -> Result<String> {
                     },
                 ])?;
             }
-            _ => {}
+            Pick::Image => {
+                let images = w!("*.png;*.jpg;*.jpeg;*.svg;*.webp;*.gif;*.bmp;*.ico");
+                dialog.SetFileTypes(&[COMDLG_FILTERSPEC {
+                    pszName: images,
+                    pszSpec: images,
+                }])?;
+            }
+            Pick::File => {}
         }
         dialog.SetOptions(options)?;
         // Vor dem OpenDeck-Fenster anzeigen, in dem gerade geklickt wurde
@@ -43,6 +50,6 @@ fn show(kind: Kind) -> Result<String> {
 }
 
 /// `None` = abgebrochen
-pub fn pick(kind: Kind) -> Option<String> {
-    show(kind).ok().filter(|p| !p.is_empty())
+pub fn pick(what: Pick) -> Option<String> {
+    show(what).ok().filter(|p| !p.is_empty())
 }

@@ -11,7 +11,7 @@
   },
   "io.github.captaincooklp.swissdeck.open": {
     "Name": "Abrir",
-    "Tooltip": "Abre programas, arquivos, pastas e sites. Programas e pastas também podem ser fechados."
+    "Tooltip": "Abre programas, arquivos, pastas e sites e executa comandos. Programas e pastas também podem ser fechados."
   },
   "io.github.captaincooklp.swissdeck.microphone": {
     "Name": "Microfone",

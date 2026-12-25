@@ -80,7 +80,7 @@ Five standard features for Windows (Windows 10 version 1809 or later) in one plu
 
 - **Media Player:** play/pause with cover and title, next, previous, stop
 - **Volume:** up, down and mute as keys or on a dial
-- **Open:** programs, files, folders and websites, programs and folders can also be closed
+- **Open:** programs, files, folders and websites, programs and folders can also be closed, plus commands and your own logos
 - **Microphone:** mute, with a status color
 - **Screenshot:** screen, window or region
 

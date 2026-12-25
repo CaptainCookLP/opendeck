@@ -67,6 +67,10 @@ const GLOBE: Icon = Icon(
     1.5,
     r#"<circle cx="12" cy="12" r="9.5"/><path d="M2.500 12h19M12 2.500c3.200 3 4 6 4 9.500s-.8 6.500-4 9.500c-3.200-3-4-6-4-9.500s.8-6.500 4-9.500z"/>"#,
 );
+const TERMINAL: Icon = Icon(
+    1.5,
+    r#"<rect x="2.5" y="4" width="19" height="16" rx="2.5"/><path d="M6.500 9l3 3-3 3M12.500 15h5"/>"#,
+);
 const MIC: Icon = Icon(
     4.0,
     r#"<rect x="8.5" y="2" width="7" height="12" rx="3.5"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8.500 22h7"/>"#,
@@ -196,7 +200,10 @@ fn face(symbol: &str, label: (&str, &str), sub: Option<(&str, Option<&str>)>) ->
         min: 16.0,
         weight: 700,
     };
-    let mut b = symbol.to_string() + &text(line, label.1, label.0);
+    let mut b = symbol.to_string();
+    if !label.0.is_empty() {
+        b += &text(line, label.1, label.0);
+    }
     if let Some((s, dot)) = sub {
         let mut x = MARGIN;
         if let Some(color) = dot {
@@ -448,13 +455,11 @@ pub fn open(o: &Open, info: Option<&OpenInfo>, lang: Lang) -> String {
         Kind::File => (&FILE, Some(Text::File)),
         Kind::Folder => (&FOLDER, Some(Text::Folder)),
         Kind::Url => (&GLOBE, Some(Text::Website)),
+        Kind::Command if info.is_some_and(|i| i.running) => (&TERMINAL, None),
+        Kind::Command => (&TERMINAL, Some(Text::Command)),
     };
-    let symbol = match info.and_then(|i| i.icon.as_ref()) {
-        Some(png) if o.show_icon => {
-            format!(r#"<image href="{png}" x="12" y="14" width="54" height="54"/>"#)
-        }
-        _ => big(i, ACCENT),
-    };
+    let logo = info.and_then(|i| i.logo.as_ref());
+    let program = info.and_then(|i| i.icon.as_ref()).filter(|_| o.show_icon);
     let sub = match kind {
         _ if !o.show_status => None,
         Some(k) => Some((lang.t(k), None)),
@@ -466,6 +471,30 @@ pub fn open(o: &Open, info: Option<&OpenInfo>, lang: Lang) -> String {
             }
         }),
     };
+    // Ohne Namen bekommt das Symbol dessen Platz, ohne Status die ganze Taste.
+    let (y, size) = match (o.show_name, sub) {
+        (true, _) => (14.0, 54.0),
+        (false, Some(_)) => (MARGIN, 88.0),
+        (false, None) => (MARGIN, WIDTH),
+    };
+    let centered = !o.show_name && sub.is_none();
+    let symbol = match (logo, program) {
+        // Breite Logos duerfen die ganze Zeile nutzen.
+        (Some(uri), _) => {
+            let align = if centered { "xMidYMid" } else { "xMinYMid" };
+            format!(
+                r#"<image href="{uri}" x="{MARGIN}" y="{y}" width="{WIDTH}" height="{size}" preserveAspectRatio="{align} meet"/>"#
+            )
+        }
+        (_, Some(png)) => {
+            format!(r#"<image href="{png}" x="{MARGIN}" y="{y}" width="{size}" height="{size}"/>"#)
+        }
+        _ if o.show_name => big(i, ACCENT),
+        // Der Leerraum links im Symbol zaehlt nur mit, wenn es mittig steht.
+        _ if centered => icon(&Icon(0.0, i.1), y, size, ACCENT),
+        _ => icon(i, y, size, ACCENT),
+    };
+    let label = if o.show_name { label } else { ("", FOREGROUND) };
     face(&symbol, label, sub)
 }
 
@@ -571,6 +600,29 @@ mod tests {
         let f = volume_dial(None, Lang::De);
         assert_eq!(f["message"]["value"], "Keine Ausgabe");
         assert_eq!(f["bar"]["enabled"], false);
+    }
+
+    #[test]
+    fn name_can_be_hidden() {
+        let draw = |v: Value| {
+            let Some(Action::Open(o)) = Action::from("open", &v) else {
+                panic!()
+            };
+            let info = OpenInfo {
+                exists: true,
+                logo: Some("data:image/png;base64,AAAA".into()),
+                ..Default::default()
+            };
+            open(&o, Some(&info), Lang::De)
+        };
+        let mut v = json!({"target": "command", "path": "x", "name": "Uhr"});
+        assert!(draw(v.clone()).contains(">Uhr<"));
+        v["showName"] = json!(false);
+        let svg = draw(v.clone());
+        assert!(!svg.contains(">Uhr<") && svg.contains(">Befehl<"));
+        v["showStatus"] = json!(false);
+        let svg = draw(v);
+        assert!(!svg.contains("<text") && svg.contains(r#"height="120""#));
     }
 
     #[test]

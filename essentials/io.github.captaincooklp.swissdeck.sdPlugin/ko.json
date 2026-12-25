@@ -11,7 +11,7 @@
   },
   "io.github.captaincooklp.swissdeck.open": {
     "Name": "열기",
-    "Tooltip": "프로그램, 파일, 폴더, 웹사이트를 엽니다. 프로그램과 폴더는 닫을 수도 있습니다."
+    "Tooltip": "프로그램, 파일, 폴더, 웹사이트를 열고 명령을 실행합니다. 프로그램과 폴더는 닫을 수도 있습니다."
   },
   "io.github.captaincooklp.swissdeck.microphone": {
     "Name": "마이크",

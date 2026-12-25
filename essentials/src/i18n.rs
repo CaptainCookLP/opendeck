@@ -34,6 +34,7 @@ pub enum Text {
     Folder,
     File,
     Website,
+    Command,
     NotFound,
     Screenshot,
     FullScreen,
@@ -166,6 +167,14 @@ impl Lang {
                 "Site",
                 "Webbplats",
                 "Вебсайт",
+            ],
+            Text::Command => [
+                "Command",
+                "Befehl",
+                "명령",
+                "Comando",
+                "Kommando",
+                "Команда",
             ],
             Text::NotFound => [
                 "Not found",

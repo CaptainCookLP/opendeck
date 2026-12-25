@@ -11,7 +11,7 @@
   },
   "io.github.captaincooklp.swissdeck.open": {
     "Name": "Open",
-    "Tooltip": "Opens programs, files, folders and websites. Programs and folders can also be closed."
+    "Tooltip": "Opens programs, files, folders and websites, and runs commands. Programs and folders can also be closed."
   },
   "io.github.captaincooklp.swissdeck.microphone": {
     "Name": "Microphone",

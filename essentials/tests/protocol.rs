@@ -241,6 +241,53 @@ mod fake {
     }
 }
 
+#[test]
+fn command_runs_with_arguments_and_logo() {
+    let d = temp("befehl");
+    std::fs::create_dir_all(&d).unwrap();
+    let logo = d.join("logo.png");
+    image::RgbaImage::from_pixel(4, 4, image::Rgba([200, 0, 0, 255]))
+        .save(&logo)
+        .unwrap();
+    let out = d.join("mit leerzeichen.txt");
+    // Schreibt eine Datei und laeuft dann noch kurz weiter
+    let line = if cfg!(windows) {
+        let script = d.join("mein skript.ps1");
+        let code = "param($Out) Set-Content -LiteralPath $Out ok; Start-Sleep 3";
+        std::fs::write(&script, code).unwrap();
+        format!(
+            r#"powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "{}" "{}""#,
+            script.display(),
+            out.display()
+        )
+    } else {
+        format!(r#"echo ok > "{}"; sleep 2"#, out.display())
+    };
+    let mut p = Plugin::start();
+    let settings = json!({"target": "command", "path": line, "name": "Uhr", "logo": logo});
+    p.appear("open", "Keypad", settings.clone());
+    let svg = p.image("data:image/png");
+    assert!(svg.contains(">Uhr<") && svg.contains(">Befehl<"));
+    p.press("open");
+    p.image("Läuft");
+    p.image("Befehl");
+    assert_eq!(std::fs::read_to_string(&out).unwrap().trim(), "ok");
+    let mut question = settings;
+    question["cmd"] = json!("info");
+    p.send("sendToPlugin", "open", question);
+    let r = p.event("sendToPropertyInspector");
+    assert_eq!(r["payload"], json!({"exists": true, "logo": true}));
+    // Fehler des Befehls zeigt die Taste an
+    p.appear(
+        "open",
+        "Keypad",
+        json!({"target": "command", "path": "exit 3"}),
+    );
+    p.press("open");
+    p.event("showAlert");
+    std::fs::remove_dir_all(&d).unwrap();
+}
+
 /// Laeuft in der CI gegen ein echtes Windows mit Desktop, aber ohne Audiogeraete.
 #[cfg(windows)]
 mod real {
