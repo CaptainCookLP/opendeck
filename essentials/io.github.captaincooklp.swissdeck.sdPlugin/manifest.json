@@ -1,6 +1,6 @@
 {
   "Name": "SwissDeck",
-  "Version": "0.4.0.0",
+  "Version": "0.4.1.0",
   "Author": "CaptainCookLP",
   "Description": "Standardfunktionen für Windows: Media Player, Lautstärke, Öffnen, Mikrofon und Screenshot.",
   "UUID": "io.github.captaincooklp.swissdeck",
